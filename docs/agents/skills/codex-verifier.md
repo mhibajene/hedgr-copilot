@@ -112,7 +112,8 @@ Perform a bounded read-only verification pass against the active ticket, accepta
 You MUST:
 - remain READ_ONLY except for the expressly permitted single PR attestation comment
 - assess acceptance alignment and scope discipline
-- [ ] projection on main binds this ticket's activation source SHA
+- [ ] under §478/§479, after closeout effectivity, independently derive five-file B/C selection and F(H)=F(C); review the complete evaluator diff and actual two-generation receipt; for changed inputs reproduce strict full-S attribution on clean detached H and confirm hosted full N/B/H/C/S; for unchanged inputs confirm continuity without S reads, not CURRENT or effectivity
+- [ ] state the base anchor status in PASS; require the effective activation receipt before implementation, and reconstruct producing N/B/H/C/S/M/T, explicit exact H/S transport, signed H and ancestry, squash/first-parent and raw-byte/mode continuity, digests/date and fresh detached-main strict check plus main reread before effectivity; hold source/RAP/dependent merges while pending and STOP on missing lineage or drift
 - identify doctrine-sensitive risks, especially trust-surface overclaim or implied execution
 - distinguish blocking issues from non-blocking notes
 - for Engine and Home runtime §7a briefs, confirm the named TDD tests exist, assert what the brief asks for, and pass in hosted CI on the exact head SHA; Verifier PASS remains an attestation gate and does not replace tests (AGENTS §7 / §346)
