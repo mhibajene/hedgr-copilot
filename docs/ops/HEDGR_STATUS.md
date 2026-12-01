@@ -4736,12 +4736,10 @@ Given 2026-12-01 11:52 AWST. The approved strings are listed in §7a.
 
 **Founder own words.**
 
-> It covers an exact reversal of the #1109 Dashboard edits before the historical reverseDailyRate hash check in journey-quality.test.tsx and live-rate-isolation.test.ts, with mutation controls, plus a format-only change to the usd-balance expectation at vis-scale.spec.ts L17. Nothing else changes in Part 1a.
+> I approve Part 1b of the #1109 Founder test amendment, 1109-part1b-test-amendment.md, sha256 6f9aed0e6f60a80d9a9d09f88de82079b660d537587032d1b00d1f64d28cf1f5.
 
-Given 2026-12-01 20:10 AWST.
+Given 2026-12-01 23:43 AWST on the PLAN-INTENT-001 ticket, from the Founder's own account. Section 5 of that approved document names exactly these two added paths and sets the widening through a records amendment on main first.
 
-> #1109: add the two test files to the allowlist through a small records-only PR on main first
+**Numbering.** §482 to §488 are reserved for later records by the adopted PLAN-INTENT-001 brief (SHA-256 `c9927cacac461d0ed6d498e8826fb7e99dae9ee974be781572bbb75affd2fd04`), so this record takes the next free section, §489.
 
-Given 2026-12-01 21:03 AWST.
-
-**Limits.** In `journey-quality-preservation.ts`, every historical digest, literal and function stays byte-identical, including `ITEM_3_EDITS`. Only a new PLAN-INTENT-001 block and the two raw-file inputs change. In `live-rate-isolation.test.ts`, only the raw-source input and one new mutation-control test change. `journey-quality.test.tsx` does not change. No skips, retries or re-baselining follow. Part 1b's commits still need its own recorded Founder test amendment first, and Wes assesses them. Gates, stops, protected tests and rollback stay as in §481. NO CROSS-LANE IMPACT.
+**Limits.** In `journey-quality-preservation.ts`, every historical digest, literal and function stays byte-identical, including `ITEM_3_EDITS`. Only a new PLAN-INTENT-001 block and the two raw-file inputs change. In `live-rate-isolation.test.ts`, only the raw-source input and one new mutation-control test change. `journey-quality.test.tsx` does not change. No skips, retries or re-baselining follow. Wes assesses Part 1b's commits. Gates, stops, protected tests and rollback stay as in §481. NO CROSS-LANE IMPACT.
