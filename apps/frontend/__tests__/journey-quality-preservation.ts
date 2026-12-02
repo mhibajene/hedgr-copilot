@@ -378,6 +378,7 @@ export const PLAN_INTENT_DASHBOARD_EDITS: Record<string, readonly (readonly [str
   ],
   "app/(app)/dashboard/synthetic-home.module.css": [
     ["@", "\n/* The own activity-only state occupies only its explanation; drawn plots stay exact. */\n[data-vis-scale-state=\"activity-only\"] > .visualiserPlot { height: auto; min-height: 0; margin-block: 0; }\n\n@"],
+    ["  :global(html):has(.scopeNavigation) { scroll-padding-bottom: calc(3.75rem + 1px); }\n}\n", "  :global(html):has(.scopeNavigation) { scroll-padding-bottom: calc(3.75rem + 1px); }\n}\n\n/* PLAN-INTENT-001 Part 1c: the Planning chooser keeps whole words inside its card at 320px with 200% text. */\n@media (max-width: 22.5rem) {\n  .shell [data-testid=\"planning-read-card\"]:has(> fieldset) { padding-inline: .5rem; }\n  .shell [data-testid=\"planning-read-card\"] fieldset label { flex-wrap: wrap; }\n  .shell [data-testid=\"planning-read-card\"] fieldset label > span { flex: 1 1 min-content; }\n}\n"],
   ],
 };
 export function reversePlanIntentDashboard(
