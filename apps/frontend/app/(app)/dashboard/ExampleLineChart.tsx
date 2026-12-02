@@ -1,9 +1,10 @@
 'use client';
 
-import { createContext, useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState, useSyncExternalStore, type Ref } from 'react';
+import { createContext, useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from 'react';
 
 /** Optional presentation lookup supplied by Home; position and series facts stay unchanged. */
 export const ChartSourceAmountsContext = createContext<ReadonlyMap<string, string>>(new Map());
+import { useContext, useSyncExternalStore } from 'react';
 import { VIS_SCALE_COPY } from '../../../lib/copy/vis-scale-copy';
 import { balanceAt, type PositionEntry } from '../../../lib/state/last-visit';
 import { activityText, formatEventDate, mergeDots, placeLabels, selectLabels, type BalanceSample, type ChartEvent } from './lineLabels';
@@ -197,18 +198,29 @@ export type ChartActions = { focusNewest(): void; openAll(): void };
 type ChartProps =
   | { mode?: 'readings'; reads: readonly Pick<DanielRead, 'asOf' | 'localAmountZmwMinor'>[] }
   | ({ mode: 'legacy' } & LegacyProps)
-  | { mode: 'step'; series: readonly BalanceSample[]; events: readonly ChartEvent[]; lastVisit?: number | null; settle?: number; example?: boolean; heroAmount?: number; ownSimulation?: readonly Pick<PositionEntry, 'id' | 'balanceBefore' | 'balanceAfter'>[]; actionsRef?: Ref<ChartActions> };
+  | { mode: 'step'; series: readonly BalanceSample[]; events: readonly ChartEvent[]; lastVisit?: number | null; settle?: number; example?: boolean; heroAmount?: number; actionsRef?: Ref<ChartActions> };
+
+type OwnSimulationEntries = readonly Pick<PositionEntry, 'id' | 'balanceBefore' | 'balanceAfter'>[];
+type OwnSimulationChartProps = Extract<ChartProps, { mode: 'step' }> & { ownSimulation?: OwnSimulationEntries };
+const OwnSimulationEntriesContext = createContext<OwnSimulationEntries | undefined>(undefined);
 
 type LegacyProps = { entries: PositionEntry[]; lastVisit: number | null; settle?: number; visitLabel?: string };
 
 /** One shared chart entry point; new interactions are explicitly journey-only. */
-export function ExampleLineChart(props: ChartProps) {
-  if (props.mode === 'step') return <ActivityLine {...props} />;
+export function ExampleLineChart(props: ChartProps | OwnSimulationChartProps) {
+  if (props.mode === 'step') {
+    return (
+      <OwnSimulationEntriesContext.Provider value={'ownSimulation' in props ? props.ownSimulation : undefined}>
+        <ActivityLine {...props} />
+      </OwnSimulationEntriesContext.Provider>
+    );
+  }
   if (props.mode === 'legacy') return <LegacyLine {...props} />;
   return <ReadingsLine reads={props.reads} />;
 }
 
-function ActivityLine({ series, events, lastVisit = null, settle = 1, example = false, ownSimulation, actionsRef }: Extract<ChartProps, { mode: 'step' }>) {
+function ActivityLine({ series, events, lastVisit = null, settle = 1, example = false, actionsRef }: Extract<ChartProps, { mode: 'step' }>) {
+  const ownSimulation = useContext(OwnSimulationEntriesContext);
   const fixedOwn = !example && ownSimulation !== undefined;
   const storedScale = useSyncExternalStore(subscribeOwnSimulationScale, fixedOwn ? readOwnSimulationScale : scaleFloor, scaleFloor);
   const maximum = fixedOwn ? ownSimulation.reduce((high, entry) => Math.max(high,

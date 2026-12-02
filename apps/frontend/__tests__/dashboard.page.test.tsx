@@ -1068,6 +1068,14 @@ function s18ExcludedDigest() {
 
 function s18OutsideTile(view: HTMLElement, ownSimulation = false) {
   const clone = view.cloneNode(true) as HTMLElement;
+  // PLAN-INTENT-001: verify the complete approved default card before reversal.
+  const cards = clone.querySelectorAll('[data-testid="planning-read-card"]');
+  expect(cards).toHaveLength(ownSimulation ? 1 : 0);
+  if (ownSimulation) {
+    reverseHierarchyDom(clone, cards[0]);
+    expect(s18Digest(postSelectCardPreRuntime(cards[0].outerHTML))).toBe('53404db4ce0a35139d82a281f5b968eb77328c0ebd037d54136ecf7d295670cd');
+    cards[0].remove();
+  }
   // Vitest 4 hashes stable CSS-module names with SHA-1; retain the MD5-era pins.
   // Map only generated suffixes, before the existing exact HTML normalizers.
   for (const path of ['app/(app)/dashboard/synthetic-home.module.css', 'app/(app)/product-finish.module.css']) {
@@ -1078,14 +1086,6 @@ function s18OutsideTile(view: HTMLElement, ownSimulation = false) {
         if (name.endsWith(`_${current}`)) node.classList.replace(name, `${name.slice(0, -6)}${legacy}`);
       }
     }
-  }
-  // PLAN-INTENT-001: verify the complete approved default card before reversal.
-  const cards = clone.querySelectorAll('[data-testid="planning-read-card"]');
-  expect(cards).toHaveLength(ownSimulation ? 1 : 0);
-  if (ownSimulation) {
-    reverseHierarchyDom(clone, cards[0]);
-    expect(s18Digest(postSelectCardPreRuntime(cards[0].outerHTML))).toBe('53404db4ce0a35139d82a281f5b968eb77328c0ebd037d54136ecf7d295670cd');
-    cards[0].remove();
   }
   clone.querySelector('[data-testid="dashboard-earn-tile"]')?.parentElement?.remove();
   if (clone.querySelector('#dashboard-example-picker')) {

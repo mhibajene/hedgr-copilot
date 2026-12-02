@@ -519,7 +519,6 @@ const PLAN_INTENT_PAGE_EDITS = [
 ] as const;
 
 function bundlePreRuntime(path: string, value: string): string {
-  value = amountSourceBefore(path, value);
   value = hierarchyPreRuntime(path, postSelectPreRuntime(path, value));
   if (path === 'app/(app)/dashboard/page.tsx') {
     for (const [old, replacement] of PLAN_INTENT_PAGE_EDITS) {
@@ -527,6 +526,7 @@ function bundlePreRuntime(path: string, value: string): string {
       value = value.replace(replacement, () => old);
     }
   }
+  value = amountSourceBefore(path, value);
   value = qolPreRuntime(path, value);
   value = releaseGatePreRuntime(path, releaseGate002PreRuntime(path, releaseGate003PreRuntime(path, value)));
   for (const [old, replacement] of BUNDLE_SOURCE_EDITS[path] ?? []) {
@@ -662,16 +662,16 @@ const HIERARCHY_PAGE_EDITS: readonly (readonly [string, string])[] = [
     "          ) : null}\n        </p>\n      ) : null}\n  </>;\n  const balanceHero = syntheticJourneyActive ? (\n    <HomeHero label=\"Simulated Hedgr balance\" labelId=\"dashboard-total-balance-label\" usdAmount={ready && !cleanStartRequested ? displayedTotal : 0} currency={displayCurrency} ownSimulation figureTestId=\"usd-balance\" testId=\"dashboard-balance\" selector={<SimulationDisplayCurrencySelector placement=\"position\" />} loading={positionLoading} isLoading={isLoading}>\n      {balanceHeroTail}\n    </HomeHero>\n  ) : (\n    <section\n      className={`space-y-1 ${home.position}`}\n      aria-labelledby=\"dashboard-total-balance-label\"\n      data-testid=\"dashboard-balance\"\n"
   ],
   [
-    "        latestChangeAmountUSD={syntheticComparison.lastEvent?.amountUSD}\n        latestChangeCreatedAt={syntheticComparison.lastEvent?.createdAt}\n        homeDate={today}\n        changeIncludedInBalance={positionDerivable}\n      />\n      {ownRateLine}\n    </div>\n  );\n\n  const positionLine = positionDerivable ? (\n    <ChartSourceAmountsContext.Provider value={sourceAmounts}><PositionLine entries={positionEntries} lastVisit={previousVisit} settle={arrivalSettle} visualise={syntheticJourneyActive} heroAmount={total} /></ChartSourceAmountsContext.Provider>\n",
-    "        latestChangeAmountUSD={syntheticComparison.lastEvent?.amountUSD}\n        latestChangeCreatedAt={syntheticComparison.lastEvent?.createdAt}\n        homeDate={today}\n        changeIncludedInBalance={positionDerivable}\n      />\n    </div>\n  );\n\n  const positionLine = positionDerivable ? (\n    <ChartSourceAmountsContext.Provider value={sourceAmounts}><PositionLine entries={positionEntries} lastVisit={previousVisit} settle={arrivalSettle} visualise={syntheticJourneyActive} heroAmount={total} /></ChartSourceAmountsContext.Provider>\n"
+    "        latestChangeAmountUSD={syntheticComparison.lastEvent?.amountUSD}\n        latestChangeCreatedAt={syntheticComparison.lastEvent?.createdAt}\n        homeDate={today}\n        changeIncludedInBalance={positionDerivable}\n      />\n      {ownRateLine}\n    </div>\n  );\n\n  const positionLine = positionDerivable ? (\n    <ChartSourceAmountsContext.Provider value={sourceAmounts}><PositionLine entries={positionEntries} lastVisit={previousVisit} settle={arrivalSettle} visualise={syntheticJourneyActive} heroAmount={total} actionsRef={syntheticJourneyActive ? chartActions : undefined} /></ChartSourceAmountsContext.Provider>\n",
+    "        latestChangeAmountUSD={syntheticComparison.lastEvent?.amountUSD}\n        latestChangeCreatedAt={syntheticComparison.lastEvent?.createdAt}\n        homeDate={today}\n        changeIncludedInBalance={positionDerivable}\n      />\n    </div>\n  );\n\n  const positionLine = positionDerivable ? (\n    <ChartSourceAmountsContext.Provider value={sourceAmounts}><PositionLine entries={positionEntries} lastVisit={previousVisit} settle={arrivalSettle} visualise={syntheticJourneyActive} heroAmount={total} actionsRef={syntheticJourneyActive ? chartActions : undefined} /></ChartSourceAmountsContext.Provider>\n"
   ],
   [
     "              {syntheticJourneyActive ? <strong>How you can tell</strong> : null}\n              <span>Check both entries in Activity.</span>\n            </li>\n          </ol>\n        </section>\n        {ownRateLine}\n      </div>\n    );\n  } else if (normalPosture && sinceSummary) {\n    homeObservation = (\n      <div className={home.observation}>\n",
     "              {syntheticJourneyActive ? <strong>How you can tell</strong> : null}\n              <span>Check both entries in Activity.</span>\n            </li>\n          </ol>\n        </section>\n      </div>\n    );\n  } else if (normalPosture && sinceSummary) {\n    homeObservation = (\n      <div className={home.observation}>\n"
   ],
   [
-    "          {guaranteeLine}\n          {syntheticJourneyActive && sinceSummary.kind !== \"no-change\"\n            ? sinceLink(sinceSummary.kind === \"one\" ? \"See the entry\" : \"See all in Activity\")\n            : null}\n        </section>\n        {ownRateLine}\n      </div>\n    );\n  }\n\n  const currencyContext = currencyContextVisible ? (\n",
-    "          {guaranteeLine}\n          {syntheticJourneyActive && sinceSummary.kind !== \"no-change\"\n            ? sinceLink(sinceSummary.kind === \"one\" ? \"See the entry\" : \"See all in Activity\")\n            : null}\n        </section>\n      </div>\n    );\n  }\n\n  const currencyContext = currencyContextVisible ? (\n"
+    "          {guaranteeLine}\n          {syntheticJourneyActive && sinceSummary.kind !== \"no-change\" ? <>\n            <a href=\"#dashboard-position-line\" className={home.sinceLink} onClick={event => { event.preventDefault(); chartActions.current?.focusNewest(); }}>\n              {sinceSummary.kind === \"one\" ? \"See this change below\" : \"See the newest change below\"}\n            </a>\n            {sinceLink(\"See all in Activity\")}\n          </> : null}\n        </section>\n        {ownRateLine}\n      </div>\n    );\n  }\n\n  const currencyContext = currencyContextVisible ? (\n",
+    "          {guaranteeLine}\n          {syntheticJourneyActive && sinceSummary.kind !== \"no-change\" ? <>\n            <a href=\"#dashboard-position-line\" className={home.sinceLink} onClick={event => { event.preventDefault(); chartActions.current?.focusNewest(); }}>\n              {sinceSummary.kind === \"one\" ? \"See this change below\" : \"See the newest change below\"}\n            </a>\n            {sinceLink(\"See all in Activity\")}\n          </> : null}\n        </section>\n      </div>\n    );\n  }\n\n  const currencyContext = currencyContextVisible ? (\n"
   ],
   [
     "      }\n      className={home.overview}\n      data-testid=\"dashboard-current-overview\"\n    >\n      {syntheticJourneyActive ? (\n        <>\n          <div className={home.overviewGrid}>\n            <div className={home.positionPanel}>\n              {balanceHero}\n              {positionLine}\n            </div>\n            <div className={home.insights}>\n              {homeObservation}\n              {homeUtilities}\n            </div>\n          </div>\n          {currencyContext}\n        </>\n      ) : productSimulationActive ? (\n        <div className={home.overviewGrid}>\n          <div className={home.positionPanel}>{balanceHero}{positionLine}</div>\n          <div className={home.insights}>\n          {homeObservation}\n",
@@ -703,16 +703,16 @@ function hierarchyPreRuntime(path: string, value: string): string {
 const POST_SELECT_EDITS: Record<string, readonly (readonly [string, string])[]> = {
   "app/(app)/dashboard/page.tsx": [
     [
-      "import { formatLocalCurrency } from \"../../../lib/utils/money\";\nimport { DanielExampleHome } from './DanielExampleHome';\nimport { SarahExampleHome } from './SarahExampleHome';\nimport { HomeHero } from './HomeHero';\nimport { PlanningReadCard } from './PlanningReadCard';\nimport { RateLine } from './RateLine';\nimport { CurrencyInsight } from \"./CurrencyInsight\";\nimport { EngineProtectiveGuidance } from \"./EngineProtectiveGuidance\";\nimport { EngineStabilityExplainer } from \"./EngineStabilityExplainer\";\nimport { EngineStabilityReviewSnapshot } from \"./EngineStabilityReviewSnapshot\";\n",
-      "import { formatLocalCurrency } from \"../../../lib/utils/money\";\nimport { DanielExampleHome } from './DanielExampleHome';\nimport { SarahExampleHome } from './SarahExampleHome';\nimport { HomeHero } from './HomeHero';\nimport { PlanningReadCard } from './PlanningReadCard';\nimport { setSimulationIntent } from '../../../lib/state/simulation-intent';\nimport { RateLine } from './RateLine';\nimport { CurrencyInsight } from \"./CurrencyInsight\";\nimport { EngineProtectiveGuidance } from \"./EngineProtectiveGuidance\";\nimport { EngineStabilityExplainer } from \"./EngineStabilityExplainer\";\nimport { EngineStabilityReviewSnapshot } from \"./EngineStabilityReviewSnapshot\";\n"
+      "import { formatLocalCurrency } from \"../../../lib/utils/money\";\nimport { DanielExampleHome } from './DanielExampleHome';\nimport { SarahExampleHome } from './SarahExampleHome';\nimport { HomeHero } from './HomeHero';\nimport { PlanningReadCard } from './PlanningReadCard';\nimport { RateLine } from './RateLine';\nimport { CurrencyInsight } from \"./CurrencyInsight\";\nimport { mountRateAttribution } from \"./RateAttribution\";\nimport { clearExampleRateHistory, readPreviousExampleRate, recordExampleRateVisit } from \"./example-rate-history\";\nimport { EngineProtectiveGuidance } from \"./EngineProtectiveGuidance\";\nimport { EngineStabilityExplainer } from \"./EngineStabilityExplainer\";\nimport { EngineStabilityReviewSnapshot } from \"./EngineStabilityReviewSnapshot\";\n",
+      "import { formatLocalCurrency } from \"../../../lib/utils/money\";\nimport { DanielExampleHome } from './DanielExampleHome';\nimport { SarahExampleHome } from './SarahExampleHome';\nimport { HomeHero } from './HomeHero';\nimport { PlanningReadCard } from './PlanningReadCard';\nimport { setSimulationIntent } from '../../../lib/state/simulation-intent';\nimport { RateLine } from './RateLine';\nimport { CurrencyInsight } from \"./CurrencyInsight\";\nimport { mountRateAttribution } from \"./RateAttribution\";\nimport { clearExampleRateHistory, readPreviousExampleRate, recordExampleRateVisit } from \"./example-rate-history\";\nimport { EngineProtectiveGuidance } from \"./EngineProtectiveGuidance\";\nimport { EngineStabilityExplainer } from \"./EngineStabilityExplainer\";\nimport { EngineStabilityReviewSnapshot } from \"./EngineStabilityReviewSnapshot\";\n"
     ],
     [
-      "\n  useEffect(() => {\n    if (cleanStartRequested || (sarahExample && searchParams?.has(CLASS_A_VAL_002_RESET_PARAM))) {\n      // \u00a7374: eligible Sarah consumes reset while refusing all simulation writes.\n      if (!sarahExample) {\n        clearTransactions();\n        clearSimulationReceipt();\n        removeRetiredWalletBalance();\n        if (searchParams?.get(\"study\") === \"1\") setSimulationDisplayCurrency(\"ZMW\");\n      }\n",
-      "\n  useEffect(() => {\n    if (cleanStartRequested || (sarahExample && searchParams?.has(CLASS_A_VAL_002_RESET_PARAM))) {\n      // \u00a7374: eligible Sarah consumes reset while refusing all simulation writes.\n      if (!sarahExample) {\n        if (syntheticJourneyActive && selectedExample === \"own\") setSimulationIntent(null);\n        clearTransactions();\n        clearSimulationReceipt();\n        removeRetiredWalletBalance();\n        if (searchParams?.get(\"study\") === \"1\") setSimulationDisplayCurrency(\"ZMW\");\n      }\n"
+      "\n  useEffect(() => {\n    if (cleanStartRequested || (sarahExample && searchParams?.has(CLASS_A_VAL_002_RESET_PARAM))) {\n      // \u00a7374: eligible Sarah consumes reset while refusing all simulation writes.\n      if (!sarahExample) {\n        clearTransactions();\n        clearSimulationReceipt();\n        removeRetiredWalletBalance();\n        if (syntheticJourneyActive && !exampleActive) {\n          clearExampleRateHistory();\n          setPreviousExampleRate(null);\n        }\n        if (searchParams?.get(\"study\") === \"1\") setSimulationDisplayCurrency(\"ZMW\");\n      }\n",
+      "\n  useEffect(() => {\n    if (cleanStartRequested || (sarahExample && searchParams?.has(CLASS_A_VAL_002_RESET_PARAM))) {\n      // \u00a7374: eligible Sarah consumes reset while refusing all simulation writes.\n      if (!sarahExample) {\n        if (syntheticJourneyActive && selectedExample === \"own\") setSimulationIntent(null);\n        clearTransactions();\n        clearSimulationReceipt();\n        removeRetiredWalletBalance();\n        if (syntheticJourneyActive && !exampleActive) {\n          clearExampleRateHistory();\n          setPreviousExampleRate(null);\n        }\n        if (searchParams?.get(\"study\") === \"1\") setSimulationDisplayCurrency(\"ZMW\");\n      }\n"
     ],
     [
-      "    const confirmed = window.confirm(\n      \"Restart the simulated journey? This clears only the simulated balance and Activity stored on this device. No real money or external records are affected.\"\n    );\n    if (!confirmed) return;\n\n    clearTransactions();\n    removeRetiredWalletBalance();\n    clearLastVisit();\n    setPreviousVisit(null);\n  };\n",
-      "    const confirmed = window.confirm(\n      \"Restart the simulated journey? This clears only the simulated balance and Activity stored on this device. No real money or external records are affected.\"\n    );\n    if (!confirmed) return;\n\n    setSimulationIntent(null);\n    clearTransactions();\n    removeRetiredWalletBalance();\n    clearLastVisit();\n    setPreviousVisit(null);\n  };\n"
+      "    const confirmed = window.confirm(\n      \"Restart the simulated journey? This clears only the simulated balance and Activity stored on this device. No real money or external records are affected.\"\n    );\n    if (!confirmed) return;\n\n    clearTransactions();\n    removeRetiredWalletBalance();\n    clearLastVisit();\n    setPreviousVisit(null);\n    clearExampleRateHistory();\n    setPreviousExampleRate(null);\n  };\n",
+      "    const confirmed = window.confirm(\n      \"Restart the simulated journey? This clears only the simulated balance and Activity stored on this device. No real money or external records are affected.\"\n    );\n    if (!confirmed) return;\n\n    setSimulationIntent(null);\n    clearTransactions();\n    removeRetiredWalletBalance();\n    clearLastVisit();\n    setPreviousVisit(null);\n    clearExampleRateHistory();\n    setPreviousExampleRate(null);\n  };\n"
     ]
   ],
   "app/(app)/dashboard/PlanningReadCard.tsx": [
@@ -740,9 +740,10 @@ const POST_SELECT_EDITS: Record<string, readonly (readonly [string, string])[]> 
 };
 // VIS-SCALE-001 proposed amendment: reverse only the explicit confirmed-Restart hook.
 function journeyScalePreRuntime(path: string, value: string): string {
+  value = fixPreRuntime(path, value);
   if (path !== 'app/(app)/dashboard/page.tsx') return value;
   const edits = [
-    ["import { ChartSourceAmountsContext } from \"./ExampleLineChart\";", "import { ChartSourceAmountsContext, resetOwnSimulationScale } from \"./ExampleLineChart\";"],
+    ["import { type ChartActions, ChartSourceAmountsContext } from \"./ExampleLineChart\";", "import { type ChartActions, ChartSourceAmountsContext } from \"./ExampleLineChart\";\nimport { resetOwnSimulationScale } from \"./ExampleLineChart\";"],
     ["    setSimulationIntent(null);\n    clearTransactions();", "    setSimulationIntent(null);\n    resetOwnSimulationScale();\n    clearTransactions();"],
   ] as const;
   for (const [before, after] of edits) {
@@ -770,6 +771,52 @@ test('VIS-SCALE-001 Restart reversal rejects unexpected source hooks', () => {
     actual.replace('resetOwnSimulationScale();', 'resetOwnSimulationScale(); resetOwnSimulationScale();'),
     actual.replace('resetOwnSimulationScale();', ''),
     actual.replace('resetOwnSimulationScale();', 'resetOwnSimulationScale(false);'),
-    actual.replace('    resetOwnSimulationScale();\n    clearTransactions();', '    clearTransactions();\n    resetOwnSimulationScale();'),
+    actual.replace('    resetOwnSimulationScale();\n    setArrivalAnnouncement(formatUsd(0));\n    clearTransactions();', '    setArrivalAnnouncement(formatUsd(0));\n    clearTransactions();\n    resetOwnSimulationScale();'),
   ]) expect(() => journeyScalePreRuntime(path, changed)).toThrow();
+});
+
+// VIS-SCALE-001 bounded accessible-name/live-reset fixes; historical hashes stay unchanged.
+const FIX_EDITS: Record<string, readonly (readonly [string, string])[]> = {
+  "app/(app)/dashboard/page.tsx": [
+    [
+      "    resetOwnSimulationScale();\n    clearTransactions();",
+      "    resetOwnSimulationScale();\n    setArrivalAnnouncement(formatUsd(0));\n    clearTransactions();"
+    ],
+    [
+      "      setArrivalAnnouncement(sentence);",
+      "      setArrivalAnnouncement(current => current === formatUsd(0) ? current : sentence);"
+    ]
+  ],
+  "app/(app)/dashboard/PlanningReadCard.tsx": [
+    [
+      "onClick={() => setSimulationIntent(null)} className=",
+      "onClick={() => setSimulationIntent(null)} aria-label={copy.changeAccessibleName} className="
+    ]
+  ],
+  "lib/copy/plan-intent-copy.ts": [
+    [
+      "  change: 'Change',",
+      "  change: 'Change',\n  changeAccessibleName: 'Change what this portion is meant to support',"
+    ]
+  ]
+};
+function fixPreRuntime(path: string, value: string): string {
+  for (const [before, after] of FIX_EDITS[path] ?? []) {
+    expect(value.split(after), "VIS-SCALE-001 exact fix boundary").toHaveLength(2);
+    value = value.replace(after, () => before);
+  }
+  return value;
+}
+
+test('VIS-SCALE-001 fix reversal rejects changed, duplicate, moved and unrelated fixes', () => {
+  for (const path of Object.keys(FIX_EDITS)) {
+    const actual = source(path);
+    expect(() => bundlePreRuntime(path, actual)).not.toThrow();
+    for (const [, after] of FIX_EDITS[path]) {
+      for (const changed of [actual.replace(after, ''), actual.replace(after, after + after), actual.replace(after, after + ' '), actual + '\n// unrelated change']) {
+        expect(changed).not.toBe(actual);
+        expect(() => { expect(digest(bundlePreRuntime(path, changed))).toBe(digest(bundlePreRuntime(path, actual))); }).toThrow();
+      }
+    }
+  }
 });
