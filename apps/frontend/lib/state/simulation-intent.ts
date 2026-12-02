@@ -2,28 +2,17 @@
 
 import { useSyncExternalStore } from 'react';
 
-export type SimulationPurpose = 'regular' | 'dated' | 'reserve';
+export type SimulationPurpose = 'reserve' | 'purchase';
 export type SimulationIntent = SimulationPurpose | 'skip' | null;
-export type PlanningReadLabel = 'regular' | 'reserve' | 'goals';
 
 export const SIMULATION_INTENT_KEY = 'hedgr.simulation.intent';
-const DEFAULT_ORDER: readonly PlanningReadLabel[] = ['regular', 'reserve', 'goals'];
-const PURPOSE_LABEL: Record<SimulationPurpose, PlanningReadLabel> = {
-  regular: 'regular', dated: 'goals', reserve: 'reserve',
-};
-
-export function getPlanningReadOrder(intent: SimulationIntent): readonly PlanningReadLabel[] {
-  if (intent === null || intent === 'skip') return DEFAULT_ORDER;
-  const selected = PURPOSE_LABEL[intent];
-  return [selected, ...DEFAULT_ORDER.filter(label => label !== selected)];
-}
 
 let intent: SimulationIntent = null;
 let memoryOnly = false;
 const listeners = new Set<() => void>();
 const serverSnapshot = (): SimulationIntent => null;
 const valid = (value: unknown): value is Exclude<SimulationIntent, null> =>
-  value === 'regular' || value === 'dated' || value === 'reserve' || value === 'skip';
+  value === 'reserve' || value === 'purchase' || value === 'skip';
 
 export function getSimulationIntent(): SimulationIntent {
   if (typeof window === 'undefined') return null;

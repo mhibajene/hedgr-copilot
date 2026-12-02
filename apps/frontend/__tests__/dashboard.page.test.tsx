@@ -1053,7 +1053,9 @@ const RESEARCH_PRE_RUNTIME_HASHES: Record<string, string> = {
 function s18ExcludedDigest() {
   // PLAN-INTENT-001: only this exact new file is removed from the old inventory.
   const intentPath = 'lib/state/simulation-intent.ts';
-  expect(s18Digest(postSelectStatePreRuntime(readFileSync(resolve(intentPath), 'utf8')))).toBe('b3f8fd083a4f2ac3cfece67ce4668ac7f05ebada3adffc1c8b3914eaff0d1078');
+  const currentIntentSource = readFileSync(resolve(intentPath), 'utf8');
+  expect(s18Digest(currentIntentSource)).toBe('0ec38a76322b3f79023e8f0edd805638d822269a81fc27d8909b678d774e2ee9');
+  expect(s18Digest(postSelectStatePreRuntime(copyFixStatePreRuntime(currentIntentSource)))).toBe('b3f8fd083a4f2ac3cfece67ce4668ac7f05ebada3adffc1c8b3914eaff0d1078');
   // Prove only the additive Sarah field changed before retaining the historical pin.
   expect(s18Digest(releaseGate003PreRuntime('lib/state/synthetic-journey.ts', readFileSync(resolve('lib/state/synthetic-journey.ts')).toString()))).toBe('ac3d3d29607619c2f8196a5ef062677c8a2796a531e87b31ad90106cce78a9f9');
   const files: string[] = [];
@@ -1073,7 +1075,8 @@ function s18OutsideTile(view: HTMLElement, ownSimulation = false) {
   expect(cards).toHaveLength(ownSimulation ? 1 : 0);
   if (ownSimulation) {
     reverseHierarchyDom(clone, cards[0]);
-    expect(s18Digest(postSelectCardPreRuntime(cards[0].outerHTML))).toBe('53404db4ce0a35139d82a281f5b968eb77328c0ebd037d54136ecf7d295670cd');
+    expect(s18Digest(cards[0].outerHTML)).toBe('3ade71b9c18ee0eed7f71ab74f7a0e6433f160e28c59c38b035ec5091a5e017b');
+    expect(s18Digest(postSelectCardPreRuntime(copyFixCardPreRuntime(cards[0].outerHTML)))).toBe('53404db4ce0a35139d82a281f5b968eb77328c0ebd037d54136ecf7d295670cd');
     cards[0].remove();
   }
   // Vitest 4 hashes stable CSS-module names with SHA-1; retain the MD5-era pins.
@@ -1677,4 +1680,29 @@ const POST_SELECT_CARD = ["<section class=\"min-w-0 space-y-4 rounded-2xl border
 function postSelectCardPreRuntime(value: string): string {
   expect(value.split(POST_SELECT_CARD[1])).toHaveLength(2);
   return value.replace(POST_SELECT_CARD[1], () => POST_SELECT_CARD[0]);
+}
+
+const COPY_FIX_LABELS = ["<label class=\"flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-hedgr-200 px-2 py-2 focus-within:outline focus-within:outline-2 focus-within:outline-hedgr-500\"><input class=\"shrink-0 accent-hedgr-primary\" type=\"radio\" value=\"regular\" name=\"planning-purpose\"><span>Regular costs</span></label><label class=\"flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-hedgr-200 px-2 py-2 focus-within:outline focus-within:outline-2 focus-within:outline-hedgr-500\"><input class=\"shrink-0 accent-hedgr-primary\" type=\"radio\" value=\"reserve\" name=\"planning-purpose\"><span>Reserve</span></label><label class=\"flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-hedgr-200 px-2 py-2 focus-within:outline focus-within:outline-2 focus-within:outline-hedgr-500\"><input class=\"shrink-0 accent-hedgr-primary\" type=\"radio\" value=\"dated\" name=\"planning-purpose\"><span>Goals</span></label>", "<label class=\"flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-hedgr-200 px-2 py-2 focus-within:outline focus-within:outline-2 focus-within:outline-hedgr-500\"><input class=\"shrink-0 accent-hedgr-primary\" type=\"radio\" value=\"reserve\" name=\"planning-purpose\"><span class=\"break-normal\">Something unexpected</span></label><label class=\"flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-hedgr-200 px-2 py-2 focus-within:outline focus-within:outline-2 focus-within:outline-hedgr-500\"><input class=\"shrink-0 accent-hedgr-primary\" type=\"radio\" value=\"purchase\" name=\"planning-purpose\"><span class=\"break-normal\">A planned purchase</span></label>"] as const;
+function copyFixCardPreRuntime(value: string): string {
+  const [before, after] = COPY_FIX_LABELS;
+  expect(value.split(after), 'PLAN-INTENT-001 exact F-2 chooser labels').toHaveLength(2);
+  return value.replace(after, () => before);
+}
+
+const COPY_FIX_STATE_EDITS = [
+  [
+    "import { useSyncExternalStore } from 'react';\n\nexport type SimulationPurpose = 'regular' | 'dated' | 'reserve';\nexport type SimulationIntent = SimulationPurpose | 'skip' | null;\nexport type PlanningReadLabel = 'regular' | 'reserve' | 'goals';\n\nexport const SIMULATION_INTENT_KEY = 'hedgr.simulation.intent';\nconst DEFAULT_ORDER: readonly PlanningReadLabel[] = ['regular', 'reserve', 'goals'];\nconst PURPOSE_LABEL: Record<SimulationPurpose, PlanningReadLabel> = {\n  regular: 'regular', dated: 'goals', reserve: 'reserve',\n};\n\nexport function getPlanningReadOrder(intent: SimulationIntent): readonly PlanningReadLabel[] {\n  if (intent === null || intent === 'skip') return DEFAULT_ORDER;\n  const selected = PURPOSE_LABEL[intent];\n  return [selected, ...DEFAULT_ORDER.filter(label => label !== selected)];\n}\n\nlet intent: SimulationIntent = null;\n",
+    "import { useSyncExternalStore } from 'react';\n\nexport type SimulationPurpose = 'reserve' | 'purchase';\nexport type SimulationIntent = SimulationPurpose | 'skip' | null;\n\nexport const SIMULATION_INTENT_KEY = 'hedgr.simulation.intent';\n\nlet intent: SimulationIntent = null;\n"
+  ],
+  [
+    "const serverSnapshot = (): SimulationIntent => null;\nconst valid = (value: unknown): value is Exclude<SimulationIntent, null> =>\n  value === 'regular' || value === 'dated' || value === 'reserve' || value === 'skip';\n\nexport function getSimulationIntent(): SimulationIntent {\n",
+    "const serverSnapshot = (): SimulationIntent => null;\nconst valid = (value: unknown): value is Exclude<SimulationIntent, null> =>\n  value === 'reserve' || value === 'purchase' || value === 'skip';\n\nexport function getSimulationIntent(): SimulationIntent {\n"
+  ]
+] as const;
+function copyFixStatePreRuntime(value: string): string {
+  for (const [before, after] of [...COPY_FIX_STATE_EDITS].reverse()) {
+    expect(value.split(after), 'PLAN-INTENT-001 exact F-2 state boundary').toHaveLength(2);
+    value = value.replace(after, () => before);
+  }
+  return value;
 }

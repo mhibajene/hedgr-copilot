@@ -89,7 +89,11 @@ test('SC13 labels-listed-once', () => {
 });
 test('SC14 held-strings-byte-identical and exact bounded runtime diff', () => {
   // PLAN-INTENT-001: pin the approved additions, never substitute old baselines.
-  for (const [path, hash] of Object.entries(PLAN_INTENT_ADDITIONS)) expect(digest(hierarchyPreRuntime(path, postSelectPreRuntime(path, source(path)))), path).toBe(hash);
+  for (const [path, hash] of Object.entries(PLAN_INTENT_ADDITIONS)) {
+    expect(digest(source(path)), path).toBe(hash);
+    const beforePostSelect = postSelectPreRuntime(path, source(path));
+    expect(digest(hierarchyPreRuntime(path, beforePostSelect)), path).toBe(PLAN_INTENT_PRE_F2_BASELINES[path]);
+  }
   for (const [path, hash] of Object.entries(PROTECTED_BLOBS)) expect(digest(bundlePreRuntime(path, source(path))), path).toBe(hash);
   for (const {path, baseline, edits} of APPROVED_EDITS) {
     const original = ORIGINAL_SOURCES[path]; let approved = original;
@@ -507,10 +511,47 @@ function qolPreRuntime(path: string, value: string): string {
   return value;
 }
 
-const PLAN_INTENT_ADDITIONS: Record<string, string> = {
+const PLAN_INTENT_PRE_F2_BASELINES: Record<string, string> = {
   'app/(app)/dashboard/PlanningReadCard.tsx': '6bba18d44a8375214976138e3db870540ed005f06e1666977901c14cd6469e34',
   'lib/state/simulation-intent.ts': 'b3f8fd083a4f2ac3cfece67ce4668ac7f05ebada3adffc1c8b3914eaff0d1078',
   'lib/copy/plan-intent-copy.ts': '9fd4c8bf5d3c731a1f443fea78f3a723a4804d580e64e4030ea2358cd53b13ff',
+};
+const PLAN_INTENT_ADDITIONS: Record<string, string> = {
+  "app/(app)/dashboard/PlanningReadCard.tsx": "7552444c7e2a02449062fba1820698364987aff603c62e18fee7fbad5104ebf0",
+  "lib/state/simulation-intent.ts": "0ec38a76322b3f79023e8f0edd805638d822269a81fc27d8909b678d774e2ee9",
+  "lib/copy/plan-intent-copy.ts": "7aaaa6a5ed164fea1b7da1bbdfc91181d6ee4b51284b13c0b72cffcbb5bb12d9"
+};
+const PLAN_INTENT_F2_EDITS: Record<string, readonly (readonly [string, string])[]> = {
+  "app/(app)/dashboard/PlanningReadCard.tsx": [
+    [
+      "\nimport { PLAN_INTENT_COPY as copy } from '../../../lib/copy/plan-intent-copy';\nimport { getPlanningReadOrder, setSimulationIntent, useSimulationIntent } from '../../../lib/state/simulation-intent';\n\nexport function PlanningReadCard() {\n  const intent = useSimulationIntent();\n  const selected = getPlanningReadOrder(intent)[0];\n  return (\n    <section className=\"min-w-0 space-y-4 rounded-2xl border border-hedgr-200 bg-white p-4 text-sm leading-relaxed text-hedgr-800\" aria-label={copy.title} data-testid=\"planning-read-card\">\n",
+      "\nimport { PLAN_INTENT_COPY as copy } from '../../../lib/copy/plan-intent-copy';\nimport { setSimulationIntent, useSimulationIntent } from '../../../lib/state/simulation-intent';\n\nexport function PlanningReadCard() {\n  const intent = useSimulationIntent();\n  return (\n    <section className=\"min-w-0 space-y-4 rounded-2xl border border-hedgr-200 bg-white p-4 text-sm leading-relaxed text-hedgr-800\" aria-label={copy.title} data-testid=\"planning-read-card\">\n"
+    ],
+    [
+      "        <fieldset className=\"min-w-0 space-y-2\">\n          <legend id=\"planning-read-question\" className=\"mb-2 font-semibold\">{copy.question}</legend>\n          {(['regular', 'reserve', 'dated'] as const).map(value => (\n            <label key={value} className=\"flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-hedgr-200 px-2 py-2 focus-within:outline focus-within:outline-2 focus-within:outline-hedgr-500\">\n              <input type=\"radio\" name=\"planning-purpose\" value={value} checked={false} onChange={() => setSimulationIntent(value)} className=\"shrink-0 accent-hedgr-primary\" />\n              <span>{copy.labels[getPlanningReadOrder(value)[0]]}</span>\n            </label>\n          ))}\n",
+      "        <fieldset className=\"min-w-0 space-y-2\">\n          <legend id=\"planning-read-question\" className=\"mb-2 font-semibold\">{copy.question}</legend>\n          {(['reserve', 'purchase'] as const).map(value => (\n            <label key={value} className=\"flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-hedgr-200 px-2 py-2 focus-within:outline focus-within:outline-2 focus-within:outline-hedgr-500\">\n              <input type=\"radio\" name=\"planning-purpose\" value={value} checked={false} onChange={() => setSimulationIntent(value)} className=\"shrink-0 accent-hedgr-primary\" />\n              <span className=\"break-normal\">{copy.answers[value]}</span>\n            </label>\n          ))}\n"
+    ],
+    [
+      "      </> : <>\n        <div className=\"flex flex-wrap items-baseline gap-x-4 gap-y-1\">\n          <p className=\"min-w-0 flex-1 basis-48\" aria-live=\"polite\" data-testid=\"planning-read-stance\">{intent === 'skip' ? copy.skipped : copy.confirmation(copy.labels[selected])}</p>\n          <button type=\"button\" onClick={() => setSimulationIntent(null)} aria-label={copy.changeAccessibleName} className=\"min-h-11 shrink-0 underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-hedgr-500\">{copy.change}</button>\n        </div>\n        {intent !== 'skip' ? <p data-testid=\"planning-read-why\">{copy.why[selected]}</p> : null}\n        {intent === 'dated' ? <p data-testid=\"planning-read-dated\">{copy.dated}</p> : null}\n      </>}\n    </section>\n",
+      "      </> : <>\n        <div className=\"flex flex-wrap items-baseline gap-x-4 gap-y-1\">\n          <p className=\"min-w-0 flex-1 basis-48\" aria-live=\"polite\" data-testid=\"planning-read-stance\">{intent === 'skip' ? copy.skipped : copy.confirmation(copy.answers[intent].toLowerCase())}</p>\n          <button type=\"button\" onClick={() => setSimulationIntent(null)} aria-label={copy.changeAccessibleName} className=\"min-h-11 shrink-0 underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-hedgr-500\">{copy.change}</button>\n        </div>\n        {intent !== 'skip' ? <p data-testid=\"planning-read-why\">{copy.why[intent]}</p> : null}\n      </>}\n    </section>\n"
+    ]
+  ],
+  "lib/state/simulation-intent.ts": [
+    [
+      "import { useSyncExternalStore } from 'react';\n\nexport type SimulationPurpose = 'regular' | 'dated' | 'reserve';\nexport type SimulationIntent = SimulationPurpose | 'skip' | null;\nexport type PlanningReadLabel = 'regular' | 'reserve' | 'goals';\n\nexport const SIMULATION_INTENT_KEY = 'hedgr.simulation.intent';\nconst DEFAULT_ORDER: readonly PlanningReadLabel[] = ['regular', 'reserve', 'goals'];\nconst PURPOSE_LABEL: Record<SimulationPurpose, PlanningReadLabel> = {\n  regular: 'regular', dated: 'goals', reserve: 'reserve',\n};\n\nexport function getPlanningReadOrder(intent: SimulationIntent): readonly PlanningReadLabel[] {\n  if (intent === null || intent === 'skip') return DEFAULT_ORDER;\n  const selected = PURPOSE_LABEL[intent];\n  return [selected, ...DEFAULT_ORDER.filter(label => label !== selected)];\n}\n\nlet intent: SimulationIntent = null;\n",
+      "import { useSyncExternalStore } from 'react';\n\nexport type SimulationPurpose = 'reserve' | 'purchase';\nexport type SimulationIntent = SimulationPurpose | 'skip' | null;\n\nexport const SIMULATION_INTENT_KEY = 'hedgr.simulation.intent';\n\nlet intent: SimulationIntent = null;\n"
+    ],
+    [
+      "const serverSnapshot = (): SimulationIntent => null;\nconst valid = (value: unknown): value is Exclude<SimulationIntent, null> =>\n  value === 'regular' || value === 'dated' || value === 'reserve' || value === 'skip';\n\nexport function getSimulationIntent(): SimulationIntent {\n",
+      "const serverSnapshot = (): SimulationIntent => null;\nconst valid = (value: unknown): value is Exclude<SimulationIntent, null> =>\n  value === 'reserve' || value === 'purchase' || value === 'skip';\n\nexport function getSimulationIntent(): SimulationIntent {\n"
+    ]
+  ],
+  "lib/copy/plan-intent-copy.ts": [
+    [
+      "  question: 'What is this portion meant to support?',\n  answers: {\n    regular: 'A regular cost',\n    dated: 'A payment on a date',\n    reserve: 'A reserve for the unexpected',\n    skip: 'Skip for now',\n  },\n  labels: {\n    regular: 'Regular costs',\n    reserve: 'Reserve',\n    goals: 'Goals',\n  },\n  sentences: {\n    regular: 'For costs that come round often, like rent or bills.',\n    reserve: 'For something unexpected.',\n    goals: \"For something you're planning, like a payment on a date.\",\n  },\n  why: {\n    regular: \"Regular costs: you'd use this for costs that come round often.\",\n    reserve: \"Reserve: you'd want this to cover a surprise.\",\n    goals: \"Goals: you'd keep this in view for something you're planning.\",\n  },\n  dated: 'A payment on a date: see the Planning read.',\n  limits: 'A planning view, not money set aside.',\n  skipped: 'This portion could go towards regular costs, a reserve, or something ahead. A planning view, not money set aside.',\n  confirmation: (choice: string) => `You said this portion is meant to support ${choice}. A planning view, not money set aside.`,\n} as const;\n",
+      "  question: 'What is this portion meant to support?',\n  answers: {\n    reserve: 'Something unexpected',\n    purchase: 'A planned purchase',\n    skip: 'Skip for now',\n  },\n  labels: {\n    reserve: 'Reserve',\n    purchase: 'Reserve',\n  },\n  sentences: {\n    reserve: 'For something unexpected.',\n    purchase: \"For something you're planning to buy.\",\n  },\n  why: {\n    reserve: \"Reserve: you'd keep this in view for something unexpected.\",\n    purchase: \"Reserve: you'd keep this in view for something you're planning to buy.\",\n  },\n  limits: 'A planning view, not money set aside.',\n  skipped: 'This portion could be for something unexpected or a planned purchase. A planning view, not money set aside.',\n  confirmation: (choice: string) => `You said this portion is meant to support ${choice}. A planning view, not money set aside.`,\n} as const;\n"
+    ]
+  ]
 };
 const PLAN_INTENT_PAGE_EDITS = [
   ["import { HomeHero } from './HomeHero';\n", "import { HomeHero } from './HomeHero';\nimport { PlanningReadCard } from './PlanningReadCard';\n"],
@@ -754,6 +795,10 @@ function journeyScalePreRuntime(path: string, value: string): string {
 }
 
 function postSelectPreRuntime(path: string, value: string): string {
+  for (const [before, after] of [...(PLAN_INTENT_F2_EDITS[path] ?? [])].reverse()) {
+    expect(value.split(after), 'PLAN-INTENT-001 exact F-2 source boundary: ' + path).toHaveLength(2);
+    value = value.replace(after, () => before);
+  }
   value = journeyScalePreRuntime(path, value);
   for (const [old, replacement] of [...(POST_SELECT_EDITS[path] ?? [])].reverse()) {
     expect(value.split(replacement), path).toHaveLength(2);
