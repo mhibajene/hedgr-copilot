@@ -12,7 +12,7 @@ import { EngineAllocationBands } from "./EngineAllocationBands";
 import { EnginePostureHeader } from "./EnginePostureHeader";
 import { countChanges } from "./lineLabels";
 import { PositionLine } from "./PositionLine";
-import { type ChartActions, ChartSourceAmountsContext } from "./ExampleLineChart";
+import { type ChartActions, ChartSourceAmountsContext, resetOwnSimulationScale } from "./ExampleLineChart";
 import { clearSimulationReceipt } from "../simulation-receipt";
 import { formatLocalCurrency } from "../../../lib/utils/money";
 import { DanielExampleHome } from './DanielExampleHome';
@@ -247,6 +247,7 @@ export default function DashboardPage() {
     if (!confirmed) return;
 
     setSimulationIntent(null);
+    resetOwnSimulationScale();
     clearTransactions();
     removeRetiredWalletBalance();
     clearLastVisit();
