@@ -200,7 +200,7 @@ test('VIS-SCALE-001 journey high-water persists through windows, deletion, navig
     for (let i = 1; i < count; i++) await page.getByRole('button', { name: 'Earlier change', exact: true }).click();
     (await geometry(page)).points.forEach(point => expect(point.xy[1]).toBeCloseTo(94 - point.value / 10000 * 88, 6));
   }
-  await page.getByRole('radio', { name: 'Regular costs', exact: true }).click();
+  await page.getByRole('radio', { name: 'Something unexpected', exact: true }).click();
   await expect(page.getByRole('radio')).toHaveCount(0);
   await page.getByRole('button', { name: 'Change what this portion is meant to support', exact: true }).click();
   await page.reload();
@@ -223,7 +223,7 @@ test('VIS-SCALE-001 journey high-water persists through windows, deletion, navig
 for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 568 }, { width: 320, height: 400 }]) test(`VIS-SCALE-001 keyboard focus clears the fixed navigation at ${viewport.width}x${viewport.height}`, async ({ page }, info) => {
   await page.setViewportSize(viewport);
   await seed(page, [500, 510]);
-  await page.getByRole('radio', { name: 'Regular costs', exact: true }).click();
+  await page.getByRole('radio', { name: 'Something unexpected', exact: true }).click();
   // Start outside the fixed navigation and traverse actual controls using native Tab scrolling.
   await page.getByTestId('activity-card').evaluate(n => { n.setAttribute('tabindex', '-1'); n.focus(); });
   const measurements = [];

@@ -14,7 +14,7 @@ import { usePathname, useSearchParams } from 'next/navigation';
 import { useLedgerStore } from '../lib/state/ledger';
 import { PlanningReadCard } from '../app/(app)/dashboard/PlanningReadCard';
 import { PLAN_INTENT_COPY as copy } from '../lib/copy/plan-intent-copy';
-import { getPlanningReadOrder, getSimulationIntent, setSimulationIntent, SIMULATION_INTENT_KEY, type SimulationPurpose } from '../lib/state/simulation-intent';
+import { getSimulationIntent, setSimulationIntent, SIMULATION_INTENT_KEY } from '../lib/state/simulation-intent';
 
 beforeEach(() => {
   vi.stubEnv('NEXT_PUBLIC_AUTH_MODE', 'mock');
@@ -36,7 +36,11 @@ async function home(route = '/dashboard-synthetic-journey') {
   return view;
 }
 
-const labels = { regular: 'regular', reserve: 'reserve', dated: 'goals' } as const;
+const reasons = {
+  reserve: { answer: 'Something unexpected', why: "Reserve: you'd keep this in view for something unexpected." },
+  purchase: { answer: 'A planned purchase', why: "Reserve: you'd keep this in view for something you're planning to buy." },
+} as const;
+const skipped = 'This portion could be for something unexpected or a planned purchase. A planning view, not money set aside.';
 function checkCard() {
   const card = screen.getByTestId('planning-read-card');
   const text = card.textContent!;
@@ -50,7 +54,12 @@ function checkCard() {
 function expectChooser() {
   checkCard();
   expect(screen.getByRole('group', { name: copy.question })).not.toBeNull();
-  expect(screen.getAllByRole('radio').map(n => n.parentElement!.textContent)).toEqual([copy.labels.regular, copy.labels.reserve, copy.labels.goals]);
+  expect(screen.getAllByRole('radio')).toHaveLength(2);
+  expect(screen.getByRole('radio', { name: reasons.reserve.answer, exact: true })).toBe(screen.getAllByRole('radio')[0]);
+  expect(screen.getByRole('radio', { name: reasons.purchase.answer, exact: true })).toBe(screen.getAllByRole('radio')[1]);
+  for (const removed of ['Reserve', 'A regular cost', 'A payment on a date', 'Regular costs', 'Goals']) {
+    expect(screen.queryByRole('radio', { name: removed, exact: true })).toBeNull();
+  }
   expect(screen.getByRole('button', { name: copy.answers.skip })).not.toBeNull();
   expect(screen.queryByRole('button', { name: copy.changeAccessibleName })).toBeNull();
   expect(screen.queryByTestId('planning-read-stance')).toBeNull();
@@ -58,36 +67,34 @@ function expectChooser() {
   expect(document.querySelectorAll('input:checked')).toHaveLength(0);
 }
 
-test('PLAN-INTENT-001 fresh chooser has three purpose radios and no echo', () => {
+test('PLAN-INTENT-001 fresh chooser has two Reserve reason radios and no echo', () => {
   render(<PlanningReadCard />); expectChooser();
 });
-for (const purpose of Object.keys(labels) as SimulationPurpose[]) {
+for (const [purpose, reason] of Object.entries(reasons)) {
   test(`${purpose}: collapse, exact merged echo/Why, Change clears the remembered answer`, () => {
     render(<PlanningReadCard />);
-    const label = labels[purpose];
-    fireEvent.click(screen.getByRole('radio', { name: copy.labels[label], exact: true }));
+    fireEvent.click(screen.getByRole('radio', { name: reason.answer, exact: true }));
     const card = checkCard();
     expect(screen.queryByRole('group')).toBeNull();
     expect(screen.queryAllByRole('radio')).toHaveLength(0);
     expect(screen.queryByRole('button', { name: copy.answers.skip })).toBeNull();
-    expect(screen.getByTestId('planning-read-stance').textContent).toBe(copy.confirmation(copy.labels[label]));
-    expect(screen.getByTestId('planning-read-stance').textContent).toBe(`You said this portion is meant to support ${copy.labels[label]}. A planning view, not money set aside.`);
-    expect(screen.getByTestId('planning-read-why').textContent).toBe(copy.why[label]);
+    expect(screen.getByTestId('planning-read-stance').textContent).toBe(copy.confirmation(reason.answer.toLowerCase()));
+    expect(screen.getByTestId('planning-read-stance').textContent).toBe(`You said this portion is meant to support ${reason.answer.toLowerCase()}. A planning view, not money set aside.`);
+    expect(screen.getByTestId('planning-read-why').textContent).toBe(reason.why);
     expect(screen.getAllByTestId('planning-read-why')).toHaveLength(1);
-    for (const other of ['regular', 'reserve', 'goals'] as const) if (other !== label) expect(screen.queryByText(copy.why[other], { exact: true })).toBeNull();
+    for (const other of Object.values(reasons)) if (other !== reason) expect(screen.queryByText(other.why, { exact: true })).toBeNull();
     for (const sentence of Object.values(copy.sentences)) expect(screen.queryByText(sentence, { exact: true })).toBeNull();
     expect(within(card).queryByRole('list')).toBeNull();
-    expect(screen.queryByTestId('planning-read-dated')?.textContent ?? null).toBe(purpose === 'dated' ? copy.dated : null);
-    expect(getPlanningReadOrder(purpose)[0]).toBe(label);
+    expect(screen.queryByTestId('planning-read-dated')).toBeNull();
     expect(localStorage.getItem(SIMULATION_INTENT_KEY)).toBe(purpose);
     fireEvent.click(screen.getByRole('button', { name: copy.changeAccessibleName }));
     expectChooser();
     expect(getSimulationIntent()).toBeNull();
     expect(localStorage.getItem(SIMULATION_INTENT_KEY)).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: copy.answers.skip }));
-    expect(screen.getByTestId('planning-read-stance').textContent).toBe(copy.skipped);
+    expect(screen.getByTestId('planning-read-stance').textContent).toBe(skipped);
     fireEvent.click(screen.getByRole('button', { name: copy.changeAccessibleName }));
-    fireEvent.click(screen.getByRole('radio', { name: copy.labels[label], exact: true }));
+    fireEvent.click(screen.getByRole('radio', { name: reason.answer, exact: true }));
     expect(getSimulationIntent()).toBe(purpose);
   });
 }
@@ -95,19 +102,19 @@ test('Skip collapses to only the exact skipped line and Change, with no Why or d
   render(<PlanningReadCard />);
   fireEvent.click(screen.getByRole('button', { name: copy.answers.skip }));
   const card = checkCard();
-  expect(card.textContent).toBe(copy.skipped + copy.change);
+  expect(card.textContent).toBe(skipped + copy.change);
   expect(screen.queryByRole('group')).toBeNull();
   expect(screen.queryByTestId('planning-read-why')).toBeNull();
   expect(screen.queryByTestId('planning-read-dated')).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: copy.changeAccessibleName })); expectChooser();
 });
 test('device storage hydrates valid answers, ignores malformed values and retains a blocked-store fallback', () => {
-  localStorage.setItem(SIMULATION_INTENT_KEY, 'dated');
+  localStorage.setItem(SIMULATION_INTENT_KEY, 'purchase');
   const view = render(<PlanningReadCard />);
-  expect(screen.getByTestId('planning-read-stance').textContent).toBe(copy.confirmation(copy.labels.goals));
+  expect(screen.getByTestId('planning-read-stance').textContent).toBe(copy.confirmation(reasons.purchase.answer.toLowerCase()));
   view.unmount(); localStorage.setItem(SIMULATION_INTENT_KEY, 'malformed'); render(<PlanningReadCard />); expectChooser();
   const write = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('blocked fixture'); });
-  fireEvent.click(screen.getByRole('radio', { name: copy.labels.reserve, exact: true }));
+  fireEvent.click(screen.getByRole('radio', { name: reasons.reserve.answer, exact: true }));
   expect(getSimulationIntent()).toBe('reserve');
   fireEvent.click(screen.getByRole('button', { name: copy.changeAccessibleName })); expectChooser();
   write.mockRestore();
@@ -116,7 +123,7 @@ test('choice changes only intent; Restart cancel retains it and accepted Restart
   await home();
   const hero = screen.getByTestId('dashboard-balance').outerHTML;
   const activity = screen.getByTestId('dashboard-position-line').outerHTML;
-  fireEvent.click(screen.getByRole('radio', { name: copy.labels.goals, exact: true }));
+  fireEvent.click(screen.getByRole('radio', { name: reasons.purchase.answer, exact: true }));
   expect(screen.getByTestId('dashboard-balance').outerHTML).toBe(hero);
   expect(screen.getByTestId('dashboard-position-line').outerHTML).toBe(activity);
   cleanup();
@@ -125,7 +132,7 @@ test('choice changes only intent; Restart cancel retains it and accepted Restart
   await home();
   const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
   fireEvent.click(screen.getByRole('button', { name: 'Restart simulated journey' }));
-  expect(getSimulationIntent()).toBe('dated');
+  expect(getSimulationIntent()).toBe('purchase');
   confirm.mockReturnValue(true);
   fireEvent.click(screen.getByRole('button', { name: 'Restart simulated journey' }));
   expectChooser(); expect(localStorage.getItem(SIMULATION_INTENT_KEY)).toBeNull();
@@ -150,11 +157,12 @@ test('the existing journey parameter also gates own simulation', async () => {
 test('locked copy is exact and includes no removed confirmation variant', () => {
   expect(copy.change).toBe('Change');
   expect(copy.question).toBe('What is this portion meant to support?');
-  expect(copy.answers).toEqual({ regular: 'A regular cost', dated: 'A payment on a date', reserve: 'A reserve for the unexpected', skip: 'Skip for now' });
-  expect(copy.skipped).toBe('This portion could go towards regular costs, a reserve, or something ahead. A planning view, not money set aside.');
-  expect(copy.dated).toBe('A payment on a date: see the Planning read.');
-  expect(copy.why).toEqual({ regular: "Regular costs: you'd use this for costs that come round often.", reserve: "Reserve: you'd want this to cover a surprise.", goals: "Goals: you'd keep this in view for something you're planning." });
-  expect(copy.sentences).toEqual({ regular: 'For costs that come round often, like rent or bills.', reserve: 'For something unexpected.', goals: "For something you're planning, like a payment on a date." });
+  expect(copy.answers).toEqual({ reserve: reasons.reserve.answer, purchase: reasons.purchase.answer, skip: 'Skip for now' });
+  expect(copy.labels).toEqual({ reserve: 'Reserve', purchase: 'Reserve' });
+  expect(copy.skipped).toBe(skipped);
+  expect(copy).not.toHaveProperty('dated');
+  expect(copy.why).toEqual({ reserve: reasons.reserve.why, purchase: reasons.purchase.why });
+  expect(copy.sentences).toEqual({ reserve: 'For something unexpected.', purchase: "For something you're planning to buy." });
   expect(Object.keys(copy).join(' ')).not.toMatch(/standalone|toggle/i);
 });
 
@@ -174,14 +182,14 @@ test('PLAN-INTENT-001 hierarchy keeps movement above intent, currency and disclo
   }
   expect(screen.queryByTestId('research-planning-targets')).toBeNull();
   const rate = view.container.querySelector('[data-component="RateLine"]')!;
-  expect(rate.textContent).toBe('Example rate: ZMW 27 per US dollar. Not a live rate.');
+  expect(rate.textContent).toBe('Example rate: 1 USD = 27.00 ZMW. Not a live rate.');
   expect(screen.getByTestId('currency-insight').parentElement!.contains(rate)).toBe(true);
   expect(screen.getByTestId('dashboard-current-status').parentElement!.contains(rate)).toBe(false);
 });
 
 
 test('PLAN-INTENT-001 Change has the locked descriptive accessible name and keeps its visible label', () => {
-  setSimulationIntent('regular');
+  setSimulationIntent('reserve');
   render(<PlanningReadCard />);
   const change = screen.getByRole('button', { name: 'Change what this portion is meant to support', exact: true });
   expect(change.textContent).toBe(copy.change);

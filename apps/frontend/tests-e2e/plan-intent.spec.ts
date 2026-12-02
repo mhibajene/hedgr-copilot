@@ -4,6 +4,12 @@ import { formatExampleRateLine } from '../app/(app)/dashboard/RateLine';
 import { SIMULATION_INTENT_KEY } from '../lib/state/simulation-intent';
 import { getSimulationDisplayRate } from '../lib/state/simulation-display-currency';
 
+const reasons = {
+  reserve: { answer: 'Something unexpected', why: "Reserve: you'd keep this in view for something unexpected." },
+  purchase: { answer: 'A planned purchase', why: "Reserve: you'd keep this in view for something you're planning to buy." },
+} as const;
+const skipped = 'This portion could be for something unexpected or a planned purchase. A planning view, not money set aside.';
+
 test.beforeEach(async ({ context, page }) => {
   await context.route('**/*', route => ['localhost', '127.0.0.1', '::1'].includes(new URL(route.request().url()).hostname) ? route.continue() : route.abort());
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -35,7 +41,7 @@ test('PLAN-INTENT-001 hierarchy places movement before intent and removes Home t
   }
   await expect(page.getByTestId('research-planning-targets')).toHaveCount(0);
   const rate = page.locator('[data-component="RateLine"]');
-  await expect(rate).toHaveText('Example rate: ZMW 27 per US dollar. Not a live rate.');
+  await expect(rate).toHaveText('Example rate: 1 USD = 27.00 ZMW. Not a live rate.');
   await expect(page.getByTestId('currency-insight').locator('..').locator('[data-component="RateLine"]')).toHaveCount(1);
   await expect(page.getByRole('button', { name: 'Currency context', exact: true })).toBeVisible();
 });
@@ -53,7 +59,13 @@ async function checkCard(card: Locator) {
 async function chooser(card: Locator) {
   await checkCard(card);
   await expect(card.getByRole('group', { name: copy.question })).toBeVisible();
-  await expect(card.getByRole('radio')).toHaveCount(3);
+  const radios = card.getByRole('radio');
+  await expect(radios).toHaveCount(2);
+  await expect(radios.nth(0)).toHaveAccessibleName(reasons.reserve.answer);
+  await expect(radios.nth(1)).toHaveAccessibleName(reasons.purchase.answer);
+  for (const removed of ['Reserve', 'A regular cost', 'A payment on a date', 'Regular costs', 'Goals']) {
+    await expect(card.getByRole('radio', { name: removed, exact: true })).toHaveCount(0);
+  }
   await expect(card.locator('input:checked')).toHaveCount(0);
   await expect(card.getByRole('button', { name: copy.answers.skip })).toBeVisible();
   await expect(card.getByRole('button', { name: copy.changeAccessibleName })).toHaveCount(0);
@@ -70,7 +82,7 @@ async function seedHistory(page: Page) {
 test('PLAN-INTENT-001 post-select collapses the chooser and offers Change', async ({ page }) => {
   await page.goto('/dashboard-synthetic-journey');
   const card = page.getByTestId('planning-read-card'); await chooser(card);
-  await card.getByRole('radio', { name: copy.labels.regular, exact: true }).click();
+  await card.getByRole('radio', { name: reasons.reserve.answer, exact: true }).click();
   await expect(card.getByRole('group', { name: copy.question })).toHaveCount(0);
   await expect(card.getByRole('button', { name: copy.changeAccessibleName, exact: true })).toBeVisible();
 });
@@ -80,17 +92,16 @@ test('all purpose/Skip transitions update only intent; Change clears immediately
   const hero = page.locator('[data-component="HomeHero"]');
   const activity = page.getByTestId('dashboard-position-line');
   const original = [await hero.innerHTML(), await activity.innerHTML(), page.url()];
-  for (const label of ['regular', 'reserve', 'goals'] as const) {
+  for (const reason of Object.values(reasons)) {
     await chooser(card);
-    await card.getByRole('radio', { name: copy.labels[label], exact: true }).click();
+    await card.getByRole('radio', { name: reason.answer, exact: true }).click();
     await checkCard(card);
     await expect(card.getByRole('radio')).toHaveCount(0);
     await expect(card.getByRole('button', { name: copy.answers.skip })).toHaveCount(0);
-    await expect(card.getByTestId('planning-read-stance')).toHaveText(copy.confirmation(copy.labels[label]));
-    await expect(card.getByTestId('planning-read-why')).toHaveText(copy.why[label]);
+    await expect(card.getByTestId('planning-read-stance')).toHaveText(copy.confirmation(reason.answer.toLowerCase()));
+    await expect(card.getByTestId('planning-read-why')).toHaveText(reason.why);
     await expect(card.getByTestId('planning-read-labels')).toHaveCount(0);
-    await expect(card.getByTestId('planning-read-dated')).toHaveCount(label === 'goals' ? 1 : 0);
-    if (label === 'goals') await expect(card.getByTestId('planning-read-dated')).toHaveText(copy.dated);
+    await expect(card.getByTestId('planning-read-dated')).toHaveCount(0);
     expect([await hero.innerHTML(), await activity.innerHTML(), page.url()]).toEqual(original);
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await card.getByRole('button', { name: copy.changeAccessibleName, exact: true }).click();
@@ -99,20 +110,20 @@ test('all purpose/Skip transitions update only intent; Change clears immediately
   }
   await card.getByRole('button', { name: copy.answers.skip }).click();
   await checkCard(card);
-  await expect(card.getByTestId('planning-read-stance')).toHaveText(copy.skipped);
+  await expect(card.getByTestId('planning-read-stance')).toHaveText(skipped);
   await expect(card.getByTestId('planning-read-why')).toHaveCount(0);
   await expect(card.getByRole('radio')).toHaveCount(0);
-  expect((await card.innerText()).replace(/\s+/g,' ').trim()).toBe(copy.skipped + ' ' + copy.change);
+  expect((await card.innerText()).replace(/\s+/g,' ').trim()).toBe(skipped + ' ' + copy.change);
   await card.getByRole('button', { name: copy.changeAccessibleName }).click(); await chooser(card);
   expect([await hero.innerHTML(), await activity.innerHTML(), page.url()]).toEqual(original);
 });
 test('all answers survive refresh/client navigation; Change removes stored choice across refresh', async ({ page }) => {
   await page.goto('/dashboard-synthetic-journey');
   const card = page.getByTestId('planning-read-card');
-  for (const label of ['regular','reserve','goals','skip'] as const) {
-    if (label === 'skip') await card.getByRole('button', { name: copy.answers.skip }).click();
-    else await card.getByRole('radio', { name: copy.labels[label], exact: true }).click();
-    const stance = label === 'skip' ? copy.skipped : copy.confirmation(copy.labels[label]);
+  for (const purpose of ['reserve', 'purchase', 'skip'] as const) {
+    if (purpose === 'skip') await card.getByRole('button', { name: copy.answers.skip }).click();
+    else await card.getByRole('radio', { name: reasons[purpose].answer, exact: true }).click();
+    const stance = purpose === 'skip' ? skipped : copy.confirmation(reasons[purpose].answer.toLowerCase());
     await page.reload(); await expect(card.getByTestId('planning-read-stance')).toHaveText(stance);
     await page.getByTestId('synthetic-bottom-nav').getByRole('link', { name:'Activity',exact:true }).click();
     await page.getByTestId('synthetic-bottom-nav').getByRole('link', { name:'Home',exact:true }).click();
@@ -125,10 +136,10 @@ test('all answers survive refresh/client navigation; Change removes stored choic
 test('Restart cancellation preserves intent; accepted Restart and reset URL clear it', async ({ page }) => {
   await seedHistory(page);
   const card=page.getByTestId('planning-read-card');
-  await card.getByRole('radio', {name:copy.labels.goals,exact:true}).click();
+  await card.getByRole('radio', {name:reasons.purchase.answer,exact:true}).click();
   page.once('dialog', dialog => dialog.dismiss());
   await page.getByRole('button',{name:'Restart simulated journey',exact:true}).click();
-  await expect(card.getByTestId('planning-read-stance')).toHaveText(copy.confirmation(copy.labels.goals));
+  await expect(card.getByTestId('planning-read-stance')).toHaveText(copy.confirmation(reasons.purchase.answer.toLowerCase()));
   page.once('dialog', dialog => dialog.accept());
   await page.getByRole('button',{name:'Restart simulated journey',exact:true}).click();
   await chooser(card); await expect(page.getByTestId('usd-balance')).toHaveText('$0.00');
@@ -169,11 +180,11 @@ for (const currency of ['ZMW','KES','NGN','GHS','PHP'] as const) for (const [wid
       await input.scrollIntoViewIfNeeded();const box=(await input.boundingBox())!;const nav=(await page.getByTestId('synthetic-bottom-nav').boundingBox())!;
       expect(box.y).toBeGreaterThanOrEqual(0);expect(box.y+box.height).toBeLessThanOrEqual(nav.y+1);
     }
-    await card.getByRole('radio',{name:copy.labels.goals,exact:true}).click();await checkCard(card);
-    await expect(card.getByTestId('planning-read-why')).toHaveText(copy.why.goals);
+    await card.getByRole('radio',{name:reasons.purchase.answer,exact:true}).click();await checkCard(card);
+    await expect(card.getByTestId('planning-read-why')).toHaveText(reasons.purchase.why);
     const wordLines = await card.getByTestId('planning-read-stance').evaluate(node => {
       const text = node.firstChild!;
-      return ['support', 'planning'].map(word => {
+      return ['support', 'purchase'].map(word => {
         const start = text.textContent!.indexOf(word);
         const range = document.createRange(); range.setStart(text, start); range.setEnd(text, start + word.length);
         return range.getClientRects().length;
