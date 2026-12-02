@@ -52,7 +52,7 @@ test('JOURNEY-REVIEW-001 item 3 rejects missing, duplicated and unrelated source
     [dashboard]: '0dc28d7fda3688e85744b7bf0c01421923734f1854f9e6136ea0ddf0b1d5e537',
   };
   for (const [path, hash] of Object.entries(hashes)) {
-    const current = source(path);
+    const current = preservation.reversePlanIntentDashboard(path, source(path));
     expect(createHash('sha256').update(reverse!(path, current)).digest('hex')).toBe(hash);
     for (const [before, after] of edits[path]) {
       expect(() => reverse!(path, current.replace(after, () => before))).toThrow(`Item 3 literal count mismatch: ${path}`);
@@ -61,4 +61,33 @@ test('JOURNEY-REVIEW-001 item 3 rejects missing, duplicated and unrelated source
     expect(() => reverse!(path, current + '\n')).toThrow(`Item 3 unrelated source drift: ${path}`);
   }
   expect(() => preservation.assertJourneySourceReversals()).not.toThrow();
+});
+
+test('PLAN-INTENT-001 Dashboard reversal is exact before the JOURNEY-REVIEW-001 pins', () => {
+  const { PLAN_INTENT_DASHBOARD_EDITS: edits, reversePlanIntentDashboard: reverse } = preservation;
+  expect(Object.keys(edits).sort()).toEqual([
+    'app/(app)/dashboard/ExampleLineChart.tsx',
+    'app/(app)/dashboard/PositionLine.tsx',
+    dashboard,
+    'app/(app)/dashboard/synthetic-home.module.css',
+  ]);
+  for (const [path, pairs] of Object.entries(edits)) {
+    const raw = source(path);
+    const countMismatch = `PLAN-INTENT-001 literal count mismatch: ${path}`;
+    const drift = `PLAN-INTENT-001 unrelated Dashboard drift: ${path}`;
+    expect(reverse(path, raw)).not.toBe(raw);
+
+    for (const [index, [before, after]] of pairs.entries()) {
+      expect(before, `before literal ${index + 1} in ${path}`).not.toBe('');
+      expect(after, `after literal ${index + 1} in ${path}`).not.toBe('');
+      expect(raw.split(after)).toHaveLength(2);
+      expect(() => reverse(path, raw.replace(after, () => before))).toThrow(countMismatch);
+      expect(() => reverse(path, raw + after)).toThrow(countMismatch);
+      const wrong = pairs.map((pair, position) => position === index ? [before + '!', after] as const : pair);
+      expect(() => reverse(path, raw, { ...edits, [path]: wrong })).toThrow(drift);
+    }
+
+    expect(() => reverse(path, raw + '\n')).toThrow(drift);
+    expect(() => reverse(path, '/* drift */\n' + raw)).toThrow(drift);
+  }
 });
