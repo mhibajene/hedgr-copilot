@@ -14,7 +14,7 @@ async function seed(page: Page, balances: number[], visit: number | null = null,
     if (visit !== null) localStorage.setItem('hedgr:last-home-visit', String(visit));
   }, { balances, visit, sameTime, newJourney });
   await page.goto(home);
-  await expect(page.getByTestId('usd-balance')).toHaveText(`$${balances.at(-1)!.toFixed(2)}`);
+  await expect(page.getByTestId('usd-balance')).toHaveText(`$${new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(balances.at(-1)!)}`);
 }
 test.beforeEach(async ({ page, context }) => {
   await context.route('**/*', route => ['localhost', '127.0.0.1', '::1'].includes(new URL(route.request().url()).hostname) ? route.continue() : route.abort());

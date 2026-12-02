@@ -325,6 +325,76 @@ export function reverseDailyRate(path: string, value: string): string {
   return value;
 }
 
+// PLAN-INTENT-001 (#1109) Dashboard edits, Founder test amendment Part 1b.
+// Reverse these exact literals first, then the unchanged JOURNEY-REVIEW-001 chain.
+const PLAN_INTENT_MAIN_BASE: Record<string, string> = {
+  "app/(app)/dashboard/ExampleLineChart.tsx": "e538e8477ec4424014d91a583da4a1f0d5b2caf250b425b8c6c5b139451ffd93",
+  "app/(app)/dashboard/PositionLine.tsx": "265d83f3d316e5cef0ea9ed117ba0ee4461a87e0bb73759cb34a59a30d34769d",
+  "app/(app)/dashboard/page.tsx": "15499e144edd53a9142feecea02704cdb72ebbc5ed1ad665c9c1180ba0856ba3",
+  "app/(app)/dashboard/synthetic-home.module.css": "0ff6f11a6691895ad02e0c0491147d46c3a3e8e62ad5edb0d2259b53765046fd"
+};
+export const PLAN_INTENT_DASHBOARD_EDITS: Record<string, readonly (readonly [string, string])[]> = {
+  "app/(app)/dashboard/ExampleLineChart.tsx": [
+    ["i", "import { useContext, useSyncExternalStore } from 'react';\nimport { VIS_SCALE_COPY } from '../../../lib/copy/vis-scale-copy';\ni"],
+    ["\n", "\n// Internal own-journey calibration; never a deposit limit or participant label.\nconst OWN_SCALE_KEY = 'hedgr.simulation.chart-scale';\nconst ownScaleListeners = new Set<() => void>();\nlet memoryScale = 1000;\nlet scaleMemoryOnly = false;\nconst scaleFloor = () => 1000;\n\nfunction journeyTier(maximum: number): number {\n  let decade = 1000;\n  while (maximum > decade * 5) decade *= 10;\n  return maximum <= decade ? decade : maximum <= decade * 2 ? decade * 2 : decade * 5;\n}\nfunction readOwnSimulationScale(): number {\n  if (typeof window === 'undefined') return 1000;\n  if (scaleMemoryOnly) return memoryScale;\n  try {\n    const stored = Number(window.localStorage.getItem(OWN_SCALE_KEY));\n    return Number.isFinite(stored) && stored >= 1000 && journeyTier(stored) === stored ? stored : 1000;\n  } catch { return memoryScale; }\n}\nfunction subscribeOwnSimulationScale(listener: () => void): () => void {\n  ownScaleListeners.add(listener);\n  const onStorage = (event: StorageEvent) => {\n    if (event.key === OWN_SCALE_KEY || event.key === null) {\n      scaleMemoryOnly = false;\n      listener();\n    }\n  };\n  window.addEventListener('storage', onStorage);\n  return () => { ownScaleListeners.delete(listener); window.removeEventListener('storage', onStorage); };\n}\nfunction rememberOwnSimulationScale(value: number): void {\n  const next = Math.max(readOwnSimulationScale(), value);\n  if (!Number.isFinite(next) || next === readOwnSimulationScale()) return;\n  memoryScale = next;\n  try { window.localStorage.setItem(OWN_SCALE_KEY, String(next)); scaleMemoryOnly = false; }\n  catch { scaleMemoryOnly = true; }\n  ownScaleListeners.forEach(listener => listener());\n}\nexport function resetOwnSimulationScale(): void {\n  memoryScale = 1000;\n  try { window.localStorage.removeItem(OWN_SCALE_KEY); scaleMemoryOnly = false; }\n  catch { scaleMemoryOnly = true; }\n  ownScaleListeners.forEach(listener => listener());\n}\n\n"],
+    ["\n", "\ntype OwnSimulationEntries = readonly Pick<PositionEntry, 'id' | 'balanceBefore' | 'balanceAfter'>[];\ntype OwnSimulationChartProps = Extract<ChartProps, { mode: 'step' }> & { ownSimulation?: OwnSimulationEntries };\nconst OwnSimulationEntriesContext = createContext<OwnSimulationEntries | undefined>(undefined);\n\n"],
+    [") {\n  if (props.mode === 'step') return <ActivityLine {...props} />;", " | OwnSimulationChartProps) {\n  if (props.mode === 'step') {\n    return (\n      <OwnSimulationEntriesContext.Provider value={'ownSimulation' in props ? props.ownSimulation : undefined}>\n        <ActivityLine {...props} />\n      </OwnSimulationEntriesContext.Provider>\n    );\n  }"],
+    [" ", "  const ownSimulation = useContext(OwnSimulationEntriesContext);\n  const fixedOwn = !example && ownSimulation !== undefined;\n  const storedScale = useSyncExternalStore(subscribeOwnSimulationScale, fixedOwn ? readOwnSimulationScale : scaleFloor, scaleFloor);\n  const maximum = fixedOwn ? ownSimulation.reduce((high, entry) => Math.max(high,\n    Number.isFinite(entry.balanceBefore) ? entry.balanceBefore : 0,\n    Number.isFinite(entry.balanceAfter) ? entry.balanceAfter : 0), 1000) : 1000;\n  const journeyScale = Math.max(storedScale, journeyTier(maximum));\n  useEffect(() => { if (fixedOwn) rememberOwnSimulationScale(journeyScale); }, [fixedOwn, journeyScale]);\n "],
+    [" ", "  const [windowEnd, setWindowEnd] = useState(series.length - 1);\n "],
+    ["point.value) || !Number.isFinite(Date.parse(point.at)))", "Date.parse(point.at)) || (!fixedOwn && !Number.isFinite(point.value)))) {\n    throw new RangeError('ExampleLineChart needs non-empty finite readings');\n  }\n  if (fixedOwn && ownSimulation.length !== series.length"],
+    [" ", "  const cards = [...events].filter(event => event.kind !== 'reading').sort((a, b) => b.at - a.at || events.indexOf(b) - events.indexOf(a));\n  const selectedIndex = Math.max(0, cards.findIndex(event => event.id === selectedId));\n  const selected = cards[selectedIndex];\n  const capacity = size.plot >= 768 ? 8 : size.plot >= 240 ? 4 : 2;\n  const selectedRealIndex = fixedOwn ? ownSimulation.findIndex(entry => entry.id === selected?.id) : -1;\n  let end = Math.min(series.length - 1, Math.max(0, windowEnd));\n  let start = Math.max(0, end - capacity + 1);\n  // Resize and newly appended entries keep the real selected event in view.\n  if (selectedRealIndex < start && selectedRealIndex >= 0) { start = selectedRealIndex; end = Math.min(series.length - 1, start + capacity - 1); }\n  else if (selectedRealIndex > end) { end = selectedRealIndex; start = Math.max(0, end - capacity + 1); }\n "],
+    ["Match reading-derived padding, without a zero floor or fabricated initial balance", "The unopted step modes retain their reading-derived domain exactly"],
+    ["94 - (value / scale - low + padding) / (high - low + padding * 2) * 88;\n  const points = series.map((point, index) => ({ ...point, x: x(index + (visitIndex >= 0 && index >= visitIndex ? 1 : 0)), y: y(values[index]) }));\n  const path =", "fixedOwn ? 94 - value / journeyScale * 88 : 94 - (value / scale - low + padding) / (high - low + padding * 2) * 88;\n  const allPoints = series.map((point, index) => ({ ...point, x: fixedOwn ? 300 - gutter - (end - index) * (300 - 2 * gutter) / capacity : x(index + (visitIndex >= 0 && index >= visitIndex ? 1 : 0)), y: y(values[index]) }));\n  const points = fixedOwn ? allPoints.slice(start, end + 1) : allPoints;\n  const boundary = fixedOwn ? ownSimulation[start].balanceBefore : 0;\n  const rangeValues = fixedOwn ? [boundary, ...ownSimulation.slice(start, end + 1).map(entry => entry.balanceBefore), ...series.slice(start, end + 1).map(point => point.value), ...values.slice(start, end + 1)] : [];\n  const fallback = fixedOwn && (!Number.isFinite(journeyScale) || rangeValues.some(value => value < 0 || !Number.isFinite(value)));\n  const path = fixedOwn\n    ? `M ${gutter} ${y(boundary)} ${points.map(point => `H ${point.x} V ${point.y}`).join(' ')}`\n    :"],
+    ["t l", "t allL"],
+    ["point = p", "ownIndex = fixedOwn ? ownSimulation.findIndex(entry => entry.id === event.id) : -1;\n    const point = fixedOwn ? allPoints[ownIndex] : allP"],
+    [" ", "  const visibleIds = fixedOwn ? new Set(ownSimulation.slice(start, end + 1).map(entry => entry.id)) : null;\n  const located = visibleIds ? allLocated.filter(event => visibleIds.has(event.id)) : allLocated;\n "],
+    [");\n  const cards = [...events].filter(event => event.kind !== 'reading').sort((a, b) => b.at - a.at || events.indexOf(b) - events.indexOf(a));\n  const selectedIndex = Math.max(0, cards.findIndex(event => event.id === selectedId));\n  const selected = cards[selectedIndex];\n  const n", ");\n  const n"],
+    ["s = example || lastVisit === null ? [] : placeLabels(selectLabels(located, lastVisit, size.screen)", "Anchor = fixedOwn ? located.filter(event => lastVisit !== null && event.at > lastVisit).at(-1) : null;\n  const labelInputs = selectLabels(allLocated, lastVisit, size.screen);\n  const labels = example || lastVisit === null ? [] : placeLabels(fixedOwn ? (labelAnchor ? labelInputs.map(label => ({ ...label, id: labelAnchor.id, x: labelAnchor.x })) : []) : labelInputs"],
+    [" setSelectedId(next.id); setHintDismissed(true);", "\n      setSelectedId(next.id); setHintDismissed(true);\n      if (fixedOwn) {\n        const q = ownSimulation.findIndex(entry => entry.id === next.id);\n        setWindowEnd(q < start ? Math.min(series.length - 1, q + capacity - 1) : q > end ? q : end);\n      }\n   "],
+    [">", " data-vis-scale-state={fixedOwn ? fallback ? 'activity-only' : 'plot' : undefined} data-vis-scale-start={fixedOwn ? start : undefined} data-vis-scale-end={fixedOwn ? end : undefined} data-vis-scale-slots={fixedOwn ? capacity : undefined} data-vis-scale-boundary={fixedOwn ? boundary : undefined}>"],
+    [" ", "        {fallback ? <p data-testid=\"vis-scale-fallback\">{VIS_SCALE_COPY.fallback}</p> : <>\n "],
+    ["p", "fixedOwn ? gutter : p"],
+    ["/", "data-event-id={fixedOwn ? ownSimulation[start + index].id : undefined} /"],
+    ["!noChange && selectedPoint ? <span aria-hidden=\"true\" data-chart-selected", "(fixedOwn || !noChange) && selectedPoint ? <span aria-hidden=\"true\" data-chart-selected data-event-id={fixedOwn ? selected?.id : undefined}"],
+    [" ", "        </>}\n "],
+  ],
+  "app/(app)/dashboard/PositionLine.tsx": [
+    ["/", "ownSimulation={props.entries} /"],
+  ],
+  "app/(app)/dashboard/page.tsx": [
+    ["i", "import { resetOwnSimulationScale } from \"./ExampleLineChart\";\ni"],
+    ["i", "import { PlanningReadCard } from './PlanningReadCard';\nimport { setSimulationIntent } from '../../../lib/state/simulation-intent';\ni"],
+    [" ", "        if (syntheticJourneyActive && selectedExample === \"own\") setSimulationIntent(null);\n "],
+    [" ", "    setSimulationIntent(null);\n    resetOwnSimulationScale();\n    setArrivalAnnouncement(formatUsd(0));\n "],
+    ["s", "current => current === formatUsd(0) ? current : s"],
+    ["/>\n      {ownRateLine}\n    </d", "/>\n    </d"],
+    ["n>\n        {ownRateLine}\n      </div>\n    );\n  } ", "n>\n      </div>\n    );\n  } "],
+    [">\n        {ownRateLine}\n      </div>\n    );\n  }\n", ">\n      </div>\n    );\n  }\n"],
+    [">\n          <div className={home.overviewGrid}>\n            <div className={home.positionPanel}>\n              {balanceHero}\n              {positionLine}\n            </div>\n            <div className={home.insights}>\n              {homeObservation}\n              {homeUtilities}\n            </div>", "div className=\"min-w-0 space-y-6\">\n          <div className={home.positionPanel}>{balanceHero}</div>\n          {homeObservation}\n          {homeUtilities}\n          {positionLine}\n          {selectedExample === \"own\" ? <PlanningReadCard /> : null}\n          <div className=\"min-w-0 space-y-2\">\n            {currencyContext}\n            {ownRateLine}"],
+    ["  {currencyContext}\n        </>\n      ) : p", "</div>\n      ) : p"],
+    ["<E", "{!syntheticJourneyActive ? <E"],
+    ["  />", "  /> : null}"],
+    ["}>\n            <details className={home.accordion} data-testid=\"research-planning-targets\">\n              <summary className={home.accordionSummary}>\n                <span>Planning targets<span className={home.accordionSubtitle}>Targets only · No money moved</span></span>\n                {accordionChevron}\n              </summary>\n              <div className={home.accordionContent}><EngineAllocationBands engineState={engineState} collapsed /></div>\n            </details>\n            {d", "}>\n            {d"],
+  ],
+  "app/(app)/dashboard/synthetic-home.module.css": [
+    ["@", "\n/* The own activity-only state occupies only its explanation; drawn plots stay exact. */\n[data-vis-scale-state=\"activity-only\"] > .visualiserPlot { height: auto; min-height: 0; margin-block: 0; }\n\n@"],
+  ],
+};
+export function reversePlanIntentDashboard(
+  path: string, value: string, edits = PLAN_INTENT_DASHBOARD_EDITS,
+): string {
+  const pairs = edits[path];
+  if (!pairs) return value;
+  for (const [before, after] of [...pairs].reverse()) {
+    if (value.split(after).length - 1 !== 1) throw new Error(`PLAN-INTENT-001 literal count mismatch: ${path}`);
+    value = value.replace(after, () => before);
+  }
+  if (createHash('sha256').update(value).digest('hex') !== PLAN_INTENT_MAIN_BASE[path]) {
+    throw new Error(`PLAN-INTENT-001 unrelated Dashboard drift: ${path}`);
+  }
+  return value;
+}
+
 function reverseStep3a(path: string, value: string): string {
   const edits = STEP_3A_EDITS[path];
   if (!edits) return value;
@@ -361,7 +431,7 @@ function assertStep3aRejection(path: string, value: string, error: string): void
 
 export function assertJourneySourceReversals(): void {
   for (const [path, edits] of Object.entries(STEP_3A_EDITS)) {
-    const current = reverseDailyRate(path, readFileSync(resolve(__dirname, '..', path), 'utf8'));
+    const current = reverseDailyRate(path, reversePlanIntentDashboard(path, readFileSync(resolve(__dirname, '..', path), 'utf8')));
     reverseStep3a(path, current);
     for (const [before, after] of edits) {
       assertStep3aRejection(path, current.replace(after, () => before), 'literal count mismatch');
@@ -370,7 +440,7 @@ export function assertJourneySourceReversals(): void {
     assertStep3aRejection(path, current + '\n', 'unrelated source drift');
   }
   for (const [path, edits] of Object.entries(EDITS)) {
-    const current = reverseStep3a(path, reverseDailyRate(path, readFileSync(resolve(__dirname, '..', path), 'utf8')));
+    const current = reverseStep3a(path, reverseDailyRate(path, reversePlanIntentDashboard(path, readFileSync(resolve(__dirname, '..', path), 'utf8'))));
     const original = reverseStep2(path, current);
     if (createHash('sha256').update(original).digest('hex') !== BASE[path]) throw new Error(`JOURNEY-REVIEW-001 unrelated source drift: ${path}`);
     for (const [before, after, count] of edits) {
