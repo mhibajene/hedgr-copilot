@@ -2112,9 +2112,9 @@ This verified delivery consumes only the finite balance-copy amendment. Source-f
 
 ### Nested Lane V: `PLAN-INTENT-001`, with VIS-SCALE-001 (§481)
 
-**Status.** Active under §481 as the sole nested Lane V ticket under open `CLASS-A-VAL-002`. Delivered only by PR #1109. Adopted brief: PLAN-INTENT-001 SHA-256 `c9927cacac461d0ed6d498e8826fb7e99dae9ee974be781572bbb75affd2fd04`. JOURNEY-REVIEW-001 is closed under §481.
+**Status.** Active under §481 as the sole nested Lane V ticket under open `CLASS-A-VAL-002`. Delivered only by PR #1109. Allowlist amended by §482. Adopted brief: PLAN-INTENT-001 SHA-256 `c9927cacac461d0ed6d498e8826fb7e99dae9ee974be781572bbb75affd2fd04`. JOURNEY-REVIEW-001 is closed under §481.
 
-**Allowlist (23 paths, all under `apps/frontend/`).** `__tests__/activity-visualiser.test.tsx`, `__tests__/dashboard.page.test.tsx`, `__tests__/home-stability-claims.test.tsx`, `__tests__/plan-intent.test.tsx`, `app/(app)/dashboard/ExampleLineChart.tsx`, `app/(app)/dashboard/PlanningReadCard.tsx`, `app/(app)/dashboard/PositionLine.tsx`, `app/(app)/dashboard/page.tsx`, `app/(app)/dashboard/synthetic-home.module.css`, `lib/copy/plan-intent-copy.ts`, `lib/copy/vis-scale-copy.ts`, `lib/state/simulation-intent.ts`, `tests-e2e/class-a-val-002.spec.ts`, `tests-e2e/display-currency.spec.ts`, `tests-e2e/home-small-fixes.spec.ts`, `tests-e2e/home-stability-claims.spec.ts`, `tests-e2e/plan-intent.spec.ts`, `tests-e2e/product-finish.spec.ts`, `tests-e2e/qol-bundle-001.spec.ts`, `tests-e2e/rate-slider.spec.ts`, `tests-e2e/scope-first.spec.ts`, `tests-e2e/vis-scale.spec.ts`, `tests-e2e/wallet-redesign.spec.ts`. Any other path stops the work.
+**Allowlist (25 paths, all under `apps/frontend/`; two added by §482).** `__tests__/activity-visualiser.test.tsx`, `__tests__/dashboard.page.test.tsx`, `__tests__/home-stability-claims.test.tsx`, `__tests__/journey-quality-preservation.ts`, `__tests__/live-rate-isolation.test.ts`, `__tests__/plan-intent.test.tsx`, `app/(app)/dashboard/ExampleLineChart.tsx`, `app/(app)/dashboard/PlanningReadCard.tsx`, `app/(app)/dashboard/PositionLine.tsx`, `app/(app)/dashboard/page.tsx`, `app/(app)/dashboard/synthetic-home.module.css`, `lib/copy/plan-intent-copy.ts`, `lib/copy/vis-scale-copy.ts`, `lib/state/simulation-intent.ts`, `tests-e2e/class-a-val-002.spec.ts`, `tests-e2e/display-currency.spec.ts`, `tests-e2e/home-small-fixes.spec.ts`, `tests-e2e/home-stability-claims.spec.ts`, `tests-e2e/plan-intent.spec.ts`, `tests-e2e/product-finish.spec.ts`, `tests-e2e/qol-bundle-001.spec.ts`, `tests-e2e/rate-slider.spec.ts`, `tests-e2e/scope-first.spec.ts`, `tests-e2e/vis-scale.spec.ts`, `tests-e2e/wallet-redesign.spec.ts`. Any other path stops the work.
 
 **Approved copy (Founder, 2026-12-01 11:52 AWST).**
 - Reason 1: answer `Something unexpected`; label `Reserve`; sentence `For something unexpected.`; why `Reserve: you'd keep this in view for something unexpected.`
@@ -4726,3 +4726,18 @@ Given 2026-12-01 11:52 AWST. The approved strings are listed in §7a.
 **Gates.** #1109 re-syncs onto current main as its own author, with no owner-account update. Every historical pin is re-verified on the new head or the work stops. The copy fix lands RED-first. Then: READY; pinned frozen install and full validate; full executed hosted exact-head E2E with counts and zero retries, flakes or skips; preview READY; independent exact-head verifier PASS; Wes same-head sign-off on the Founder's yes. §470b does not carry sign-off forward for these heads because they are not sync-only, so each new head needs fresh Wes sign-off. A separate Founder merge go and a head-matched squash follow. The closeout is a later records PR.
 
 **Effect and limits.** OPS-AGENTS-TRIM-001 follows the #1109 merge. V/E parents stay open with no exit verdict; E has no nested ticket and G stays deferred. The bounded research route and pool, Founder custody, SME hold, §409/navigation limits and §438 D1 remain. TalkBack/fractional-ZMW actual speech remain INCOMPLETE, never PASS. No participant widening, testing activation or financial capability follows. Rollback is one governed revert of the #1109 squash, with occupancy reconciled in the next records PR. NO CROSS-LANE IMPACT.
+
+
+## 482. Allowlist amendment (`PLAN-INTENT-001`, 2026-12-01)
+
+**Decision.** The PLAN-INTENT-001 allowlist in §481 and §7a grows from 23 to 25 paths. It adds exactly `apps/frontend/__tests__/journey-quality-preservation.ts` and `apps/frontend/__tests__/live-rate-isolation.test.ts`. This new record amends §481 prospectively, and §481's historical words remain. Nothing else in §481 or §7a changes. It takes no §6f exception slot. §470 Tier 2, Wes sign-off required. Tier 1 stays OFF.
+
+**Why.** On the re-sync of #1109 onto current main, two JOURNEY-REVIEW-001 source guards reject #1109's own Dashboard edits. These guards hash whole Dashboard files that #1109 also edits. The bounded Founder test amendment, Part 1b (PLAN-INTENT-001 SHA-256 `6f9aed0e6f60a80d9a9d09f88de82079b660d537587032d1b00d1f64d28cf1f5`), first reverses those exact edits back to main's file content, with mutation controls. The unchanged guards then run as before. Part 1b needs these two files.
+
+**Founder own words.**
+
+> I approve Part 1b of the #1109 Founder test amendment, 1109-part1b-test-amendment.md, sha256 6f9aed0e6f60a80d9a9d09f88de82079b660d537587032d1b00d1f64d28cf1f5.
+
+Given 2026-12-01 23:43 AWST on the PLAN-INTENT-001 ticket, from the Founder's own account. Section 5 of that approved document names exactly these two added paths and sets the widening through a records amendment on main first.
+
+**Limits.** In `journey-quality-preservation.ts`, every historical digest, literal and function stays byte-identical, including `ITEM_3_EDITS`. Only a new PLAN-INTENT-001 block and the two raw-file inputs change. In `live-rate-isolation.test.ts`, only the raw-source input and one new mutation-control test change. `journey-quality.test.tsx` does not change. No skips, retries or re-baselining follow. Wes assesses Part 1b's commits. Gates, stops, protected tests and rollback stay as in §481. NO CROSS-LANE IMPACT.
