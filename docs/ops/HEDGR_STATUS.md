@@ -4910,11 +4910,17 @@ That fourth decision's "§6f.47" now names TRIM's own exception **§6f.48**.
 
 3 Dec 2026, 4:29 PM AWST: Founder selected the card option labelled "Yes, post the note and launch the Steward agent", whose option text (written by Barry) was:
 
-> Approved: post the §484 renumbering note on #39 and launch a Steward cloud agent for the OPS-AGENTS-TRIM-001 PR on main d41d8f2
+> Approved: post the §484 renumbering note on [ops ticket: OPS-AGENTS-TRIM-001] and launch a Steward cloud agent for the OPS-AGENTS-TRIM-001 PR on main d41d8f2
+
+Unredacted card text SHA-256 `341259990c860835f22f3fd3cb2dc912d9d5a4580f6dc8f369a66838d620911b`.
 
 3 Dec 2026, 4:52 PM AWST: Founder selected the card option labelled "Yes, post and launch", whose option text (written by Barry) was:
 
-> Yes, post the renumbering note on #39 as ops-barry and launch the Steward agent
+> Yes, post the renumbering note on [ops ticket: OPS-AGENTS-TRIM-001] as ops-barry and launch the Steward agent
+
+Unredacted card text SHA-256 `17db5661599b2a311cc6ed806307b0e4fcbeff99d4b8a7b3fa6c9418daa3a97c`.
+
+The quoted card texts are redacted for locators only.
 
 Adopted brief of record SHA-256 `9102e2c671da70a721e3c885b9578f05ae17ddb59133c8653b000ed13bbc0a97`. Barry's verbatim part SHA-256 `9d676bc082eb88b90d346882508a83c105576086d60637911db84e80613bb23a`. Where the adoption block and Barry's text differ, the adoption block governs.
 
