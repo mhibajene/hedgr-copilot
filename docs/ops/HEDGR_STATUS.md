@@ -1284,7 +1284,7 @@ CLASS-A-VAL-002 and SE-REASON-001 remain open with no exit verdict or active nes
 
 ### 6f.48 Finite non-lane documentation-support exception (`OPS-AGENTS-TRIM-001`)
 
-**Scope and endpoint (§484).** This finite non-lane documentation-support exception authorises only the OPS-AGENTS-TRIM-001 combined activation-and-moves PR: STATUS/history, the AGENTS.md non-rule moves, `docs/dev/cloud-setup.md`, `docs/agents/role-topology.md`, the bounded two-line `fork1-authority.test.mjs` edit, and same-PR RAP regeneration. It authorises no ARCH-GUARD-001 work and no TRIM closeout record. After this PR's successful fresh fetched-main strict RAP receipt plus an independent PASS, not at merge, §6f.48 expires and no TRIM implementation permission remains. Only the closeout record folded into the ARCH-GUARD-001 records PR is left. NO CROSS-LANE IMPACT.
+**Scope and endpoint (§484).** This finite non-lane documentation-support exception authorises only the OPS-AGENTS-TRIM-001 combined activation-and-moves PR: STATUS/history, the AGENTS.md non-rule moves, `docs/dev/cloud-setup.md`, `docs/agents/role-topology.md`, the bounded two-line `fork1-authority.test.mjs` normalize edit plus the remaining-§19 pin, and same-PR RAP regeneration. It authorises no ARCH-GUARD-001 work and no TRIM closeout record. After this PR's successful fresh fetched-main strict RAP receipt plus an independent PASS, not at merge, §6f.48 expires and no TRIM implementation permission remains. Only the closeout record folded into the ARCH-GUARD-001 records PR is left. NO CROSS-LANE IMPACT.
 
 ## 7. Current sequence and active status
 
@@ -1327,7 +1327,7 @@ Gating `evidence-pack` on `source:agent` under CI-EFF-001 is a stop condition fo
 
 ### OPS-AGENTS-TRIM-001 — combined activation record and verbatim moves (§484; §6f.48)
 
-This ticket is active under §484/§6f.48. Implementation permission is this PR only: STATUS/history, the AGENTS.md non-rule moves, destination docs, the bounded two-line fork1 test edit, and same-PR RAP. Closeout is folded into the ARCH-GUARD-001 records PR. Gates: independent exact-head PASS, Wes same-head sign-off after the Founder's yes in Wes's chat, and the Founder's separate merge go. Full executed hosted exact-head E2E is required; this PR is not docs-only. RED-first is not engaged (no runtime change, §346). The PR stays draft until Wes's written assessment of the two precedent departures and the ADDITION row text. After this PR's successful fresh fetched-main strict RAP receipt plus an independent PASS, §6f.48 expires and no TRIM implementation permission remains. NO CROSS-LANE IMPACT.
+This ticket is active under §484/§6f.48. Implementation permission is this PR only: STATUS/history, the AGENTS.md non-rule moves, destination docs, the bounded two-line fork1 normalize edit plus the remaining-§19 pin, and same-PR RAP. Closeout is folded into the ARCH-GUARD-001 records PR. Gates: independent exact-head PASS, Wes same-head sign-off after the Founder's yes in Wes's chat, and the Founder's separate merge go. Full executed hosted exact-head E2E is required; this PR is not docs-only. RED-first is not engaged (no runtime change, §346). The PR stays draft until Wes's written assessment of the two precedent departures and the ADDITION row text. After this PR's successful fresh fetched-main strict RAP receipt plus an independent PASS, §6f.48 expires and no TRIM implementation permission remains. NO CROSS-LANE IMPACT.
 
 ### SEC-DEPS-008 — combined record-plus-fix (§483; §6f.47)
 
@@ -4906,11 +4906,21 @@ Pinned frozen install, uncached full validate, build and full executed hosted ex
 
 That fourth decision's "§6f.47" now names TRIM's own exception **§6f.48**.
 
-3 Dec 2026, 4:29pm AWST, in Barry's chat:
+**Launch-line card selections (not Founder-typed own words).** Each line is a card selection on a Barry-authored option.
 
-> launch a Steward cloud agent for the OPS-AGENTS-TRIM-001 PR on main d41d8f2
+3 Dec 2026, 4:29 PM AWST: Founder selected the card option labelled "Yes, post the note and launch the Steward agent", whose option text (written by Barry) was:
+
+> Approved: post the §484 renumbering note on #39 and launch a Steward cloud agent for the OPS-AGENTS-TRIM-001 PR on main d41d8f2
+
+3 Dec 2026, 4:52 PM AWST: Founder selected the card option labelled "Yes, post and launch", whose option text (written by Barry) was:
+
+> Yes, post the renumbering note on #39 as ops-barry and launch the Steward agent
 
 Adopted brief of record SHA-256 `9102e2c671da70a721e3c885b9578f05ae17ddb59133c8653b000ed13bbc0a97`. Barry's verbatim part SHA-256 `9d676bc082eb88b90d346882508a83c105576086d60637911db84e80613bb23a`. Where the adoption block and Barry's text differ, the adoption block governs.
+
+**Commit authorship (3 Dec 2026, 6:12 PM AWST).** The Founder accepts the cursoragent commit authorship on #1157 (commits made through the Cursor app under the mhibajene account) for this PR, selected by card on 3 Dec 2026, 6:12 PM AWST. Commits are not re-authored.
+
+**§19 remaining-text pin.** `scripts/rap/tests/fork1-authority.test.mjs` pins the load-bearing remaining §19 text in AGENTS.md as it stands after the trim (heading, destination pointer, and VAL). Remaining §19 SHA-256 `7bb16ceac3021ea1966cf8094362ebde01496c12e8c28e3e182be476391d2dac` (337 B). VAL remains SHA-256 `3b2b76f9dcd94d4dad4fee90b94340f933e5c50ad2954359b5552348eae7310f` (223 B). The pin uses the existing reversal-pair rules: non-empty literals and no overlap with protected Fork 1 literals. The pin passes against the current AGENTS.md text; AGENTS.md is unchanged by this disposition. The Founder-approved two-line §19 normalize replace remains.
 
 **Precedent departures (Wes assessment pending).** Departure 1: this combined PR skips the split where a Steward activation source merges first and a distinct Implementer then makes the change. Departure 2: §6f.48 ends at this PR's successful fresh fetched-main strict RAP receipt plus an independent PASS, not at merge and not at the folded closeout. This PR stays draft until Wes's written assessment of both departures and of the ADDITION row text. These are one-off for this ticket and set no precedent.
 

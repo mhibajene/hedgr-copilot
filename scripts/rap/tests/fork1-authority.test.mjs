@@ -108,6 +108,48 @@ test("Fork 1 retains the standing AGENTS execution contract without dated overri
   assert.equal(normalize(after), normalize(before));
   assert.equal((after.match(/^# AGENTS.md/gm) ?? []).length, 1);
   assert.equal((after.match(/^Current parallelism posture:/gm) ?? []).length, 1);
+  pinRemainingSection19(after);
+});
+
+const REMAINING_SECTION_19 = `## 19) Cursor Cloud specific instructions
+
+See \`docs/dev/cloud-setup.md\` (moved verbatim by OPS-AGENTS-TRIM-001).
+### Validation commands
+
+See \`README.md\` — quick reference:
+- \`pnpm -w lint\` — ESLint
+- \`pnpm -w test\` — Vitest
+- \`pnpm -w typecheck\` — TypeScript check
+- \`pnpm run validate\` — all of the above plus trust checks
+
+`;
+const REMAINING_SECTION_19_SHA256 = "7bb16ceac3021ea1966cf8094362ebde01496c12e8c28e3e182be476391d2dac";
+const VAL_SHA256 = "3b2b76f9dcd94d4dad4fee90b94340f933e5c50ad2954359b5552348eae7310f";
+const PROTECTED_FORK1_LITERALS = [
+  "This topology describes functional separation only. It creates no sequencing, approval, handoff, task-activation or execution authority.",
+  "All agent outputs are non-authoritative by default unless and until absorbed into the governed repo chain under the applicable authority.",
+  "The repo requires Node 24.22.1 (pinned in `.nvmrc`). Use `nvm use 24.22.1` before running any Node/pnpm commands. The VM default may be Node 22; always switch first.",
+  "The repo requires Node 20 (pinned in `.nvmrc`). Use `nvm use 20` before running any Node/pnpm commands. The VM default may be Node 22; always switch first.",
+];
+
+function pinRemainingSection19(after) {
+  const remaining = REMAINING_SECTION_19;
+  assert.notEqual(remaining, "", "§19 pin must not be an empty pair");
+  assert.equal(createHash("sha256").update(remaining).digest("hex"), REMAINING_SECTION_19_SHA256);
+  assert.equal(after.split(remaining).length - 1, 1, "remaining §19 text must occur exactly once");
+  assert.equal(after.slice(after.indexOf("## 19) Cursor Cloud specific instructions")), remaining);
+  const val = remaining.slice(remaining.indexOf("### Validation commands"));
+  assert.notEqual(val, "", "VAL pin must not be an empty pair");
+  assert.equal(createHash("sha256").update(val).digest("hex"), VAL_SHA256);
+  for (const literal of PROTECTED_FORK1_LITERALS) {
+    assert.notEqual(literal, "", "protected Fork 1 literal must not be empty");
+    assert.equal(remaining.includes(literal), false, "§19 pin must not overlap a protected Fork 1 literal");
+    assert.equal(literal.includes(remaining), false, "protected Fork 1 literal must not overlap the §19 pin");
+  }
+}
+
+test("OPS-AGENTS-TRIM-001 remaining §19 pin is non-empty, exact, and does not overlap protected literals", async () => {
+  pinRemainingSection19(await read("AGENTS.md"));
 });
 
 function extractSequencingPosture(status) {
