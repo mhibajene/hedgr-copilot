@@ -102,6 +102,8 @@ test("Fork 1 retains the standing AGENTS execution contract without dated overri
     .replace(/### 9\.9 Human Narrative Lead[\s\S]*?(?=### Role topology — descriptive only)/, "")
     .replace(/### Role topology — descriptive only[\s\S]*?(?=\n## 10\) Execution modes and action controls)/, "")
     .replace("All agent outputs are non-authoritative by default unless and until absorbed into the governed repo chain under the applicable authority. Role-specific contracts may impose stricter limits.", "Verifier, Tester, Explorer, and Reconstructor outputs remain non-authoritative unless absorbed into the governed repo chain.")
+    // OPS-AGENTS-TRIM-001 relocates non-rule §19 setup text to docs/dev/cloud-setup.md.
+    .replace(/\n## 19\) Cursor Cloud specific instructions\n[\s\S]*?(?=\n## |$)/, "\n")
     .replace(/### 9\.8 Product Experience Lead[\s\S]*?(?=### 9\.\d+ |## 10\) Execution modes and action controls)/, "");
   assert.equal(normalize(after), normalize(before));
   assert.equal((after.match(/^# AGENTS.md/gm) ?? []).length, 1);
