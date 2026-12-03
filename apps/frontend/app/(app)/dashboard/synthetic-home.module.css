@@ -286,6 +286,17 @@
 .activityControls button[aria-disabled="true"] { color: var(--color-hedgr-600); cursor: default; }
 .activityControls button:focus-visible { outline: 2px solid var(--color-hedgr-800); outline-offset: 3px; }
 .activityHint { margin-top: .75rem; font-size: .875rem; color: var(--color-hedgr-600); }
+
+/* The own activity-only state occupies only its explanation; drawn plots stay exact. */
+[data-vis-scale-state="activity-only"] > .visualiserPlot { height: auto; min-height: 0; margin-block: 0; }
+
+/* PLAN-INTENT-001 Part 1c: the Planning chooser keeps whole words inside its card at 320px with 200% text. */
+@media (max-width: 22.5rem) {
+  .shell [data-testid="planning-read-card"]:has(> fieldset) { padding-inline: .5rem; }
+  .shell [data-testid="planning-read-card"] fieldset label { flex-wrap: wrap; }
+  .shell [data-testid="planning-read-card"] fieldset label > span { flex: 1 1 min-content; }
+}
+
 @media (prefers-reduced-motion: reduce) { .activityStack, .activityCard { animation: none; transition: none; } .activityHint { display: none; } }
 
 @media (max-width: 1023px) {
