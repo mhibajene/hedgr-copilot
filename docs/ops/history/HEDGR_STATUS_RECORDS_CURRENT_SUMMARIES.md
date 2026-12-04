@@ -1782,3 +1782,11 @@ Expiry is the governed closeout becoming effective after implementation, the ind
 | SEC-DEPS-003 Vitest slice / parent | Closed under effective §473 at facdcaa0; §6f.43 expired | §473 | §7a, endpoint |
 
 <!-- End OPS-AGENTS-TRIM-001 pre-§484 §7 closed row L1293. -->
+
+
+<!-- OPS-AGENTS-TRIM-001 pre-§486 §7 row; source 9e964f0be54e2d3c402a342dcefc24ba6de9d2b3:L1293–L1293. -->
+<a id="ops-agents-trim-001-pre-486-7-row"></a>
+
+| OPS-AGENTS-TRIM-001 | Active: §484 record and moves; closeout folded into ARCH-GUARD-001 records PR | §484; §6f.48 | §7a, TRIM |
+
+<!-- End OPS-AGENTS-TRIM-001 pre-§486 §7 row. -->

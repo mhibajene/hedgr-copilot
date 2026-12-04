@@ -726,3 +726,74 @@ Source allowlist and complete executable contract are §7a; existing numbered re
 **Finite endpoint / boundaries:** §6f.45 fixes isolated coexistence, no concurrent same-file/manifest/lockfile work, serial source records/research priority, independent stops and one governed implementation-PR revert with occupancy reconciliation/separate §364 rebind. Only actual acceptance and independently verified closeout source/separate-rebind/fetched-main RAP gates close SEC-DEPS-007 and expire §6f.45/all overlap permission. No continuing support or successor. Existing V/E parents, bounded research route/pool/Founder custody, SME hold, §409/navigation/§438 D1 and financial boundaries remain. Actual TalkBack/fractional-ZMW speech INCOMPLETE, never PASS, both required before next research pass without activating testing. No parent/research/participant widening, release or financial capability. NO CROSS-LANE IMPACT.
 
 <!-- End SEC-DEPS-007 complete §476 activation record. -->
+
+
+<!-- Source: docs/ops/HEDGR_STATUS.md L4871–L4937 @ 9e964f0be54e2d3c402a342dcefc24ba6de9d2b3 -->
+
+## 484. Combined activation record and verbatim moves (`OPS-AGENTS-TRIM-001`, 2026-12-03)
+
+**Decision.** OPS-AGENTS-TRIM-001 activates as a finite non-lane documentation-support ticket under §6f.48. The activation record and the verbatim AGENTS.md non-rule moves land in one Steward-authored PR. Closeout is folded into the ARCH-GUARD-001 records PR and is not written here. §470 Tier 2, Wes sign-off required. Tier 1 OFF. NO CROSS-LANE IMPACT.
+
+**Founder own words (quoted; ticket IDs and SHA-256 receipts only).**
+
+30 Nov 2026, 6:54:30pm AWST, on the OPS-AGENTS-TRIM-001 ticket, receipt SHA-256 `868cf462ad3ce026ea1cbfa350654d8953d91323d967891bfc16d3983f64b02d`:
+
+> @ops-barry proceed with OPS-AGENTS-TRIM-001 per this issue. Merge gate: per PR (normal §470 Tier 2: verifier PASS, Wes exact-head sign-off, my merge go).
+
+1 Dec 2026, 10:40am AWST, receipt SHA-256 `a8fc66bc9194c60366622f00b39ef5dec320e06426a86748fb6a7f860ef6edc7`:
+
+> Lift the #1109 hold and merge it first, then OPS-AGENTS-TRIM-001, then the three ARCH-GUARD-001 PRs
+
+1 Dec 2026, 11:02am AWST, receipt SHA-256 `ea180a8fb4bc01a5387bd3069a9006bae9f933f6407be7470655d62a156d48f0`:
+
+> I approve the two-line §19 normalize edit in fork1-authority.test.mjs for OPS-AGENTS-TRIM-001, keeping Validation commands in AGENTS.
+
+1 Dec 2026, 11:02am AWST, receipt SHA-256 `41af97049b774ad66e79e806bbd762ac72c18aff6e03b96c9eafbc0df8e86fe5`:
+
+> Fold the TRIM closeout into the ARCH-GUARD records PR
+
+1 Dec 2026, 11:05am AWST, receipt SHA-256 `9e645c6888d0f1ee0734372dff6db87661086ab70a70f631d8a22d360df5e03b`:
+
+> When PR 1 lands (Wes assesses the departure)
+
+1 Dec 2026, 11:12:08am AWST, Founder decisions on the ticket, receipt SHA-256 `ce6cc66e917ea411b2fed38872501987b4784e5afa7039743dc808b9d10b6680`:
+
+> Combine the activation record and the verbatim moves in one Steward-authored PR, under Wes's conditions.
+
+> I approve the two-line §19 normalize edit in fork1-authority.test.mjs in its bounded form, `[\s\S]*?(?=\n## |$)`, keeping Validation commands in AGENTS.
+
+> Fold the TRIM closeout into the ARCH-GUARD-001 records PR.
+
+> End §6f.47 on TRIM PR 1's fetched-main receipt with an independent PASS, not at merge, under Wes's conditions.
+
+That fourth decision's "§6f.47" now names TRIM's own exception **§6f.48**.
+
+**Launch-line card selections (not Founder-typed own words).** Each line is a card selection on a Barry-authored option.
+
+3 Dec 2026, 4:29 PM AWST: Founder selected the card option labelled "Yes, post the note and launch the Steward agent", whose option text (written by Barry) was:
+
+> Approved: post the §484 renumbering note on [ops ticket: OPS-AGENTS-TRIM-001] and launch a Steward cloud agent for the OPS-AGENTS-TRIM-001 PR on main d41d8f2
+
+Unredacted card text SHA-256 `341259990c860835f22f3fd3cb2dc912d9d5a4580f6dc8f369a66838d620911b`.
+
+3 Dec 2026, 4:52 PM AWST: Founder selected the card option labelled "Yes, post and launch", whose option text (written by Barry) was:
+
+> Yes, post the renumbering note on [ops ticket: OPS-AGENTS-TRIM-001] as ops-barry and launch the Steward agent
+
+Unredacted card text SHA-256 `17db5661599b2a311cc6ed806307b0e4fcbeff99d4b8a7b3fa6c9418daa3a97c`.
+
+The quoted card texts are redacted for locators only.
+
+Adopted brief of record SHA-256 `9102e2c671da70a721e3c885b9578f05ae17ddb59133c8653b000ed13bbc0a97`. Barry's verbatim part SHA-256 `9d676bc082eb88b90d346882508a83c105576086d60637911db84e80613bb23a`. Where the adoption block and Barry's text differ, the adoption block governs.
+
+**Commit authorship (3 Dec 2026, 6:12 PM AWST).** The Founder accepts the cursoragent commit authorship on #1157 (commits made through the Cursor app under the mhibajene account) for this PR, selected by card on 3 Dec 2026, 6:12 PM AWST. Commits are not re-authored.
+
+**§19 remaining-text pin.** `scripts/rap/tests/fork1-authority.test.mjs` pins the load-bearing remaining §19 text in AGENTS.md as it stands after the trim (heading, destination pointer, and VAL). Remaining §19 SHA-256 `7bb16ceac3021ea1966cf8094362ebde01496c12e8c28e3e182be476391d2dac` (337 B). VAL remains SHA-256 `3b2b76f9dcd94d4dad4fee90b94340f933e5c50ad2954359b5552348eae7310f` (223 B). The pin uses the existing reversal-pair rules: non-empty literals and no overlap with protected Fork 1 literals. The pin passes against the current AGENTS.md text; AGENTS.md is unchanged by this disposition. The Founder-approved two-line §19 normalize replace remains.
+
+**Precedent departures (Wes assessment pending).** Departure 1: this combined PR skips the split where a Steward activation source merges first and a distinct Implementer then makes the change. Departure 2: §6f.48 ends at this PR's successful fresh fetched-main strict RAP receipt plus an independent PASS, not at merge and not at the folded closeout. This PR stays draft until Wes's written assessment of both departures and of the ADDITION row text. These are one-off for this ticket and set no precedent.
+
+**SEC-DEPS-008 receipt used for occupancy.** Independent check on fetched main `d41d8f20af2c89647b8fbb1b5b05b9304b1d3dfe`: first parent is `cc84090170c22cc23b1893b3dd60caaab1c07249` (SEC-DEPS-008 squash). RAP SHA-256 `99c61f9a83c4d858539dc19abe0982d1041c58acc78813446e5979a1dde646bb`, bound to source `22bfc34555bd994ae317b59bd87d226ee1cf37ab`. AGENTS.md, STATUS, and the RAP are byte-identical from that parent through this base except for this PR's own edits. §6f.47 expiry is recorded from that fetched-main RAP receipt. The merged §7 closed row keeps the SEC-DEPS-007 authority-column `§6f.46` reference.
+
+**Measured bytes on `d41d8f20`.** Before: AGENTS.md 37,604 B, SHA-256 `0d0a4805b9abaf49b09baeb0460b835368d5412ae180ea3e271d7ea59626de34`; STATUS §7 6,452 B; common startup 100,023 B. After this PR: AGENTS.md 34,541 B (cap 34,700 B); STATUS §7 6,414 B (cap 6,500 B); common startup 96,922 B (cap 102,400 B, target ≤97,300 B). Block S19 SHA-256 `73f2531da77d3ea6880604401d24f3c631424620516408d64ac1f362a1aa60d7`; block RT SHA-256 `7c55b2c049318d8ea62100feb2132613a2d36a7a061abe7ce9c4c146c8eef5ff`; VAL SHA-256 `3b2b76f9dcd94d4dad4fee90b94340f933e5c50ad2954359b5552348eae7310f` remains in AGENTS.
+
+**Gates.** Independent exact-head PASS; Wes same-head sign-off after the Founder's yes in Wes's chat; Founder's separate merge go; full executed hosted exact-head E2E, zero retries, never SKIPPED. This PR edits `scripts/**` and is not docs-only. RED-first is not engaged (no runtime change, §346). UNARMED. NO CROSS-LANE IMPACT.
