@@ -2,11 +2,11 @@
 
 Status: Binding (repo workflow, engineering conventions, CI posture, agent operating rules)
 Scope: apps/, packages/, scripts/, .github/, docs/
-Last updated: 2026-10-24
+Last updated: 2026-12-03
 
 **Start with live authority:** [HEDGR_STATUS.md §7 / §7a](docs/ops/HEDGR_STATUS.md#7-current-sequence-and-active-status) is the canonical present-state surface for occupancy, permissions, exclusions, operative controls and stop conditions. Read the named live brief before acting. Historical closeouts cannot supply current sequencing or occupancy. Accepted ADRs, active doctrine, this execution contract and other current higher-precedence sources remain controlling under repo precedence; genuine current-source disagreement requires stop/escalation, not synthesis.
 
-**Standing PR invariant (binding; 2026-09-28):** Required reading for any agent that opens a PR, updates a PR, marks a PR ready for review, verifies a PR, enables auto-merge, merges, or otherwise causes merge completion. Operating procedure: [docs/ops/runbook.md](docs/ops/runbook.md) → **PR Posture**. The richer execution procedure is the external Codex operator skill `hedgr-pr-posture` (out of this repository; operator convenience only). Do not treat that skill as repo authority and do not duplicate it here. Historical #680 / #685 / #721 / #722 notes remain evidence of merge-before-verifier deviations; this standing rule supersedes reliance on those examples.
+**Standing PR invariant (binding; 2026-09-28):** Required reading for any agent that opens a PR, updates a PR, marks a PR ready for review, verifies a PR, enables auto-merge, merges, or otherwise causes merge completion. Operating procedure: [docs/ops/runbook.md](docs/ops/runbook.md) → **PR Posture**. The richer execution procedure is the external Codex operator skill `hedgr-pr-posture` (out of this repository; operator convenience only). Do not treat that skill as repo authority and do not duplicate it here.
 
 1. No implementation PR may merge to `main` until an independent verifier, distinct from the authoring/implementing role, has reported PASS against the current PR head SHA.
 2. Verification applies only to the SHA reviewed.
@@ -493,30 +493,7 @@ See STATUS §463 (TEAM-LINES-001).
 
 ### Role topology — descriptive only
 
-| Function | Role | Primary responsibility |
-| --- | --- | --- |
-| Institutional meaning | Narrative Steward | Preserve how Hedgr's thinking evolves |
-| Human translation | Human Narrative Lead | Express accepted meaning for a named audience |
-| Product experience | Product Experience Lead | Journey, hierarchy, interaction, state, feedback and recovery |
-| Compression | Synthesizer | Reduce bounded context without changing authority |
-| Exploration | Explorer | Generate non-authoritative alternatives |
-| Evaluation | Tester | Fixed-rubric or adversarial comparison |
-| State recovery | Reconstructor | Recover explicit governed state |
-| Implementation | Implementer | Execute authorised repo changes |
-| Independent assurance | Verifier | Produce findings against governed criteria |
-| Institutional record | Repo Steward | Maintain repo truth, traceability and reconciliation |
-
-Illustrative relationship only, not a mandatory execution chain:
-
-```text
-Institutional meaning
-        ↓
-Narrative Steward preserves meaning
-        ↓
-Human Narrative Lead translates accepted meaning
-        ↓
-Product Experience Lead structures how accepted meaning is encountered
-```
+See `docs/agents/role-topology.md` (moved verbatim by OPS-AGENTS-TRIM-001).
 
 This topology describes functional separation only. It creates no sequencing, approval, handoff, task-activation or execution authority.
 
@@ -656,39 +633,7 @@ Agents may challenge artifacts and surface doctrine tension. They must not quiet
 
 ## 19) Cursor Cloud specific instructions
 
-### Services overview
-
-| Service | Command | Port | Notes |
-|---|---|---|---|
-| Frontend (Next.js) | `pnpm --filter @hedgr/frontend dev` | 3000 | Requires env vars below |
-| Backend (Flask) | `source apps/backend/.venv/bin/activate && STUB_MODE=true PORT=5050 python -m src.app` | 5050 | Always use `STUB_MODE=true` in dev/CI |
-
-### Required environment variables for frontend dev server
-
-```bash
-NEXT_PUBLIC_AUTH_MODE=mock
-NEXT_PUBLIC_FX_MODE=stub
-NEXT_PUBLIC_MARKET_MODE=manual
-NEXT_PUBLIC_MARKET_SELECTED=UNKNOWN
-NEXT_PUBLIC_API_BASE_URL=http://localhost:5050
-NEXT_PUBLIC_APP_ENV=dev
-NEXT_PUBLIC_FEATURE_COPILOT_ENABLED=true
-```
-
-Set these as env vars when launching the frontend dev server.
-
-### Node version
-
-The repo requires Node 24.22.1 (pinned in `.nvmrc`). Use `nvm use 24.22.1` before running any Node/pnpm commands. The VM default may be Node 22; always switch first.
-
-### pnpm setup
-
-Activated via Corepack: `corepack enable && corepack install`. The pinned version is pnpm 9.12.0 (see `package.json` `packageManager` field).
-
-### Build order
-
-`@hedgr/ui` must be built before the frontend can start: `pnpm run build:ui`.
-
+See `docs/dev/cloud-setup.md` (moved verbatim by OPS-AGENTS-TRIM-001).
 ### Validation commands
 
 See `README.md` — quick reference:
@@ -697,16 +642,3 @@ See `README.md` — quick reference:
 - `pnpm -w typecheck` — TypeScript check
 - `pnpm run validate` — all of the above plus trust checks
 
-### E2E tests (Playwright)
-
-- `pnpm --filter @hedgr/frontend run e2e` — run against a running dev server (reuses existing server)
-- `pnpm --filter @hedgr/frontend run e2e:ci` — production build + Playwright (used in CI)
-- Copilot-related E2E tests (`chat-safety.spec.ts`) require `NEXT_PUBLIC_FEATURE_COPILOT_ENABLED=true` at build time — they will fail against the dev server because Next.js inlines `NEXT_PUBLIC_*` vars at build, not runtime. This is expected; CI uses `e2e:ci` which builds first. Run `e2e:ci` for full E2E parity with CI.
-
-### Backend (Flask)
-
-Python venv lives at `apps/backend/.venv`. Activate it before running backend commands. Backend tests:
-
-```bash
-cd apps/backend && source .venv/bin/activate && pytest
-```
