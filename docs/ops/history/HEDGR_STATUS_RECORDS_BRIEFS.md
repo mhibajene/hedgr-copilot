@@ -3466,3 +3466,12 @@ Parents CLASS-A-VAL-002 and SE-REASON-001 stay open, no exit verdict or active n
 
 
 <!-- End SEC-DEPS-007 completed §7a brief. -->
+
+
+<!-- Source: docs/ops/HEDGR_STATUS.md L1328–L1330 @ 9e964f0be54e2d3c402a342dcefc24ba6de9d2b3 -->
+
+### OPS-AGENTS-TRIM-001 — combined activation record and verbatim moves (§484; §6f.48)
+
+This ticket is active under §484/§6f.48. Implementation permission is this PR only: STATUS/history, the AGENTS.md non-rule moves, destination docs, the bounded two-line fork1 normalize edit plus the remaining-§19 pin, and same-PR RAP. Closeout is folded into the ARCH-GUARD-001 records PR. Gates: independent exact-head PASS, Wes same-head sign-off after the Founder's yes in Wes's chat, and the Founder's separate merge go. Full executed hosted exact-head E2E is required; this PR is not docs-only. RED-first is not engaged (no runtime change, §346). The PR stays draft until Wes's written assessment of the two precedent departures and the ADDITION row text. After this PR's successful fresh fetched-main strict RAP receipt plus an independent PASS, §6f.48 expires and no TRIM implementation permission remains. NO CROSS-LANE IMPACT.
+
+<!-- End of relocated OPS-AGENTS-TRIM-001 brief. -->

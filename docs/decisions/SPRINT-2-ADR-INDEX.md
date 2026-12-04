@@ -269,6 +269,10 @@ Accepted engine-authority boundary (Internal **D-152** / `HEDGR_STATUS.md` **§3
 
 ADRs 0011 / 0013 / 0014 / 0015 are unchanged. No runtime, `EngineState`, execution, custody, ticket or sequencing authority is created by ADR 0027.
 
+### ADR 0028 — Read independence and ledger primacy
+
+[Accepted](./0028-read-independence-and-ledger-primacy.md) (Internal **D-153** / STATUS **§485**). Stability Engine read independence, Engine-owned fact schema versioning, ledger primacy and currency-tagged amounts. The Founder confirmed public export. §7 / §7a govern the bounded implementation.
+
 ---
 
 ## Usage Rule

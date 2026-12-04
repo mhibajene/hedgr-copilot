@@ -1,6 +1,6 @@
 Status: Canonical hand-off file
 Purpose: Strategic continuity, merged implementation truth, and next-ticket authority for Cursor execution
-Last updated: 2026-12-03
+Last updated: 2026-12-04
 
 **Current authority:** Start at [§7 / §7a](#7-current-sequence-and-active-status). Historical records preserve decisions and evidence; they do not supply current sequencing or occupancy. Repo precedence, accepted ADRs, active doctrine and AGENTS remain controlling. Fork 1 delivery/effect is recorded in §292; bounded, inactive Fork 2 implementation authority is recorded in §293.
 
@@ -1284,20 +1284,25 @@ CLASS-A-VAL-002 and SE-REASON-001 remain open with no exit verdict or active nes
 
 ### 6f.48 Finite non-lane documentation-support exception (`OPS-AGENTS-TRIM-001`)
 
-**Scope and endpoint (§484).** This finite non-lane documentation-support exception authorises only the OPS-AGENTS-TRIM-001 combined activation-and-moves PR: STATUS/history, the AGENTS.md non-rule moves, `docs/dev/cloud-setup.md`, `docs/agents/role-topology.md`, the bounded two-line `fork1-authority.test.mjs` normalize edit plus the remaining-§19 pin, and same-PR RAP regeneration. It authorises no ARCH-GUARD-001 work and no TRIM closeout record. After this PR's successful fresh fetched-main strict RAP receipt plus an independent PASS, not at merge, §6f.48 expires and no TRIM implementation permission remains. Only the closeout record folded into the ARCH-GUARD-001 records PR is left. NO CROSS-LANE IMPACT.
+**Expired (§486).** §6f.48 ended on the fresh detached fetched-main strict RAP receipt at `9e964f0be54e2d3c402a342dcefc24ba6de9d2b3` plus the counted independent exact-head PASS for hedgr-copilot #1157. OPS-AGENTS-TRIM-001 receipt SHA-256 `4e00063ebed9f67ca079f2130a9b43e000f6ea0d187f6fd1c3a00d7bc6f47b86`. Before that endpoint this exception covered only the combined TRIM activation-and-moves PR. The §486 folded record records the endpoint. No further TRIM implementation, continuing support, successor or permission transfer follows. NO CROSS-LANE IMPACT.
+
+### 6f.49 Finite non-lane architecture-support exception (`ARCH-GUARD-001`)
+
+**Scope and endpoint (§485).** Following the verified TRIM endpoint in §486, this finite non-lane exception takes effect only on independently verified PR A merge and fresh detached fetched-main strict RAP proof. The separate §363 Implementer handoff covers only the four-path PR B in §7a. Implementation permission is consumed by the PR B merge. §6f.49 expires at the governed PR C closeout’s fresh fetched-main strict RAP receipt. Serialise source records with research priority. Preserve all existing lane and release controls. No continuing support or successor follows. NO CROSS-LANE IMPACT.
 
 ## 7. Current sequence and active status
 
 | Item | State | Controlling source (this file unless named) | Live brief |
 |---|---|---|---|
-| OPS-AGENTS-TRIM-001 | Active: §484 record and moves; closeout folded into ARCH-GUARD-001 records PR | §484; §6f.48 | §7a, TRIM |
+| OPS-AGENTS-TRIM-001 | Closed; §6f.48 expired on strict receipt and PASS | §486; §6f.48 | History, §484 |
+| ARCH-GUARD-001 | PR B held until §485 effectivity | §485; §6f.49 | §7a |
 | SEC-DEPS-008 | Combined fix/record; §6f.47 expired at cc840901 RAP receipt | §483; §6f.47 | §7a |
 | OPS-RAP-BIND-001 | Closed at b51a4bd3; §6f.46 EXPIRED | §479 effectivity receipt; §483 | §7a, A-lite controls |
 | SEC-DEPS-007; SEC-DEPS-006; SEC-DEPS-003 Vitest / parent | Closed at 33400136/b95bd339/facdcaa0; §6f.45/§6f.44/§6f.43 expired | §477; §475; §473; §6f.46 | §7a, endpoint |
 | SEC-DEPS-003 sharp slice | Delivered; §468 source/separate rebind/RAP closeout gates only | §468; §6f.42 | §7a, endpoint |
-| OPS-RAP-BATCH-001 | Closed under effective §467 at e8a60f39; §6f.41 expired | §467; §364 | §7a, endpoint |
+| OPS-RAP-BATCH-001 | Closed at e8a60f39; §6f.41 expired | §467; §364 | §7a |
 | ZOD-CVE-CI-001 | Closed under effective §460 at cb514acb; §6f.40 expired | §460; §6f.40 | §7a, endpoint |
-| DOCS-DRIFT-001 | Closed under effective §458 at c5456fb0; §6f.39 expired | §458; §6f.39 | §7a, endpoint |
+| DOCS-DRIFT-001 | Closed at c5456fb0; §6f.39 expired | §458; §6f.39 | §7a |
 | SEC-TEST-001; SEC-DEPS-003 slice 1; ZOD-CVE-001; SEC-DEPS-005 | Closed under effective §456/§454/§452/§450; §6f.38/§6f.37/§6f.36/§6f.35 expired; SEC-DEPS-003 parent closed | §456; §454; §452; §450 | §7a |
 | IDENTITY-001 Step 0 | Finite repository support; effective only on §444 source/rebind/RAP gates | §6f.32; §444 | §7a, Step 0 |
 | IDENTITY-001 Step 2 | Finite identity support; §445 source/rebind/RAP gates | §6f.33; §445 | §7a, Step 2 |
@@ -1305,7 +1310,7 @@ CLASS-A-VAL-002 and SE-REASON-001 remain open with no exit verdict or active nes
 | OPS-GOV-STATUS-RESTRUCTURE-001 | §441 closeout gates; no successor | §6f.30; §441 | History; current §438/§439 |
 | SEC-DEPS-002; SEC-DEPS-004 | Closed under effective §447/§448; §6f.27/§6f.34 expired | Source/rebind/fetched-main RAP at d8e2ac37 | History; §447/§448 |
 | CLASS-A-VAL-002; SE-REASON-001 | Open parents; nested V: PLAN-INTENT-001 | §6f.21–§6f.22; §288; §290; §481 | §7a, V/E |
-| Research route / authorised pool | Bounded §437 release; Founder custody; SME held | §410; §437; §438 D1; §7a continuing statement | §7a |
+| Research route / authorised pool | §437 release only for named route/pool; exclusive Founder custody; SME held | §410; §437; §438 D1; §7a continuing statement | §7a |
 | Lane G; other lanes; Green | Deferred / no activation; no active delegation | §285; §217; §7a | §7a, G |
 | Frozen/public surfaces; retained direction | No activation | §7a; §212; §278; §286; §290 | §7a |
 | Accessibility / observability follow-up | INCOMPLETE / unauthorised follow-up | §409; §437; §438 D1; sequencing below | §7a |
@@ -1315,7 +1320,7 @@ Current active ticket status:
 
 - **Lane V:** `CLASS-A-VAL-002` — controlling scope and holds: §7a Lane V; §437.
 - **Lane E:** `SE-REASON-001` — controlling scope and holds: §7a Lane E; §288 / §290.
-- **Sequencing posture:** RESEARCH-RELEASE-001 closes only through §437 source/rebind/fetched-main RAP gates. §410 D3/D4/D7 lifts research-unreleased/participant-paused holds only for the named route and authorised pool; invitation/pause/withdrawal custody stays exclusively Founder-owned, SME held. CLASS-A-VAL-002 and SE-REASON-001 stay open, no exit verdict; nested V: PLAN-INTENT-001; E has no nested ticket, G deferred. §431 bounded VoiceOver PASS remains; actual TalkBack/fractional-ZMW speech INCOMPLETE, never PASS. §438 D1 requires both closed before the next research pass, superseding the research-only non-blocking treatment for that pass only and activating no testing. §409/navigation limits remain. Post-invite fixes stay checksum-only, unactivated and not pre-staged; other QoL/§387 items queued only. Closed/expired security endpoints are in the table. OPS-RAP-BIND-001 closed at b51a4bd3; §6f.46 EXPIRED (§479 receipt, §483). Order: SEC-DEPS-008 (§6f.47 expired at cc840901 RAP receipt), #1109 merged, OPS-AGENTS-TRIM-001 active under §484/§6f.48, then three ARCH-GUARD-001 PRs. REPLIT spec-v0 hygiene stays queued. MERGE-TIERS-ACT-001 PR B build: §471, Tier 1 OFF. Queue, unactivated: ZOD-CVE-001 follow-ups (ZOD-CVE-FLASK-001 deferred, hash-lock pins, split backend-test job without statuses: write; pre-existing condition, no new privilege); env-name drift; Q2 hosted RAP-check step. OPS-RAP-BATCH-001 is closed under effective §467; §6f.41 expired. No permission transfers. CI-EFF-001 keeps §6f.31/§442 activation and §443 runtime prerequisites; docs-only requires classifier on main; otherwise full exact-head hosted E2E. IDENTITY-001 Step 0 keeps §6f.32/§444 gates and separate A/B/C/deferred-D PRs; Step 2 keeps §6f.33/§445 gates. D waits for the CI-EFF scanner switch; Step 0 stays open through D and closeout. Code-owner review stays OFF; only Founder enables after D3/scanner switch/PR-D and both cutover dry-runs pass. No concurrent open validate.yml PRs or same-file/lockfile work; source records serialise with research priority. OPS-GOV-STATUS-RESTRUCTURE-001 retains only §441 closeout gates and §6f.30 expiry; no continuing support/successor. §479 is effective at b51a4bd3: A-lite replaces §364(A)/§467 standalone rebinds prospectively; §464 carry remains unclaimed. KPI <10% window: 25 Nov 22:54 AWST to ~9 Dec, still running; result pending. Fork 2 stays inactive. §438 D1/D2 and §439 provenance correction stay current; completed material: history/RELOCATION_INDEX.md. BRIDGE-MCP-001 is closed/retired under §438 D2. observability.md:30 dev:docker remains an unauthorised follow-up. No permission inheritance, parent closure, Lane E/G activation, broader participant exposure or financial capability. NO CROSS-LANE IMPACT.
+- **Sequencing posture:** RESEARCH-RELEASE-001 closes only through §437 source/rebind/fetched-main RAP gates. §410 D3/D4/D7 lifts research-unreleased/participant-paused holds only for the named route and authorised pool; invitation/pause/withdrawal custody stays exclusively Founder-owned, SME held. CLASS-A-VAL-002 and SE-REASON-001 stay open, no exit verdict; nested V: PLAN-INTENT-001; E has no nested ticket, G deferred. §431 bounded VoiceOver PASS remains; actual TalkBack/fractional-ZMW speech INCOMPLETE, never PASS. §438 D1 requires both closed before the next research pass, superseding the research-only non-blocking treatment for that pass only and activating no testing. §409/navigation limits remain. Post-invite fixes stay checksum-only, unactivated and not pre-staged; other QoL/§387 items queued only. Closed/expired security endpoints are in the table. OPS-RAP-BIND-001 closed at b51a4bd3; §6f.46 EXPIRED (§479 receipt, §483). Order: SEC-DEPS-008 effective; #1109 merged; TRIM expired before ARCH-GUARD-001; SEC-DEPS-009 queued after §6f.49 expiry. REPLIT spec-v0 hygiene stays queued. MERGE-TIERS-ACT-001 PR B build: §471, Tier 1 OFF. Queue, unactivated: ZOD-CVE-001 follow-ups (ZOD-CVE-FLASK-001 deferred, hash-lock pins, split backend-test job without statuses: write; pre-existing condition, no new privilege); env-name drift; Q2 hosted RAP-check step. OPS-RAP-BATCH-001 is closed under effective §467; §6f.41 expired. No permission transfers. CI-EFF-001 keeps §6f.31/§442 activation and §443 runtime prerequisites; docs-only requires classifier on main; otherwise full exact-head hosted E2E. IDENTITY-001 Step 0 keeps §6f.32/§444 gates and separate A/B/C/deferred-D PRs; Step 2 keeps §6f.33/§445 gates. D waits for the CI-EFF scanner switch; Step 0 stays open through D and closeout. Code-owner review stays OFF; only Founder enables after D3/scanner switch/PR-D and both cutover dry-runs pass. No concurrent open validate.yml PRs or same-file/lockfile work; source records serialise with research priority. OPS-GOV-STATUS-RESTRUCTURE-001 retains only §441 closeout gates and §6f.30 expiry; no continuing support/successor. §479 is effective at b51a4bd3: A-lite replaces §364(A)/§467 standalone rebinds prospectively; §464 carry remains unclaimed. KPI <10% window: 25 Nov 22:54 AWST to ~9 Dec, still running; result pending. Fork 2 stays inactive. §438 D1/D2 and §439 provenance correction stay current; completed material: history/RELOCATION_INDEX.md. BRIDGE-MCP-001 is closed/retired under §438 D2. observability.md:30 dev:docker remains an unauthorised follow-up. No permission inheritance, parent closure, Lane E/G activation, broader participant exposure or financial capability. NO CROSS-LANE IMPACT.
 
 **Fork 2 implementation boundary:** §293 and the live §7a brief separately authorise one finite mechanical-provenance implementation exercise after source-first permanent-main merge and the current separate verified RAP rebind. This is governance/tooling work, not product/research occupancy. Fork 2 operating behaviour remains **INACTIVE**; the existing RAP procedure controls until implementation, verification and an explicit later repo-native activation. Fork 3 remains inactive.
 
@@ -1323,11 +1328,19 @@ Gating `evidence-pack` on `source:agent` under CI-EFF-001 is a stop condition fo
 
 ---
 
-## 7a. Execution tickets: OPS-AGENTS-TRIM-001 combined record and moves under §484/§6f.48; SEC-DEPS-008 combined fix/record under §483/§6f.47; OPS-RAP-BIND-001 closed at b51a4bd3, §6f.46 expired; SEC-DEPS-007 closed at 33400136 under §477; SEC-DEPS-006 closed under effective §475 at b95bd339; SEC-DEPS-003 Vitest/parent closed under §473; SEC-DEPS-003 sharp closeout under §468/§6f.42; OPS-RAP-BATCH-001 closed under §467; ZOD-CVE-CI-001 closed under §460; DOCS-DRIFT-001 closed under §458; SEC-TEST-001 closed under §456; SEC-DEPS-003 slice 1 closed under §454; SEC-DEPS-003 parent closed at facdcaa0; ZOD-CVE-001 closed under §452; SEC-DEPS-005 closed under §450; SEC-DEPS-004 closed under §448; IDENTITY-001 Steps 0 and 2 finite repository support; CI-EFF-001 finite CI support; V/E parents open; nested V PLAN-INTENT-001 under §481; JOURNEY-REVIEW-001 closed under §481; RESEARCH-RELEASE-001 closeout under §437; SEC-DEPS-002 closed under §447; OPS-GOV-STATUS-RESTRUCTURE-001 closeout under §441; SEC-NODE-001 closed under §436; Lane G deferred (Controlled Parallelism v22)
+## 7a. Execution tickets: ARCH-GUARD-001 under §485/§6f.49 (PR B held until effectivity); OPS-AGENTS-TRIM-001 closed under §486; SEC-DEPS-008 combined fix/record under §483/§6f.47; OPS-RAP-BIND-001 closed at b51a4bd3, §6f.46 expired; SEC-DEPS-007 closed at 33400136 under §477; SEC-DEPS-006 closed under effective §475 at b95bd339; SEC-DEPS-003 Vitest/parent closed under §473; SEC-DEPS-003 sharp closeout under §468/§6f.42; OPS-RAP-BATCH-001 closed under §467; ZOD-CVE-CI-001 closed under §460; DOCS-DRIFT-001 closed under §458; SEC-TEST-001 closed under §456; SEC-DEPS-003 slice 1 closed under §454; SEC-DEPS-003 parent closed at facdcaa0; ZOD-CVE-001 closed under §452; SEC-DEPS-005 closed under §450; SEC-DEPS-004 closed under §448; IDENTITY-001 Steps 0 and 2 finite repository support; CI-EFF-001 finite CI support; V/E parents open; nested V PLAN-INTENT-001 under §481; JOURNEY-REVIEW-001 closed under §481; RESEARCH-RELEASE-001 closeout under §437; SEC-DEPS-002 closed under §447; OPS-GOV-STATUS-RESTRUCTURE-001 closeout under §441; SEC-NODE-001 closed under §436; Lane G deferred (Controlled Parallelism v22)
 
-### OPS-AGENTS-TRIM-001 — combined activation record and verbatim moves (§484; §6f.48)
+### ARCH-GUARD-001 — read independence and fact schema (§485; §6f.49)
 
-This ticket is active under §484/§6f.48. Implementation permission is this PR only: STATUS/history, the AGENTS.md non-rule moves, destination docs, the bounded two-line fork1 normalize edit plus the remaining-§19 pin, and same-PR RAP. Closeout is folded into the ARCH-GUARD-001 records PR. Gates: independent exact-head PASS, Wes same-head sign-off after the Founder's yes in Wes's chat, and the Founder's separate merge go. Full executed hosted exact-head E2E is required; this PR is not docs-only. RED-first is not engaged (no runtime change, §346). The PR stays draft until Wes's written assessment of the two precedent departures and the ADDITION row text. After this PR's successful fresh fetched-main strict RAP receipt plus an independent PASS, §6f.48 expires and no TRIM implementation permission remains. NO CROSS-LANE IMPACT.
+**Authority and activation.** ARCH-GUARD-001 adopted brief SHA-256 `9e4c3744eff1ac307cd5a5bbc7890f7b934e30fa61a7326be9754b7ab2d7a640`. PR A records the Founder’s activation and ADR 0028 acceptance. PR B is held until independently verified PR A merge and fresh detached fetched-main strict RAP proof under §479, following the independently re-derived TRIM endpoint in §486. Under §363 the Steward records the effectivity SHA and hands off to a distinct Implementer session. Dex authors all three slices through the signed hedgr-dex identity. §485 records the Founder receipts and the gap dispositions.
+
+**PR B allowlist.** Only `apps/frontend/eslint.config.mjs`, `apps/frontend/lib/facts/schema.ts`, `apps/frontend/__tests__/read-import-boundary.test.ts` and `apps/frontend/__tests__/fact-schema-contract.test.ts`. Preserve all other tracked bytes and modes, including every existing test and pin, Engine and ledger sources, and application code. G1 adds scoped ESLint feedback and a binding Vitest allowlist for Engine-local modules, the existing local simulation guard and the import-free fact schema. Static imports, re-exports, dynamic imports and require calls are covered. G2 adds `fact-schema-v1`, the closed fixture and user-declared source kinds, currency-tagged integer minor units, and read-only facts with source, asOf and schema version. Existing reads retain their contracts.
+
+**Approved additional preservation check.** In the already allowed read-boundary test path, assert deep equality and stable `engineVersion` for Daniel and Sarah example reads under incidental-field probes. For Sarah currency-match, assert `RangeError` and that no result is returned. Keep this check separate from G1’s RED. No engine, E5 contract or pin edits. Purpose-shaped reads outside the Engine are beyond G1 and are deferred beside the Dashboard provider-output candidate.
+
+**RED-first and gates.** First commit adds only both new tests. Record missing ESLint diagnostic, missing fact leaf and missing schema exports as RED. Guard and negative controls cover forbidden imports. After lint and schema changes require all six adopted contracts (including type-negative cases), unchanged goldens, T9, S18, PROTECTED_BLOBS, release-gate and Home pins, frozen install and uncached validate on Node 24.22.1 / pnpm 9.12.0. Require READY/UNARMED with full executed exact-head hosted E2E, preview, counted verifier PASS, separately authorised Iris shadow where admitted, Wes's same-head sign-off and separate Founder merge go. Changes to head or base restart applicable review. §470b is inactive. Governed PR C records closure on its own fresh detached fetched-main strict RAP receipt and expires §6f.49. It may fold into an eligible next records PR under the adopted approval. No successor follows.
+
+**Stops.** Authority, path, pin, classification, gate or lineage drift; another non-draft STATUS/RAP PR; same-file or lockfile conflict; failed or flaky hosted evidence. Governed revert with compatible RAP and fresh proof. Preserve V/E occupancy, deferred G, bounded research route and Founder custody, SME hold, §409/navigation and §438 D1. NO CROSS-LANE IMPACT.
 
 ### SEC-DEPS-008 — combined record-plus-fix (§483; §6f.47)
 
@@ -4868,70 +4881,64 @@ Pinned frozen install, uncached full validate, build and full executed hosted ex
 
 **Posture, coexistence and rollback.** Publish installation-authenticated signed hedgr-dex[bot] Git Data API commits, author 347652043 / service committer web-flow 19864447, verified valid signatures and force=false expected-head ref update; no custom author/committer/signature or unsigned push. READY/UNARMED with source:agent, tier:2 and wes-signoff, reviewable HTTP(S) evidence pack. Builder never merges, arms, requests reviews or comments on the private delivery channel. Pending-effectivity holds, evaluator continuity, S lineage and fresh main/open-PR proof remain mandatory. §7a preserves finite coexistence, research priority, independent stops, exact allowlist, cap, one governed revert and compatible RAP/fetched-main restoration. Existing §445/§471 identity/control boundaries, open parents, exclusive Founder custody, bounded research route/pool, SME hold and §409/§438 D1 limits remain unchanged. NO CROSS-LANE IMPACT.
 
-## 484. Combined activation record and verbatim moves (`OPS-AGENTS-TRIM-001`, 2026-12-03)
+## 485. Founder activation and ADR 0028 acceptance (`ARCH-GUARD-001`, 2026-12-04)
 
-**Decision.** OPS-AGENTS-TRIM-001 activates as a finite non-lane documentation-support ticket under §6f.48. The activation record and the verbatim AGENTS.md non-rule moves land in one Steward-authored PR. Closeout is folded into the ARCH-GUARD-001 records PR and is not written here. §470 Tier 2, Wes sign-off required. Tier 1 OFF. NO CROSS-LANE IMPACT.
+**Decision.** Activate only ARCH-GUARD-001 under finite non-lane §6f.49 after the TRIM endpoint in §486 and on independently verified PR A merge followed by fresh detached fetched-main strict RAP proof. Adopted brief SHA-256 `9e4c3744eff1ac307cd5a5bbc7890f7b934e30fa61a7326be9754b7ab2d7a640`. PR A records ADR 0028 / Internal D-153, the documentation-only `EngineState.yieldCapPct` flag for a later Founder decision, the §437 named route/pool clarification and the executable §7a brief. The field, behaviour and pins stay intact. PR B implements only G1/G2 under §7a after §363 handoff, and PR C records governed closure. Tier 1 stays OFF. NO CROSS-LANE IMPACT.
 
-**Founder own words (quoted; ticket IDs and SHA-256 receipts only).**
+**Founder adoption.** 2026-11-30 14:06:50 UTC, ARCH-GUARD-001 receipt SHA-256 `3ff52c943efc14f90e44025c8428615885d00f153e1ce1c9ef75c3f0a036a257`:
 
-30 Nov 2026, 6:54:30pm AWST, on the OPS-AGENTS-TRIM-001 ticket, receipt SHA-256 `868cf462ad3ce026ea1cbfa350654d8953d91323d967891bfc16d3983f64b02d`:
+> I approve ARCH-GUARD-001 as adopted, sha256 9e4c3744…a640. Happy to fold PR C into the next records PR
 
-> @ops-barry proceed with OPS-AGENTS-TRIM-001 per this issue. Merge gate: per PR (normal §470 Tier 2: verifier PASS, Wes exact-head sign-off, my merge go).
+The fold requires a records PR already due and compatible with this sequence. The full adopted digest above binds the abbreviated citation.
 
-1 Dec 2026, 10:40am AWST, receipt SHA-256 `a8fc66bc9194c60366622f00b39ef5dec320e06426a86748fb6a7f860ef6edc7`:
+**Founder assignment.** 2026-12-04 03:00:11 UTC, ARCH-GUARD-001 receipt SHA-256 `7f5b4168fa1efc93adeecf5d7d594b805e30f78807a661295c3cf9cc8e7d7445`:
 
-> Lift the #1109 hold and merge it first, then OPS-AGENTS-TRIM-001, then the three ARCH-GUARD-001 PRs
+> I assign ARCH-GUARD-001 PRs A, B and C to Dex, authored through the signed hedgr-dex identity. Barry completes the TRIM post-merge receipt only; the ARCH-GUARD-001 steward verifies it independently before taking §6f.49. Adopted brief SHA-256 9e4c3744…a640 stands. ADR 0028 acceptance, gap handling and each PR's go remain separate decisions.
 
-1 Dec 2026, 11:02am AWST, receipt SHA-256 `ea180a8fb4bc01a5387bd3069a9006bae9f933f6407be7470655d62a156d48f0`:
+**ADR acceptance and export.** 2026-12-04 09:09:28 UTC, ARCH-GUARD-001 receipt SHA-256 `9aeeed60a09b8a65884310511d9ed9296214130951dc969bb8688294e71562fa`:
 
-> I approve the two-line §19 normalize edit in fork1-authority.test.mjs for OPS-AGENTS-TRIM-001, keeping Validation commands in AGENTS.
+> I accept ADR 0028 "Read independence and ledger primacy" as drafted (SHA-256 6b1c803e5dd00183bdf8d1d9dbfe97bef152313ad067a09d7672c1d42c99131c, header fields completed at publication) and confirm it may be published in the public repo with PR A.
 
-1 Dec 2026, 11:02am AWST, receipt SHA-256 `41af97049b774ad66e79e806bbd762ac72c18aff6e03b96c9eafbc0df8e86fe5`:
+Accepted ADR 0028 SHA-256 `b1cb386985217887c48c51963ee91ab509dcabea0594b0dd301ea4e62c3888b3`. The draft differs only in the completed header fields. Provenance requirements apply to new or version-bumped reads. Engine-owned schema versioning, ledger primacy and currency-tagged amounts govern new shared types. N-currency direction authorises no ledger build.
 
-> Fold the TRIM closeout into the ARCH-GUARD records PR
+**Founder gap dispositions.** Separate decisions in the same 2026-12-04 09:09:28 UTC ARCH-GUARD-001 receipt SHA-256 `9aeeed60a09b8a65884310511d9ed9296214130951dc969bb8688294e71562fa`:
 
-1 Dec 2026, 11:05am AWST, receipt SHA-256 `9e645c6888d0f1ee0734372dff6db87661086ab70a70f631d8a22d360df5e03b`:
+> Gap 1: approve the split assertion in PR B (equality and stable engineVersion for Daniel/Sarah; RangeError with no output for Sarah currency-match; no engine or pin change). Gap 2: defer beside the Dashboard provider-output candidate.
 
-> When PR 1 lands (Wes assesses the departure)
+Gap 1 is a PR B preservation assertion within its existing test allowlist. Gap 2 covers purpose-shaped reads outside the G1 Engine boundary. PR A implements neither.
 
-1 Dec 2026, 11:12:08am AWST, Founder decisions on the ticket, receipt SHA-256 `ce6cc66e917ea411b2fed38872501987b4784e5afa7039743dc808b9d10b6680`:
+**Founder confirmation of placement and final ADR bytes.** 2026-12-04 10:48:53 UTC, ARCH-GUARD-001 receipt SHA-256 `f4dfc6a586389c8dcb0f9edc1461cdcc01fe0eba97fe6ea94afcf30d27c49d74`:
 
-> Combine the activation record and the verbatim moves in one Steward-authored PR, under Wes's conditions.
+> The TRIM closeout and the AGENTS §5 history relocation ride in ARCH-GUARD-001 PR A (§485 activation, §486 closeout); #1158 stays closed. I accept final ADR 0028 SHA-256 b1cb386985217887c48c51963ee91ab509dcabea0594b0dd301ea4e62c3888b3 (header-only completion of 6b1c803e…131c).
 
-> I approve the two-line §19 normalize edit in fork1-authority.test.mjs in its bounded form, `[\s\S]*?(?=\n## |$)`, keeping Validation commands in AGENTS.
+### Prospective Founder supersession of the §483 re-sync direction
 
-> Fold the TRIM closeout into the ARCH-GUARD-001 records PR.
+Record the 2026-12-03 08:48:40 UTC Founder decision, SEC-DEPS-009 receipt SHA-256 `fefef0a5e3006f096dc9661df3d05a802378cd96a2e810b6fdb0f0a5b1bb5f5b`, placed here by the 2026-12-04 03:12:07 UTC ARCH-GUARD-001 Founder direction, receipt SHA-256 `4767ef202c44aa13d6962fe599e586ed01d2825f16a984fb42c31156a101ce3f`. Quoted decision excerpts:
 
-> End §6f.47 on TRIM PR 1's fetched-main receipt with an independent PASS, not at merge, under Wes's conditions.
+> I approve source-first replacement under SEC-DEPS-009.
+>
+> #1138 is not re-synced; it is closed once the SEC-DEPS-009 PR is READY.
+>
+> withdrawn. It will not be re-synced. Its four publication rules can come back later as a new ticket if still wanted.
 
-That fourth decision's "§6f.47" now names TRIM's own exception **§6f.48**.
+Hedgr-copilot #1117 was withdrawn and remains closed unmerged. Hedgr-copilot #1138 stays draft pending READY of the SEC-DEPS-009 replacement under its own source-first governance. This prospectively supersedes §483’s re-sync direction for those two PRs. §483 remains verbatim. This record grants no SEC-DEPS-009 build, manifest or lockfile authority and does not close hedgr-copilot #1138.
 
-**Launch-line card selections (not Founder-typed own words).** Each line is a card selection on a Barry-authored option.
+**PR A scope and gates.** Only `docs/decisions/0028-read-independence-and-ledger-primacy.md`, `docs/decisions/SPRINT-2-ADR-INDEX.md`, `docs/ops/HEDGR_STATUS.md`, `docs/ops/history/HEDGR_STATUS_RECORDS_400_499.md`, `docs/ops/history/HEDGR_STATUS_RECORDS_BRIEFS.md`, `docs/ops/history/HEDGR_STATUS_RECORDS_CURRENT_SUMMARIES.md`, `docs/ops/history/RELOCATION_INDEX.md` and `docs/ops/bridge/repo-authority-projection.json`. The history paths implement the separately directed §484 fold and AGENTS §5 relocation. AGENTS stays byte- and mode-identical; §7 stays within 6,500 B. Require stale-RAP RED on committed source S, two identical explicit-S generations, a later RAP-only commit, frozen pinned local gates, hosted strict Option A, and independent docs-only classification under CI-EFF-001. Each slice is §470 Tier 2, Wes sign-off required. PR A is published DRAFT/UNARMED for exact-head review. Under the ARCH-GUARD-001 conditional design receipt SHA-256 `6eafedd4a60e0adde8281125c7da50db5e6da668a7dd64d46d62d9d0ee6e6131`, the counted verifier re-checks `STANDALONE_BYTES_VERIFIED` at PR A’s exact head. Require independent current-head PASS, Wes same-head sign-off after the Founder’s yes in Wes’s chat, separate Founder merge go and head-matched squash. Source records serialise with research priority. Stop for another non-draft STATUS/RAP PR, overlapping paths, pin or gate drift, or failed/flaky hosted evidence. Governed revert with compatible RAP restoration and fresh fetched-main proof. Retain §437 named route/pool limits, exclusive Founder custody, SME hold, §409/navigation and §438 D1. NO CROSS-LANE IMPACT.
 
-3 Dec 2026, 4:29 PM AWST: Founder selected the card option labelled "Yes, post the note and launch the Steward agent", whose option text (written by Barry) was:
+## 486. Folded TRIM technical closeout (`OPS-AGENTS-TRIM-001`, 2026-12-04)
 
-> Approved: post the §484 renumbering note on [ops ticket: OPS-AGENTS-TRIM-001] and launch a Steward cloud agent for the OPS-AGENTS-TRIM-001 PR on main d41d8f2
+**Placement and endpoint.** §484 directs the TRIM closeout to fold into the ARCH-GUARD-001 records PR. Hedgr-copilot #1158 was closed unmerged. #1157 squashed at 2026-12-04 02:02:59 UTC. Under C5–C7, §6f.48 expired on the fresh detached fetched-main `STANDALONE_BYTES_VERIFIED` receipt plus the counted independent exact-head PASS for #1157. The exception covered only that PR between squash and proof. The §7 row records the endpoint. No continuing TRIM implementation, support or successor follows.
 
-Unredacted card text SHA-256 `341259990c860835f22f3fd3cb2dc912d9d5a4580f6dc8f369a66838d620911b`.
+**Receipt and lineage.** OPS-AGENTS-TRIM-001 independent receipt SHA-256 `4e00063ebed9f67ca079f2130a9b43e000f6ea0d187f6fd1c3a00d7bc6f47b86`. N=1157, B=`d41d8f20af2c89647b8fbb1b5b05b9304b1d3dfe`, H=`389adb5e99b287364fb11981c91197435e04799b`, C=`2b4f5cde632cc2e6a626f8be9197f15c3bdafefd`, S=`67241c1decf1efc99ad4c1532e6fe7a5fcaf338e`, M=T=`9e964f0be54e2d3c402a342dcefc24ba6de9d2b3`. The strict main check was re-run at T with Node 24.22.1 and direct pnpm 9.12.0. GitHub verified H’s signature (`verified=true`, `reason=valid`). C has ordered parents B/H, S is in H and C ancestry, and M is T’s tip with sole parent B. H, C and M have identical complete trees (`3e00f11a0b7423fd91264c103c81ee6254733ae1`). The four RAP source blobs and modes agree at S/H/C/M/T, and the five-file and evaluator vector at H/C/M/T agrees. The RAP is 8,307 B, SHA-256 `b737d3226d6295578183166ec44dbe0015c5c4a816331e10dd9624ab51698b86`, derived from S with `generated_at` `2026-12-03T00:00:00.000Z`. The local `MAIN_HISTORY_UNVERIFIED` advisory reported matching content after squash. The separate lineage proof establishes continuity. The counted independent [exact-head PASS](https://github.com/mhibajene/hedgr-copilot/pull/1157#issuecomment-7377902253) and [executed exact-head E2E](https://github.com/mhibajene/hedgr-copilot/actions/runs/47101125445) bind H. Wes's same-head sign-off, OPS-AGENTS-TRIM-001 receipt SHA-256 `34f77b595074816e81e4b9149b864eaa0edbd4892c9de5d15f919a7ba2d0c33f`, carries C5–C7. The [main run](https://github.com/mhibajene/hedgr-copilot/actions/runs/47248543105) binds M.
 
-3 Dec 2026, 4:52 PM AWST: Founder selected the card option labelled "Yes, post and launch", whose option text (written by Barry) was:
+**Founder card selection (4 Dec 2026, 10:59 AM AWST).** The quoted option text is the card selection recorded in the body of hedgr-copilot #1158. SHA-256 of the UTF-8 option text `b639ac146d8d0c25f109ddf4a024253c447d0cdc33109a9a1633b044cf1153ee`:
 
-> Yes, post the renumbering note on [ops ticket: OPS-AGENTS-TRIM-001] as ops-barry and launch the Steward agent
+> Founder disposition: accept C as structurally equivalent to the merged tree, have the Steward record H's GitHub-verified signature and the C disposition in §486, and expire §6f.48
 
-Unredacted card text SHA-256 `17db5661599b2a311cc6ed806307b0e4fcbeff99d4b8a7b3fa6c9418daa3a97c`.
+**Iris exclusion.** The Founder confirmed option 2 for H only, OPS-AGENTS-TRIM-001 receipt SHA-256 `3450871e636df91d75998b01d4a8af0598983eeb37cd90f1dfdc7835f2260715`. Iris was not run because the PR author was not an allowlisted builder bot and the commit authors were outside the §471 builder allowlist. The counted `hedgr/verifier` gate remained required. Iris remained shadow. This sets no precedent and changes no builder allowlist, requester set or Iris admission.
 
-The quoted card texts are redacted for locators only.
+**Fresh PR A base re-check.** Fetched detached main T=`886e84fb7759a971a2fe8b90456221b6fc21f364` is the immediate review-only child of the #1157 squash M=`9e964f0be54e2d3c402a342dcefc24ba6de9d2b3`. All four RAP inputs and the RAP match at M and this T by raw bytes and mode. `pnpm bridge:rap:check` returned `STANDALONE_BYTES_VERIFIED` for the same TRIM S with `MAIN_HISTORY_UNVERIFIED`, matching content and no authority effect. OPS-AGENTS-TRIM-001 builder re-check receipt SHA-256 `b6bd2f698038aa1b0bd9dfb116fcfe00e0fae2cf2d36804de292198d34c03d12`. The counted verifier’s PR A exact-head re-check remains a separate gate.
 
-Adopted brief of record SHA-256 `9102e2c671da70a721e3c885b9578f05ae17ddb59133c8653b000ed13bbc0a97`. Barry's verbatim part SHA-256 `9d676bc082eb88b90d346882508a83c105576086d60637911db84e80613bb23a`. Where the adoption block and Barry's text differ, the adoption block governs.
+**Measured bytes at receipt and PR A base.** At M and the current PR A base T, AGENTS.md is 34,541 B, §7 is 6,414 B and §439 common startup is 96,922 B. The remaining AGENTS §19 pin is 337 B, SHA-256 `7bb16ceac3021ea1966cf8094362ebde01496c12e8c28e3e182be476391d2dac`.
 
-**Commit authorship (3 Dec 2026, 6:12 PM AWST).** The Founder accepts the cursoragent commit authorship on #1157 (commits made through the Cursor app under the mhibajene account) for this PR, selected by card on 3 Dec 2026, 6:12 PM AWST. Commits are not re-authored.
-
-**§19 remaining-text pin.** `scripts/rap/tests/fork1-authority.test.mjs` pins the load-bearing remaining §19 text in AGENTS.md as it stands after the trim (heading, destination pointer, and VAL). Remaining §19 SHA-256 `7bb16ceac3021ea1966cf8094362ebde01496c12e8c28e3e182be476391d2dac` (337 B). VAL remains SHA-256 `3b2b76f9dcd94d4dad4fee90b94340f933e5c50ad2954359b5552348eae7310f` (223 B). The pin uses the existing reversal-pair rules: non-empty literals and no overlap with protected Fork 1 literals. The pin passes against the current AGENTS.md text; AGENTS.md is unchanged by this disposition. The Founder-approved two-line §19 normalize replace remains.
-
-**Precedent departures (Wes assessment pending).** Departure 1: this combined PR skips the split where a Steward activation source merges first and a distinct Implementer then makes the change. Departure 2: §6f.48 ends at this PR's successful fresh fetched-main strict RAP receipt plus an independent PASS, not at merge and not at the folded closeout. This PR stays draft until Wes's written assessment of both departures and of the ADDITION row text. These are one-off for this ticket and set no precedent.
-
-**SEC-DEPS-008 receipt used for occupancy.** Independent check on fetched main `d41d8f20af2c89647b8fbb1b5b05b9304b1d3dfe`: first parent is `cc84090170c22cc23b1893b3dd60caaab1c07249` (SEC-DEPS-008 squash). RAP SHA-256 `99c61f9a83c4d858539dc19abe0982d1041c58acc78813446e5979a1dde646bb`, bound to source `22bfc34555bd994ae317b59bd87d226ee1cf37ab`. AGENTS.md, STATUS, and the RAP are byte-identical from that parent through this base except for this PR's own edits. §6f.47 expiry is recorded from that fetched-main RAP receipt. The merged §7 closed row keeps the SEC-DEPS-007 authority-column `§6f.46` reference.
-
-**Measured bytes on `d41d8f20`.** Before: AGENTS.md 37,604 B, SHA-256 `0d0a4805b9abaf49b09baeb0460b835368d5412ae180ea3e271d7ea59626de34`; STATUS §7 6,452 B; common startup 100,023 B. After this PR: AGENTS.md 34,541 B (cap 34,700 B); STATUS §7 6,414 B (cap 6,500 B); common startup 96,922 B (cap 102,400 B, target ≤97,300 B). Block S19 SHA-256 `73f2531da77d3ea6880604401d24f3c631424620516408d64ac1f362a1aa60d7`; block RT SHA-256 `7c55b2c049318d8ea62100feb2132613a2d36a7a061abe7ce9c4c146c8eef5ff`; VAL SHA-256 `3b2b76f9dcd94d4dad4fee90b94340f933e5c50ad2954359b5552348eae7310f` remains in AGENTS.
-
-**Gates.** Independent exact-head PASS; Wes same-head sign-off after the Founder's yes in Wes's chat; Founder's separate merge go; full executed hosted exact-head E2E, zero retries, never SKIPPED. This PR edits `scripts/**` and is not docs-only. RED-first is not engaged (no runtime change, §346). UNARMED. NO CROSS-LANE IMPACT.
+**History and continuing controls.** Under AGENTS §5, history retains §484, the complete former §7a brief and the retired TRIM §7 row verbatim, each with an index entry. Current §6f.48 and §7 carry expiry and its boundaries, with the standing governance and admission controls still operative. NO CROSS-LANE IMPACT.
