@@ -21,13 +21,17 @@ const seams = new Map([
   ['../facts/schema', factSchema],
 ]);
 
-function sourceFiles(root: string): string[] {
+function filesUnder(root: string): string[] {
   expect(realpathSync(root)).toBe(root);
   return readdirSync(root, { recursive: true, withFileTypes: true }).flatMap((entry) => {
     const file = join(entry.parentPath, entry.name);
     expect(entry.isSymbolicLink(), file).toBe(false);
-    return entry.isFile() && /\.[cm]?[jt]sx?$/.test(entry.name) ? [file] : [];
+    return entry.isFile() ? [file] : [];
   });
+}
+
+function sourceFiles(root: string): string[] {
+  return filesUnder(root).filter((file) => /\.[cm]?[jt]sx?$/.test(file));
 }
 
 function moduleSpecifiers(file: string, text: string): Array<string | undefined> {
@@ -138,6 +142,26 @@ test('READ-BOUNDARY-04 lib/facts is an import-free leaf', () => {
   for (const file of files) {
     expect(moduleSpecifiers(file, readFileSync(file, 'utf8')), file).toEqual([]);
   }
+});
+
+test('READ-BOUNDARY-05 Engine files contain no inline ESLint directives', () => {
+  const inlineDirective = /\/[/*]\s*eslint-disable(?:-next-line|-line)?(?=\s|\*\/|$)|\/\*\s*eslint\s/u;
+  const files = filesUnder(engineRoot).filter((file) => inlineDirective.test(readFileSync(file, 'utf8')));
+
+  expect(files.map((file) => relative(frontendRoot, file))).toEqual([]);
+});
+
+test('READ-BOUNDARY-06 an inline disable cannot suppress the Engine import restriction', async () => {
+  const path = 'lib/engine/__boundary-probe__.ts';
+  const source = "/* eslint-disable no-restricted-imports */\nexport { example } from '../defi';";
+  const eslint = new ESLint({ cwd: frontendRoot });
+  const [result] = await eslint.lintText(source, { filePath: path });
+
+  expect(result.messages).toContainEqual(expect.objectContaining({
+    ruleId: 'no-restricted-imports',
+    severity: 2,
+  }));
+  expect(forbiddenImports(join(frontendRoot, path), source)).toEqual(['../defi']);
 });
 
 const incidentalFields = {

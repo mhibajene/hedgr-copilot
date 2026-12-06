@@ -45,6 +45,10 @@ export default [
 
   {
     files: ['lib/engine/**/*.{ts,tsx}'],
+    linterOptions: {
+      noInlineConfig: true,
+      reportUnusedDisableDirectives: 'error',
+    },
     rules: {
       'no-restricted-imports': ['error', {
         patterns: [{
