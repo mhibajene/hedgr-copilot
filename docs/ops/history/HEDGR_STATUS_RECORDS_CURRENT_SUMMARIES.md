@@ -1790,3 +1790,31 @@ Expiry is the governed closeout becoming effective after implementation, the ind
 | OPS-AGENTS-TRIM-001 | Active: §484 record and moves; closeout folded into ARCH-GUARD-001 records PR | §484; §6f.48 | §7a, TRIM |
 
 <!-- End OPS-AGENTS-TRIM-001 pre-§486 §7 row. -->
+
+
+<!-- Source: docs/ops/HEDGR_STATUS.md L1298 to L1298 @ 2cc180f9c113fd8dca7d728711199b8fb8c0455e -->
+
+<a id="arch-guard-001-pre-closeout-row"></a>
+
+| ARCH-GUARD-001 | PR B held until §485 effectivity | §485; §6f.49 | §7a |
+
+
+<!-- Source: docs/ops/HEDGR_STATUS.md L1299 to L1299 @ 2cc180f9c113fd8dca7d728711199b8fb8c0455e -->
+
+<a id="sec-deps-008-retired-row"></a>
+
+| SEC-DEPS-008 | Combined fix/record; §6f.47 expired at cc840901 RAP receipt | §483; §6f.47 | §7a |
+
+
+<!-- Source: docs/ops/HEDGR_STATUS.md L1312 to L1312 @ 2cc180f9c113fd8dca7d728711199b8fb8c0455e -->
+
+<a id="plan-intent-001-pre-closeout-shared-row"></a>
+
+| CLASS-A-VAL-002; SE-REASON-001 | Open parents; nested V: PLAN-INTENT-001 | §6f.21–§6f.22; §288; §290; §481 | §7a, V/E |
+
+
+<!-- Source: docs/ops/HEDGR_STATUS.md L1323 to L1323 @ 2cc180f9c113fd8dca7d728711199b8fb8c0455e -->
+
+<a id="plan-intent-001-pre-closeout-sequencing"></a>
+
+- **Sequencing posture:** RESEARCH-RELEASE-001 closes only through §437 source/rebind/fetched-main RAP gates. §410 D3/D4/D7 lifts research-unreleased/participant-paused holds only for the named route and authorised pool; invitation/pause/withdrawal custody stays exclusively Founder-owned, SME held. CLASS-A-VAL-002 and SE-REASON-001 stay open, no exit verdict; nested V: PLAN-INTENT-001; E has no nested ticket, G deferred. §431 bounded VoiceOver PASS remains; actual TalkBack/fractional-ZMW speech INCOMPLETE, never PASS. §438 D1 requires both closed before the next research pass, superseding the research-only non-blocking treatment for that pass only and activating no testing. §409/navigation limits remain. Post-invite fixes stay checksum-only, unactivated and not pre-staged; other QoL/§387 items queued only. Closed/expired security endpoints are in the table. OPS-RAP-BIND-001 closed at b51a4bd3; §6f.46 EXPIRED (§479 receipt, §483). Order: SEC-DEPS-008 effective; #1109 merged; TRIM expired before ARCH-GUARD-001; SEC-DEPS-009 queued after §6f.49 expiry. REPLIT spec-v0 hygiene stays queued. MERGE-TIERS-ACT-001 PR B build: §471, Tier 1 OFF. Queue, unactivated: ZOD-CVE-001 follow-ups (ZOD-CVE-FLASK-001 deferred, hash-lock pins, split backend-test job without statuses: write; pre-existing condition, no new privilege); env-name drift; Q2 hosted RAP-check step. OPS-RAP-BATCH-001 is closed under effective §467; §6f.41 expired. No permission transfers. CI-EFF-001 keeps §6f.31/§442 activation and §443 runtime prerequisites; docs-only requires classifier on main; otherwise full exact-head hosted E2E. IDENTITY-001 Step 0 keeps §6f.32/§444 gates and separate A/B/C/deferred-D PRs; Step 2 keeps §6f.33/§445 gates. D waits for the CI-EFF scanner switch; Step 0 stays open through D and closeout. Code-owner review stays OFF; only Founder enables after D3/scanner switch/PR-D and both cutover dry-runs pass. No concurrent open validate.yml PRs or same-file/lockfile work; source records serialise with research priority. OPS-GOV-STATUS-RESTRUCTURE-001 retains only §441 closeout gates and §6f.30 expiry; no continuing support/successor. §479 is effective at b51a4bd3: A-lite replaces §364(A)/§467 standalone rebinds prospectively; §464 carry remains unclaimed. KPI <10% window: 25 Nov 22:54 AWST to ~9 Dec, still running; result pending. Fork 2 stays inactive. §438 D1/D2 and §439 provenance correction stay current; completed material: history/RELOCATION_INDEX.md. BRIDGE-MCP-001 is closed/retired under §438 D2. observability.md:30 dev:docker remains an unauthorised follow-up. No permission inheritance, parent closure, Lane E/G activation, broader participant exposure or financial capability. NO CROSS-LANE IMPACT.

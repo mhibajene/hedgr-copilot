@@ -3475,3 +3475,61 @@ Parents CLASS-A-VAL-002 and SE-REASON-001 stay open, no exit verdict or active n
 This ticket is active under §484/§6f.48. Implementation permission is this PR only: STATUS/history, the AGENTS.md non-rule moves, destination docs, the bounded two-line fork1 normalize edit plus the remaining-§19 pin, and same-PR RAP. Closeout is folded into the ARCH-GUARD-001 records PR. Gates: independent exact-head PASS, Wes same-head sign-off after the Founder's yes in Wes's chat, and the Founder's separate merge go. Full executed hosted exact-head E2E is required; this PR is not docs-only. RED-first is not engaged (no runtime change, §346). The PR stays draft until Wes's written assessment of the two precedent departures and the ADDITION row text. After this PR's successful fresh fetched-main strict RAP receipt plus an independent PASS, §6f.48 expires and no TRIM implementation permission remains. NO CROSS-LANE IMPACT.
 
 <!-- End of relocated OPS-AGENTS-TRIM-001 brief. -->
+
+
+<!-- Source: docs/ops/HEDGR_STATUS.md L1333 to L1344 @ 2cc180f9c113fd8dca7d728711199b8fb8c0455e -->
+
+<a id="arch-guard-001-retired-brief"></a>
+
+### ARCH-GUARD-001 — read independence and fact schema (§485; §6f.49)
+
+**Authority and activation.** ARCH-GUARD-001 adopted brief SHA-256 `9e4c3744eff1ac307cd5a5bbc7890f7b934e30fa61a7326be9754b7ab2d7a640`. PR A records the Founder’s activation and ADR 0028 acceptance. PR B is held until independently verified PR A merge and fresh detached fetched-main strict RAP proof under §479, following the independently re-derived TRIM endpoint in §486. Under §363 the Steward records the effectivity SHA and hands off to a distinct Implementer session. Dex authors all three slices through the signed hedgr-dex identity. §485 records the Founder receipts and the gap dispositions.
+
+**PR B allowlist.** Only `apps/frontend/eslint.config.mjs`, `apps/frontend/lib/facts/schema.ts`, `apps/frontend/__tests__/read-import-boundary.test.ts` and `apps/frontend/__tests__/fact-schema-contract.test.ts`. Preserve all other tracked bytes and modes, including every existing test and pin, Engine and ledger sources, and application code. G1 adds scoped ESLint feedback and a binding Vitest allowlist for Engine-local modules, the existing local simulation guard and the import-free fact schema. Static imports, re-exports, dynamic imports and require calls are covered. G2 adds `fact-schema-v1`, the closed fixture and user-declared source kinds, currency-tagged integer minor units, and read-only facts with source, asOf and schema version. Existing reads retain their contracts.
+
+**Approved additional preservation check.** In the already allowed read-boundary test path, assert deep equality and stable `engineVersion` for Daniel and Sarah example reads under incidental-field probes. For Sarah currency-match, assert `RangeError` and that no result is returned. Keep this check separate from G1’s RED. No engine, E5 contract or pin edits. Purpose-shaped reads outside the Engine are beyond G1 and are deferred beside the Dashboard provider-output candidate.
+
+**RED-first and gates.** First commit adds only both new tests. Record missing ESLint diagnostic, missing fact leaf and missing schema exports as RED. Guard and negative controls cover forbidden imports. After lint and schema changes require all six adopted contracts (including type-negative cases), unchanged goldens, T9, S18, PROTECTED_BLOBS, release-gate and Home pins, frozen install and uncached validate on Node 24.22.1 / pnpm 9.12.0. Require READY/UNARMED with full executed exact-head hosted E2E, preview, counted verifier PASS, separately authorised Iris shadow where admitted, Wes's same-head sign-off and separate Founder merge go. Changes to head or base restart applicable review. §470b is inactive. Governed PR C records closure on its own fresh detached fetched-main strict RAP receipt and expires §6f.49. It may fold into an eligible next records PR under the adopted approval. No successor follows.
+
+**Stops.** Authority, path, pin, classification, gate or lineage drift; another non-draft STATUS/RAP PR; same-file or lockfile conflict; failed or flaky hosted evidence. Governed revert with compatible RAP and fresh proof. Preserve V/E occupancy, deferred G, bounded research route and Founder custody, SME hold, §409/navigation and §438 D1. NO CROSS-LANE IMPACT.
+
+
+
+<!-- Source: docs/ops/HEDGR_STATUS.md L1345 to L1354 @ 2cc180f9c113fd8dca7d728711199b8fb8c0455e -->
+
+<a id="sec-deps-008-retired-brief"></a>
+
+### SEC-DEPS-008 — combined record-plus-fix (§483; §6f.47)
+
+§483 records the Founder own-words approvals and every Wes condition. This is one finite non-lane security slot, not a lane or general dependency permission. Exact allowlist: `package.json`, `apps/frontend/package.json`, `pnpm-lock.yaml`, `docs/ops/HEDGR_STATUS.md`, `docs/ops/bridge/repo-authority-projection.json`. No other evaluator path may change; AGENTS remains byte/mode-identical and §7 stays ≤6,500 B. Use only the §483 finite graph and exact package inventory. No suppression, threshold, workflow or test change/repair.
+
+Dependency commits precede committed STATUS source S; then generate RAP twice byte-identically from S and commit the artifact last. No dependency change after S. Pin Node 24.22.1 / pnpm 9.12.0; frozen install, prod audit exit 0, full audit 0 critical/0 high, uncached full validate, build, local Playwright retries 0, backend pytest, RAP check, scripts/rap + rap-artifact and status-record-order tests must pass before READY/UNARMED publication. Full executed hosted exact-head E2E including backend pytest is mandatory; §443 docs-only skip cannot satisfy it. Independent positive/negative evaluator checks and fresh fetched-main strict proof remain mandatory, with independent current-head PASS, Wes same-head sign-off, separate Founder merge go, required checks and head-matched squash. Builder stops at green READY/UNARMED; no merge, arming, review request or private delivery-channel comment.
+
+Only one lockfile PR at a time: #1138 stays draft/unmerged until §6f.47 expires and then re-syncs under its own governance. Another non-draft manifest/lockfile/STATUS/RAP PR stops publication. Recheck fresh main, complete open-PR paths and exact head before publication and STOP. Re-run fresh-release advisory/deprecation checks at exact-head review and again at post-merge inventory. After merge #1109, #1117 and #1138 re-sync and re-run their applicable gates; #1109 Part 1b conditions remain. After this PR's fresh detached fetched-main strict receipt and complete post-merge fixed-not-dismissed alert inventory, §6f.47 expires, closeout folds into the next records PR and no lockfile authority remains. TRIM and ARCH-GUARD-001 take next free numbers at publication; TRIM cannot activate before expiry.
+
+Coexistence is limited to existing §6f.30–§6f.33 work and unchanged V/E parents, with PLAN-INTENT-001 under its own contract and ordered after this PR. No permission transfers, concurrent same-file work or competing dependency writer; isolate worktrees, serialise sources on main with research priority and preserve independent stops. Missing evidence, failed gate, cap, lineage, signature, authority, occupancy, evaluator or graph drift stops for Founder disposition. One governed revert of this PR's squash, occupancy reconciliation and compatible RAP regeneration plus fresh fetched-main strict proof is rollback. Preserve Tier 1 OFF, §470b INACTIVE, §445/§471 controls, exclusive Founder research/participant custody, SME held, §409/navigation and §438 D1 limits. Both parents remain open; no Lane E/G activation, wider participant exposure or financial capability. NO CROSS-LANE IMPACT.
+
+
+
+<!-- Source: docs/ops/HEDGR_STATUS.md L2148 to L2164 @ 2cc180f9c113fd8dca7d728711199b8fb8c0455e -->
+
+<a id="plan-intent-001-vis-scale-001-retired-brief"></a>
+
+### Nested Lane V: `PLAN-INTENT-001`, with VIS-SCALE-001 (§481)
+
+**Status.** Active under §481 as the sole nested Lane V ticket under open `CLASS-A-VAL-002`. Delivered only by PR #1109. Allowlist amended by §482. Adopted brief: PLAN-INTENT-001 SHA-256 `c9927cacac461d0ed6d498e8826fb7e99dae9ee974be781572bbb75affd2fd04`. JOURNEY-REVIEW-001 is closed under §481.
+
+**Allowlist (25 paths, all under `apps/frontend/`; two added by §482).** `__tests__/activity-visualiser.test.tsx`, `__tests__/dashboard.page.test.tsx`, `__tests__/home-stability-claims.test.tsx`, `__tests__/journey-quality-preservation.ts`, `__tests__/live-rate-isolation.test.ts`, `__tests__/plan-intent.test.tsx`, `app/(app)/dashboard/ExampleLineChart.tsx`, `app/(app)/dashboard/PlanningReadCard.tsx`, `app/(app)/dashboard/PositionLine.tsx`, `app/(app)/dashboard/page.tsx`, `app/(app)/dashboard/synthetic-home.module.css`, `lib/copy/plan-intent-copy.ts`, `lib/copy/vis-scale-copy.ts`, `lib/state/simulation-intent.ts`, `tests-e2e/class-a-val-002.spec.ts`, `tests-e2e/display-currency.spec.ts`, `tests-e2e/home-small-fixes.spec.ts`, `tests-e2e/home-stability-claims.spec.ts`, `tests-e2e/plan-intent.spec.ts`, `tests-e2e/product-finish.spec.ts`, `tests-e2e/qol-bundle-001.spec.ts`, `tests-e2e/rate-slider.spec.ts`, `tests-e2e/scope-first.spec.ts`, `tests-e2e/vis-scale.spec.ts`, `tests-e2e/wallet-redesign.spec.ts`. Any other path stops the work.
+
+**Approved copy (Founder, 2026-12-01 11:52 AWST).**
+- Reason 1: answer `Something unexpected`; label `Reserve`; sentence `For something unexpected.`; why `Reserve: you'd keep this in view for something unexpected.`
+- Reason 2: answer `A planned purchase`; label `Reserve`; sentence `For something you're planning to buy.`; why `Reserve: you'd keep this in view for something you're planning to buy.`
+- Skipped line: `This portion could be for something unexpected or a planned purchase. A planning view, not money set aside.`
+- Removed with no replacement: `A regular cost`, `A payment on a date`, `Regular costs`, `Goals`, their sentences and why lines, and the dated line.
+- Unchanged: the question, confirmation, limits, Change and its accessible name. Radios show the answer text, and the confirmation uses the lowercased answer text, not the shared label.
+
+**Protected tests.** See §481. Historical S18 hashes, `PROTECTED_BLOBS` and earlier SC14 baselines stay byte-identical; only #1109's own pins move, each listed old to new. The copy-fix assertion and pin changes need a recorded Founder test amendment first.
+
+**Gates and stops.** As §481. Stop if a path leaves the allowlist, a historical pin changes, E2E is not executed and clean, the head changes after PASS or sign-off, or a commit by another author appears after the re-sync. Closeout follows in a later records PR. NO CROSS-LANE IMPACT.
+
+<!-- End of relocated PLAN-INTENT-001 and VIS-SCALE-001 brief. -->
