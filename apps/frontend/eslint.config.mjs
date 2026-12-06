@@ -43,6 +43,31 @@ export default [
     languageOptions: { parser: tseslint.parser },
   },
 
+  {
+    files: ['lib/engine/**/*.{ts,tsx}'],
+    linterOptions: {
+      noInlineConfig: true,
+      reportUnusedDisableDirectives: 'error',
+    },
+    rules: {
+      'no-restricted-imports': ['error', {
+        patterns: [{
+          group: [
+            '**/defi', '**/defi/**',
+            '**/payments', '**/payments/**',
+            '**/fx', '**/fx/**',
+            '**/live-rate', '**/live-rate/**',
+            '**/deposits', '**/deposits/**',
+            '**/server', '**/server/**',
+            '**/api', '**/api/**',
+            '@/*', '@/**',
+          ],
+          message: 'ADR 0028 limits Engine dependencies to Engine modules and approved seam modules.',
+        }],
+      }],
+    },
+  },
+
   // Vitest globals for test files
   {
     files: ['**/*.test.{ts,tsx}', '**/__tests__/**/*.{ts,tsx}'],
