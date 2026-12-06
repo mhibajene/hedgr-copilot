@@ -728,6 +728,132 @@ Source allowlist and complete executable contract are §7a; existing numbered re
 <!-- End SEC-DEPS-007 complete §476 activation record. -->
 
 
+
+<!-- Source: docs/ops/HEDGR_STATUS.md L4766 to L4779 @ 2cc180f9c113fd8dca7d728711199b8fb8c0455e -->
+
+## 482. Allowlist amendment (`PLAN-INTENT-001`, 2026-12-01)
+
+**Decision.** The PLAN-INTENT-001 allowlist in §481 and §7a grows from 23 to 25 paths. It adds exactly `apps/frontend/__tests__/journey-quality-preservation.ts` and `apps/frontend/__tests__/live-rate-isolation.test.ts`. This new record amends §481 prospectively, and §481's historical words remain. Nothing else in §481 or §7a changes. It takes no §6f exception slot. §470 Tier 2, Wes sign-off required. Tier 1 stays OFF.
+
+**Why.** On the re-sync of #1109 onto current main, two JOURNEY-REVIEW-001 source guards reject #1109's own Dashboard edits. These guards hash whole Dashboard files that #1109 also edits. The bounded Founder test amendment, Part 1b (PLAN-INTENT-001 SHA-256 `6f9aed0e6f60a80d9a9d09f88de82079b660d537587032d1b00d1f64d28cf1f5`), first reverses those exact edits back to main's file content, with mutation controls. The unchanged guards then run as before. Part 1b needs these two files.
+
+**Founder own words.**
+
+> I approve Part 1b of the #1109 Founder test amendment, 1109-part1b-test-amendment.md, sha256 6f9aed0e6f60a80d9a9d09f88de82079b660d537587032d1b00d1f64d28cf1f5.
+
+Given 2026-12-01 23:43 AWST on the PLAN-INTENT-001 ticket, from the Founder's own account. Section 5 of that approved document names exactly these two added paths and sets the widening through a records amendment on main first.
+
+**Limits.** In `journey-quality-preservation.ts`, every historical digest, literal and function stays byte-identical, including `ITEM_3_EDITS`. Only a new PLAN-INTENT-001 block and the two raw-file inputs change. In `live-rate-isolation.test.ts`, only the raw-source input and one new mutation-control test change. `journey-quality.test.tsx` does not change. No skips, retries or re-baselining follow. Wes assesses Part 1b's commits. Gates, stops, protected tests and rollback stay as in §481. NO CROSS-LANE IMPACT.
+
+
+
+<!-- Source: docs/ops/HEDGR_STATUS.md L4780 to L4883 @ 2cc180f9c113fd8dca7d728711199b8fb8c0455e -->
+
+## 483. Combined security record and fix (`SEC-DEPS-008`, 2026-12-02)
+
+**Decision and one-time departure.** The Founder approves option (b), one combined record-plus-fix PR and Dex build, subject to Wes's design ruling. This PR is a one-time departure from §7a A-lite condition 5's exclusion of evaluator changes in records, not a precedent. Only the three dependency paths, STATUS and RAP in §7a may differ from base `1e8c48cec3fec669d4c49273f8c8fc811515dfeb`; any other evaluator path stops. Condition-5 duties apply: independent positive and negative checks, required hosted execution and fresh fetched-main proof. §470 Tier 2, Wes sign-off required. Tier 1 OFF; no MERGE-TIERS-001 activation.
+
+**Founder own words, SEC-DEPS-008 (2 Dec 2026).**
+
+> I approve SEC-DEPS-008 per this issue: option (b) as the scope, including the listed resolver changes; one combined record-plus-fix PR, subject to Wes's ruling; SEC-DEPS-008 runs before OPS-AGENTS-TRIM-001 and takes §483; Dex builds it from hedgr-dex.
+
+SEC-DEPS-008 receipt SHA-256 `3a1172d65c56d2e5337cc0a68bd77d05303878101887a6602045e4aae6f2b91e`. Wes design ruling, SEC-DEPS-008 SHA-256 `befca541de51c6412329943da010cc3764f0c46b6d571625c7c0e37fb57b9be0`; all nine conditions bind this PR. Design approval is distinct from required same-head sign-off and separate Founder merge go.
+
+**Finite resolver graph (conditions 2/6).** Remove root dependencies.tar and pnpm.overrides.tar; set ws override 8.23.0; pin root/frontend tailwindcss and @tailwindcss/postcss exactly 4.1.15. Resolve cross-spawn 7.1.2 within existing ranges, every tailwindcss/@tailwindcss entry 4.1.15 and the new lightningcss 1.30.2. Regenerate with pinned Node 24.22.1 / pnpm 9.12.0 standard commands, no hand pruning; frozen install only. Standard targeted update ordering and an explicit transitive Babel preservation attempt left @babel/runtime 7.29.14 → 7.29.16; retain it as accepted incidental drift, fixing no advisory.
+
+The exact package-key delta is 39 added / 27 removed, compared with Wes's reproduction 35 / 23. The four additional replacement pairs already belong to investigation option (b): @alloc/quick-lru 5.2.0 → 5.3.0, @jridgewell/gen-mapping 0.3.12 → 0.3.13, @jridgewell/resolve-uri 3.1.2 → 3.1.3 and @jridgewell/trace-mapping 0.3.29 → 0.3.31. No package outside the accepted investigation graph is selected. The new lock equals the investigation lock byte-for-byte after replacing only four ^4.1.15 importer specifiers with exact 4.1.15. Existing graceful-fs 4.2.11 and new lightningcss's detect-libc 2.0.4 edge remain; the two additional accepted choices below were not needed by this resolver order. All snapshot/peer-edge changes remain in that same investigation graph. Exact added package@version list:
+
+- `@alloc/quick-lru@5.3.0`
+- `@babel/runtime@7.29.16`
+- `@jridgewell/gen-mapping@0.3.13`
+- `@jridgewell/remapping@2.3.5`
+- `@jridgewell/resolve-uri@3.1.3`
+- `@jridgewell/trace-mapping@0.3.31`
+- `@tailwindcss/node@4.1.15`
+- `@tailwindcss/oxide-android-arm64@4.1.15`
+- `@tailwindcss/oxide-darwin-arm64@4.1.15`
+- `@tailwindcss/oxide-darwin-x64@4.1.15`
+- `@tailwindcss/oxide-freebsd-x64@4.1.15`
+- `@tailwindcss/oxide-linux-arm-gnueabihf@4.1.15`
+- `@tailwindcss/oxide-linux-arm64-gnu@4.1.15`
+- `@tailwindcss/oxide-linux-arm64-musl@4.1.15`
+- `@tailwindcss/oxide-linux-x64-gnu@4.1.15`
+- `@tailwindcss/oxide-linux-x64-musl@4.1.15`
+- `@tailwindcss/oxide-wasm32-wasi@4.1.15`
+- `@tailwindcss/oxide-win32-arm64-msvc@4.1.15`
+- `@tailwindcss/oxide-win32-x64-msvc@4.1.15`
+- `@tailwindcss/oxide@4.1.15`
+- `@tailwindcss/postcss@4.1.15`
+- `cross-spawn@7.1.2`
+- `enhanced-resolve@5.27.1`
+- `jiti@2.7.0`
+- `lightningcss-android-arm64@1.30.2`
+- `lightningcss-darwin-arm64@1.30.2`
+- `lightningcss-darwin-x64@1.30.2`
+- `lightningcss-freebsd-x64@1.30.2`
+- `lightningcss-linux-arm-gnueabihf@1.30.2`
+- `lightningcss-linux-arm64-gnu@1.30.2`
+- `lightningcss-linux-arm64-musl@1.30.2`
+- `lightningcss-linux-x64-gnu@1.30.2`
+- `lightningcss-linux-x64-musl@1.30.2`
+- `lightningcss-win32-arm64-msvc@1.30.2`
+- `lightningcss-win32-x64-msvc@1.30.2`
+- `lightningcss@1.30.2`
+- `tailwindcss@4.1.15`
+- `tapable@2.3.4`
+- `ws@8.23.0`
+
+Exact removed package@version list:
+
+- `@alloc/quick-lru@5.2.0`
+- `@ampproject/remapping@2.3.0`
+- `@babel/runtime@7.29.14`
+- `@isaacs/fs-minipass@4.0.1`
+- `@jridgewell/gen-mapping@0.3.12`
+- `@jridgewell/resolve-uri@3.1.2`
+- `@jridgewell/trace-mapping@0.3.29`
+- `@tailwindcss/node@4.1.11`
+- `@tailwindcss/oxide-android-arm64@4.1.11`
+- `@tailwindcss/oxide-darwin-arm64@4.1.11`
+- `@tailwindcss/oxide-darwin-x64@4.1.11`
+- `@tailwindcss/oxide-freebsd-x64@4.1.11`
+- `@tailwindcss/oxide-linux-arm-gnueabihf@4.1.11`
+- `@tailwindcss/oxide-linux-arm64-gnu@4.1.11`
+- `@tailwindcss/oxide-linux-arm64-musl@4.1.11`
+- `@tailwindcss/oxide-linux-x64-gnu@4.1.11`
+- `@tailwindcss/oxide-linux-x64-musl@4.1.11`
+- `@tailwindcss/oxide-wasm32-wasi@4.1.11`
+- `@tailwindcss/oxide-win32-arm64-msvc@4.1.11`
+- `@tailwindcss/oxide-win32-x64-msvc@4.1.11`
+- `@tailwindcss/oxide@4.1.11`
+- `@tailwindcss/postcss@4.1.11`
+- `cross-spawn@7.0.6`
+- `minizlib@3.1.0`
+- `tailwindcss@4.1.11`
+- `tar@7.5.21`
+- `ws@8.21.0`
+
+**Founder graph acceptance, SEC-DEPS-008.**
+
+> I accept graceful-fs 4.2.12 (via enhanced-resolve) and the lightningcss → detect-libc 2.1.2 edge into the SEC-DEPS-008 finite graph.
+
+SEC-DEPS-008 receipt SHA-256 `aa74e44dd4a46ca8d0e2be91d0356c78ebd7f519c139bef149224bbf7d4b214e`. These two choices are admitted only to this finite graph; their absence here does not authorise any other drift. Any package/edge outside investigation option (b), these two choices and the optional Babel drift stops.
+
+**Endpoint and queue (conditions 3/4).** OPS-RAP-BIND-001 §479 effectivity receipt SHA-256 `3fdba3b31d0ca461b850a417deaaf129c69ba69b4092103923381a0be7babce4`, fresh detached main `b51a4bd3aadabdc8b0be93fbe3571d3ff5b6d8e4`, 29 Nov 2026 17:46:50 AWST. §6f.46 and its §7 row are reconciled EXPIRED; prospective A-lite is effective, with no historical §464 carry claimed. §6f.47 is finite and expires at this PR's successful fresh detached fetched-main strict receipt plus the post-merge alert inventory (fixed, not dismissed). Fold closeout into the next records PR; no lockfile authority remains after expiry. No continuing support or successor follows. OPS-AGENTS-TRIM-001 (projected §6f.47) and ARCH-GUARD-001 (projected §6f.48) take the next free numbers at publication: currently §6f.48 and §6f.49 respectively, subject to the fresh check. No activation of either follows, and TRIM cannot activate until §6f.47 expires.
+
+The Founder's 2 Dec 2026 12:59 AWST own words, cited by Wes design ruling, SEC-DEPS-008 SHA-256 `befca541de51c6412329943da010cc3764f0c46b6d571625c7c0e37fb57b9be0`, are:
+
+> Post the ruling; SEC-DEPS-008 merges before #1109
+
+The order is SEC-DEPS-008, then #1109, then OPS-AGENTS-TRIM-001, then the three ARCH-GUARD-001 PRs. This prospectively supersedes §481's earlier order without rewriting that historical record. #1109's Part 1b conditions remain binding.
+
+**Commit order, gates and stops (conditions 1/5/7–9).** Dependency commit(s) first, STATUS source S second, RAP generated twice byte-identically from S in the final commit; no dependency change after S. All §7a local and hosted gates apply unchanged. Prod audit must exit 0 and full audit must have 0 critical/0 high. Retained 9 moderate + 1 low (ajv, turbo, @humanfs/node, fflate, vitest, @vitest/mocker, minimatch) are not fixed and require their own tickets. No suppression, threshold, workflow or test repair is authorised. Re-run advisory/deprecation checks on fresh cross-spawn 7.1.2 (29 Nov), enhanced-resolve 5.27.1 (30 Nov) and incidental @babel/runtime 7.29.16 (27 Nov) at exact-head review and again at post-merge inventory. One lockfile PR at a time; #1138 stays draft/unmerged until expiry and then re-syncs under its own governance. Any other non-draft manifest/lockfile/STATUS/RAP PR stops publication.
+
+Pinned frozen install, uncached full validate, build and full executed hosted exact-head E2E including backend pytest are mandatory; no §443 docs-only skip. Independent exact-head PASS, Wes same-head sign-off, separate Founder merge go, required checks, head-matched squash, fresh fetched-main strict effectivity and then the fixed-not-dismissed alert inventory remain unconsumed later gates. Any head change voids reviews. After merge #1109, #1117 and #1138 re-sync and re-run their applicable gates; #1109 Part 1b still applies. A clean audit supplies no default-branch alert closure proof.
+
+**Posture, coexistence and rollback.** Publish installation-authenticated signed hedgr-dex[bot] Git Data API commits, author 347652043 / service committer web-flow 19864447, verified valid signatures and force=false expected-head ref update; no custom author/committer/signature or unsigned push. READY/UNARMED with source:agent, tier:2 and wes-signoff, reviewable HTTP(S) evidence pack. Builder never merges, arms, requests reviews or comments on the private delivery channel. Pending-effectivity holds, evaluator continuity, S lineage and fresh main/open-PR proof remain mandatory. §7a preserves finite coexistence, research priority, independent stops, exact allowlist, cap, one governed revert and compatible RAP/fetched-main restoration. Existing §445/§471 identity/control boundaries, open parents, exclusive Founder custody, bounded research route/pool, SME hold and §409/§438 D1 limits remain unchanged. NO CROSS-LANE IMPACT.
+
+
 <!-- Source: docs/ops/HEDGR_STATUS.md L4871–L4937 @ 9e964f0be54e2d3c402a342dcefc24ba6de9d2b3 -->
 
 ## 484. Combined activation record and verbatim moves (`OPS-AGENTS-TRIM-001`, 2026-12-03)
