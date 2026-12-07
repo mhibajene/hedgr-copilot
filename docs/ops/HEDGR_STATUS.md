@@ -5025,7 +5025,7 @@ Stated date for S11 and the frozen constant: 4 December 2026 (provider as-of dat
 
 SHA-256 `95b45116fa10af67c6462836fdaeb5578fe219b00884e77e24a8e208a99a1d04`.
 
-The eight pins, all under `apps/frontend/` unless named. Line numbers below are as re-checked on main `26b9ef55`. Brief §8 line numbers that have since moved are noted in Part 5. The runtime PR may change only these pins, and only as described. Dex re-checks the exact paths against the then-current main before the first runtime commit. If a pin has moved beyond these paths, it comes back to the Founder.
+The eight pins, all under `apps/frontend/` unless named. Line numbers below are as re-checked on main `26b9ef55`. Where a brief §8 line number has since moved, the current location is given inline below. The runtime PR may change only these pins, and only as described. Dex re-checks the exact paths against the then-current main before the first runtime commit. If a pin has moved beyond these paths, it comes back to the Founder.
 
 1. `__tests__/live-rate.test.ts`: the minimal-result assertion (still at :47-64) changes to the five-rate shape, and new tests A2 to A4 are added. The CI guard, single-attempt, timeout, 48 h and stripping checks stay as they are.
 2. `__tests__/live-rate-isolation.test.ts`: the import-graph rule is rewritten. Only `useReferenceRate.ts` calls `/api/live-rate`, the adapter stays the sole provider, and storage lives only in `reference-rate-last-known.ts` and `reference-rate-history.ts`. The reversal map is extended, not deleted.
