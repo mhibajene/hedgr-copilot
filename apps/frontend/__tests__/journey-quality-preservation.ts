@@ -1,6 +1,97 @@
+import { reverseReferenceRateAmountRuntime } from './journey-amount-preservation';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
+
+// HOME-DAILY-RATE-001 exact ReferenceRate changes.
+const REFERENCERATE_EDITS: Record<string, readonly (readonly [string, string])[]> = {
+  "app/(app)/dashboard/page.tsx": [
+    [
+      "\"use client\";\n\nimport { getSimulationDisplayCurrency, getSimulationDisplayRate, setSimulationDisplayCurrency, useSimulationDisplayCurrency } from \"../../../lib/state/simulation-display-currency\";\nimport finish from '../product-finish.module.css';\nimport home from './synthetic-home.module.css';\n",
+      "\"use client\";\n\nimport { getSimulationDisplayRate, setSimulationDisplayCurrency, useSimulationDisplayCurrency } from \"../../../lib/state/simulation-display-currency\";\nimport finish from '../product-finish.module.css';\nimport home from './synthetic-home.module.css';\n"
+    ],
+    [
+      "import { RateLine } from './RateLine';\nimport { CurrencyInsight } from \"./CurrencyInsight\";\nimport { mountRateAttribution } from \"./RateAttribution\";\nimport { clearExampleRateHistory, readPreviousExampleRate, recordExampleRateVisit } from \"./example-rate-history\";\nimport { EngineProtectiveGuidance } from \"./EngineProtectiveGuidance\";\nimport { EngineStabilityExplainer } from \"./EngineStabilityExplainer\";\n",
+      "import { RateLine } from './RateLine';\nimport { CurrencyInsight } from \"./CurrencyInsight\";\nimport { RateAttribution } from \"./RateAttribution\";\nimport { DailyRateGlance } from \"./LiveRateRow\";\nimport { useReferenceRate } from \"../../../lib/live-rate/useReferenceRate\";\nimport { provenanceOf, type RateSnapshot } from \"../../../lib/live-rate/reference-rate\";\nimport { clearReferenceRateHistory, readPreviousReferenceRate, recordReferenceRateVisit } from \"./example-rate-history\";\nimport { EngineProtectiveGuidance } from \"./EngineProtectiveGuidance\";\nimport { EngineStabilityExplainer } from \"./EngineStabilityExplainer\";\n"
+    ],
+    [
+      "  const explicitSyntheticJourney =\n    syntheticJourneyActive;\n  const [previousExampleRate, setPreviousExampleRate] = useState<number | null>(null);\n  const cleanStartRequested = isSyntheticJourneyResetRequested(\n    searchParams?.toString()\n  );\n\n  useEffect(() => {\n",
+      "  const explicitSyntheticJourney =\n    syntheticJourneyActive;\n  const [previousReferenceRate, setPreviousReferenceRate] = useState<RateSnapshot | null>(null);\n  const studyEntry = searchParams?.get(\"study\") === \"1\";\n  const cleanStartRequested = isSyntheticJourneyResetRequested(\n    searchParams?.toString()\n  );\n\n  const [studyModeOnEntry] = useState(studyEntry);\n  const [ordinaryResetOnEntry] = useState(cleanStartRequested && !studyEntry);\n  const { rate: referenceRate } = useReferenceRate(\"home\", syntheticJourneyActive && !exampleActive, studyModeOnEntry, ordinaryResetOnEntry);\n\n  useEffect(() => {\n"
+    ],
+    [
+      "        removeRetiredWalletBalance();\n        if (syntheticJourneyActive && !exampleActive) {\n          clearExampleRateHistory();\n          setPreviousExampleRate(null);\n        }\n        if (searchParams?.get(\"study\") === \"1\") setSimulationDisplayCurrency(\"ZMW\");\n",
+      "        removeRetiredWalletBalance();\n        if (syntheticJourneyActive && !exampleActive) {\n          clearReferenceRateHistory();\n          setPreviousReferenceRate(null);\n        }\n        if (searchParams?.get(\"study\") === \"1\") setSimulationDisplayCurrency(\"ZMW\");\n"
+    ],
+    [
+      "      const priorVisit = readLastVisit();\n      setPreviousVisit(priorVisit);\n      if (syntheticJourneyActive && getSimulationDisplayCurrency() === \"ZMW\") {\n        const priorRate = readPreviousExampleRate(priorVisit);\n        setPreviousExampleRate(priorRate);\n        if (!arrivedOnExample.current) recordExampleRateVisit(now, priorRate);\n      }\n      if (!arrivedOnExample.current) writeLastVisit(now);\n    }\n",
+      "      const priorVisit = readLastVisit();\n      setPreviousVisit(priorVisit);\n      if (syntheticJourneyActive) setPreviousReferenceRate(readPreviousReferenceRate(priorVisit));\n      if (!arrivedOnExample.current) writeLastVisit(now);\n    }\n"
+    ],
+    [
+      "    setVisitRead(true);\n  }, [productSimulationActive, cleanStartRequested, exampleActive, danielExample, syntheticJourneyActive]);\n\n  const hasNoTransactions = transactions.length === 0;\n",
+      "    setVisitRead(true);\n  }, [productSimulationActive, cleanStartRequested, exampleActive, danielExample, syntheticJourneyActive]);\n\n  const recordedReferenceVisit = useRef(false);\n  useEffect(() => {\n    if (recordedReferenceVisit.current || !syntheticJourneyActive || exampleActive || arrivedOnExample.current ||\n        !today || cleanStartRequested || referenceRate.mode !== \"live\") return;\n    recordedReferenceVisit.current = true;\n    recordReferenceRateVisit(today, referenceRate);\n  }, [today, referenceRate, syntheticJourneyActive, exampleActive, cleanStartRequested]);\n\n  const hasNoTransactions = transactions.length === 0;\n"
+    ],
+    [
+      "    clearLastVisit();\n    setPreviousVisit(null);\n    clearExampleRateHistory();\n    setPreviousExampleRate(null);\n  };\n\n",
+      "    clearLastVisit();\n    setPreviousVisit(null);\n    clearReferenceRateHistory();\n    setPreviousReferenceRate(null);\n  };\n\n"
+    ],
+    [
+      "  </>;\n  const balanceHero = syntheticJourneyActive ? (\n    <HomeHero label=\"Simulated Hedgr balance\" labelId=\"dashboard-total-balance-label\" usdAmount={ready && !cleanStartRequested ? displayedTotal : 0} currency={displayCurrency} ownSimulation figureTestId=\"usd-balance\" testId=\"dashboard-balance\" selector={<SimulationDisplayCurrencySelector placement=\"position\" />} loading={positionLoading} isLoading={isLoading}>\n      {balanceHeroTail}\n    </HomeHero>\n",
+      "  </>;\n  const balanceHero = syntheticJourneyActive ? (\n    <HomeHero label=\"Simulated Hedgr balance\" labelId=\"dashboard-total-balance-label\" usdAmount={ready && !cleanStartRequested ? displayedTotal : 0} currency={displayCurrency} ownSimulation referenceRate={referenceRate} figureTestId=\"usd-balance\" testId=\"dashboard-balance\" selector={<SimulationDisplayCurrencySelector placement=\"position\" />} loading={positionLoading} isLoading={isLoading}>\n      {balanceHeroTail}\n    </HomeHero>\n"
+    ],
+    [
+      "  );\n\n  const ownRateLine = syntheticJourneyActive ? <RateLine code={displayCurrency} rate={getSimulationDisplayRate(displayCurrency)} /> : null;\n\n  const observation = (\n",
+      "  );\n\n  const referenceProvenance = provenanceOf(referenceRate, displayCurrency);\n  const ownRateLine = syntheticJourneyActive && !exampleActive ? (\n    referenceProvenance ? <DailyRateGlance rate={referenceProvenance} /> : <RateLine text={undefined} />\n  ) : null;\n\n  const observation = (\n"
+    ],
+    [
+      "      usdAmount={total}\n      currency={displayCurrency}\n      latestDisplayRate={getSimulationDisplayRate(displayCurrency)}\n      ready={currencyContextVisible}\n      pending={currencyComparisonPending}\n      previousExampleRate={previousExampleRate}\n    />\n  ) : null;\n",
+      "      usdAmount={total}\n      currency={displayCurrency}\n      referenceRate={referenceRate}\n      ready={currencyContextVisible}\n      pending={currencyComparisonPending}\n      previousReferenceRate={previousReferenceRate}\n    />\n  ) : null;\n"
+    ],
+    [
+      "    >\n      <summary className={home.accordionSummary}><span>Important disclosures</span>{accordionChevron}</summary>\n      <div className={home.accordionContent} ref={mountRateAttribution}>\n        <PolicyDisclosure\n          context={syntheticJourneyActive ? \"synthetic-research\" : \"default\"}\n        />\n      </div>\n    </details>\n",
+      "    >\n      <summary className={home.accordionSummary}><span>Important disclosures</span>{accordionChevron}</summary>\n      <div className={home.accordionContent}>\n        <PolicyDisclosure\n          context={syntheticJourneyActive ? \"synthetic-research\" : \"default\"}\n        />\n        {syntheticJourneyActive && !exampleActive && referenceProvenance ? <RateAttribution /> : null}\n      </div>\n    </details>\n"
+    ]
+  ],
+  "app/(app)/dashboard/CurrencyInsight.tsx": [
+    [
+      "import { useRef, useState } from 'react';\nimport { LiveRateRow, useDailyRate } from './LiveRateRow';\nimport { formatExampleRateLine } from './RateLine';\nimport wallet from '../research-wallet.module.css';\n",
+      "import { useRef, useState } from 'react';\nimport { LiveRateRow } from './LiveRateRow';\nimport { formatExampleRateLine } from './RateLine';\nimport wallet from '../research-wallet.module.css';\n"
+    ],
+    [
+      "import styles from './currency-insight.module.css';\n\nfunction exampleRateText(rate: number): string {\n  return `1 USD = ${rate.toFixed(2)} ZMW`;\n}\n\ntype CurrencyInsightProps = {\n  usdAmount: number;\n  currency: SimulationDisplayCurrency;\n  latestDisplayRate: number;\n  ready: boolean;\n  pending?: boolean;\n  /** Own journey only. Null selects the Today-only comparison. */\n  previousExampleRate?: number | null;\n  /** The frozen Home rate line already supplies the non-ZMW limit. */\n  rateLineOnHome?: boolean;\n};\n\nexport function CurrencyInsight({\n  usdAmount, currency, latestDisplayRate, ready, pending = false, rateLineOnHome = false, previousExampleRate,\n}: CurrencyInsightProps) {\n  const dialogRef = useRef<HTMLDialogElement>(null);\n",
+      "import styles from './currency-insight.module.css';\n\nimport {\n  RATE_CALCULATION, RATE_SLIDER_LABEL, RATE_SLIDER_LIMIT,\n  rateAsOfDate, rateValueText,\n} from '../../../lib/copy/reference-rate-copy';\nimport { computeOwnFigure, provenanceOf, type RateSnapshot, type ReferenceRate } from '../../../lib/live-rate/reference-rate';\nimport { formatLocalCurrency } from '../../../lib/utils/money';\n\nconst WHAT_IF_STEPS = [-1, 0, 1] as const;\n\ntype CurrencyInsightProps = {\n  usdAmount: number;\n  currency: SimulationDisplayCurrency;\n  latestDisplayRate?: number;\n  referenceRate?: ReferenceRate;\n  ready: boolean;\n  pending?: boolean;\n  previousReferenceRate?: RateSnapshot | null;\n  rateLineOnHome?: boolean;\n};\n\nexport function CurrencyInsight({\n  usdAmount, currency, latestDisplayRate = NaN, ready, pending = false, rateLineOnHome = false, referenceRate, previousReferenceRate,\n}: CurrencyInsightProps) {\n  const dialogRef = useRef<HTMLDialogElement>(null);\n"
+    ],
+    [
+      "  const [stop, setStop] = useState(1);\n  const [opened, setOpened] = useState(false);\n  const ownZmwComparison = currency === 'ZMW' && previousExampleRate !== undefined;\n  const dailyRate = useDailyRate(ready && ownZmwComparison, opened);\n  if (!ready) return null;\n  const selectedRate = currency === 'ZMW' ? ZMW_EXAMPLE_RATES[stop] : latestDisplayRate;\n  const result = computeRateFigure({ usdAmount, rate: selectedRate, pending });\n  const validDisplayRate = Number.isFinite(latestDisplayRate) && latestDisplayRate > 0;\n  if (result.kind !== 'figure' || !validDisplayRate) {\n    return <section className={styles.context} aria-label=\"Currency context\" data-testid=\"currency-insight\">\n      <p data-testid=\"currency-insight-headline\">{result.kind === 'empty' ? 'No position to compare yet.' : 'Currency comparison unavailable.'}</p>\n      {result.kind === 'unavailable' ? <p>{result.reason}</p> : !validDisplayRate ? <p>The latest example rate is unavailable.</p> : null}\n    </section>;\n  }\n  const localFigure = `${currency} ${formatRateCents(result.cents)}`;\n  const todayRate = ZMW_EXAMPLE_RATES[1];\n  const paired = ownZmwComparison && (previousExampleRate === ZMW_EXAMPLE_RATES[0] || previousExampleRate === ZMW_EXAMPLE_RATES[2]);\n  return (\n    <section className={styles.context} aria-label=\"Currency context\" data-testid=\"currency-insight\">\n",
+      "  const [stop, setStop] = useState(1);\n  const [opened, setOpened] = useState(false);\n  if (!ready) return null;\n\n  const provenance = referenceRate ? provenanceOf(referenceRate, currency) : null;\n  const delta = WHAT_IF_STEPS[stop] ?? 0;\n  const selectedRate = referenceRate\n    ? provenance ? provenance.rate * (10 + delta) / 10 : NaN\n    : currency === 'ZMW' ? ZMW_EXAMPLE_RATES[stop] : latestDisplayRate;\n  const result = computeRateFigure({ usdAmount, rate: selectedRate, pending });\n  const validDisplayRate = referenceRate ? provenance !== null : Number.isFinite(latestDisplayRate) && latestDisplayRate > 0;\n  if (result.kind !== 'figure' || !validDisplayRate) {\n    return <section className={styles.context} aria-label=\"Currency context\" data-testid=\"currency-insight\">\n      <p data-testid=\"currency-insight-headline\">{result.kind === 'empty' ? 'No position to compare yet.' : 'Currency comparison unavailable.'}</p>\n      {result.kind === 'unavailable' && (!referenceRate || validDisplayRate || pending || !Number.isFinite(usdAmount) || usdAmount < 0) ? <p>{result.reason}</p>\n        : !referenceRate && !validDisplayRate ? <p>The latest example rate is unavailable.</p> : null}\n    </section>;\n  }\n  const localFigure = referenceRate ? computeOwnFigure(usdAmount, currency, referenceRate, delta) : `${currency} ${formatRateCents(result.cents)}`;\n  const earlier = referenceRate?.mode === 'live' && previousReferenceRate &&\n    previousReferenceRate.asOf.slice(0, 10) < referenceRate.asOf.slice(0, 10)\n    ? { ...previousReferenceRate, mode: 'live' as const, provider: referenceRate.provider }\n    : null;\n  const currentDate = provenance ? rateAsOfDate(provenance.asOf) : '';\n  const earlierDate = earlier ? rateAsOfDate(earlier.asOf) : '';\n  const stopLabels = ['10% lower', provenance?.mode === 'stale' ? 'Last known rate' : 'Daily rate', '10% higher'];\n  const usd = `$${formatLocalCurrency(usdAmount)}`;\n  return (\n    <section className={styles.context} aria-label=\"Currency context\" data-testid=\"currency-insight\">\n"
+    ],
+    [
+      "      }}>\n        <span>Currency context</span>\n        <span id=\"currency-context-description\" className={styles.launcherSubtitle}>Try example exchange rates</span>\n      </button>\n      <dialog ref={dialogRef} className={`${wallet.dialog} ${styles.dialog}`} aria-labelledby=\"currency-context-title\" onClose={() => { setOpened(false); triggerRef.current?.focus(); }} onKeyDown={event => {\n",
+      "      }}>\n        <span>Currency context</span>\n        <span id=\"currency-context-description\" className={styles.launcherSubtitle}>{referenceRate ? RATE_SLIDER_LABEL : 'Try example exchange rates'}</span>\n      </button>\n      <dialog ref={dialogRef} className={`${wallet.dialog} ${styles.dialog}`} aria-labelledby=\"currency-context-title\" onClose={() => { setOpened(false); triggerRef.current?.focus(); }} onKeyDown={event => {\n"
+    ],
+    [
+      "            <p className={styles.local} data-testid=\"currency-rate-figure\" aria-live=\"polite\" aria-atomic=\"true\">≈ {localFigure}</p>\n          </div>\n          {currency === 'ZMW' ? <div className={styles.slider}>\n            <label htmlFor=\"currency-example-rate\">Try an example rate</label>\n            <input id=\"currency-example-rate\" type=\"range\" min=\"0\" max=\"2\" step=\"1\" value={stop} aria-valuetext={ownZmwComparison ? `Example rate: ${exampleRateText(selectedRate)}.` : `Example rate ZMW ${selectedRate} per US dollar, about ${localFigure}`} onChange={event => setStop(Number(event.currentTarget.value))} />\n            <div className={styles.stops}>{ZMW_EXAMPLE_RATES.map(rate => <span key={rate}>ZMW {rate}\n              {ownZmwComparison && (rate === todayRate || (paired && rate === previousExampleRate)) ? (\n                <small className={styles.tickAnnotation}>\n                  <strong>{rate === todayRate ? 'Today' : 'At your last visit'}</strong>\n                  <small>{exampleRateText(rate)}</small>\n                </small>\n              ) : null}\n            </span>)}</div>\n            {ownZmwComparison ? <p className={styles.limit}>Not a live rate.</p> : null}\n            <p className={styles.limit}>Three example rates. Not a live rate and not a forecast.</p>\n          </div> : !rateLineOnHome ? <p className={styles.limit}>{formatExampleRateLine(currency, latestDisplayRate)}</p> : null}\n          <section className={styles.meaning}>\n            <h2>What this means</h2>\n            <p>{ownZmwComparison ? (\n              paired ? 'Same USD amount. Only the example rate changed.' : \"The USD amount is shown at today's example rate.\"\n            ) : 'The dollar amount is the same at each rate. The rate sets the local figure.'}</p>\n          </section>\n          <details className={styles.calculation}><summary>How this is calculated</summary>\n            <p>Your US dollar amount is multiplied by each example rate and rounded to two decimal places. Deposits, withdrawals, fees and spreads are not included. {ownZmwComparison ? 'These figures use example rates only. They are not your account history.' : 'This is not your account history or live market data.'} No money moves.</p>\n            {ownZmwComparison && dailyRate ? <LiveRateRow rate={dailyRate} /> : null}\n          </details>\n          </> : null}\n",
+      "            <p className={styles.local} data-testid=\"currency-rate-figure\" aria-live=\"polite\" aria-atomic=\"true\">≈ {localFigure}</p>\n          </div>\n          {provenance ? <div className={styles.slider}>\n            <label htmlFor=\"currency-example-rate\">{RATE_SLIDER_LABEL}</label>\n            <input id=\"currency-example-rate\" type=\"range\" min=\"0\" max=\"2\" step=\"1\" value={stop} aria-valuetext={`Example rate: ${rateValueText({ ...provenance, rate: selectedRate })}.`} onChange={event => setStop(Number(event.currentTarget.value))} />\n            <div className={styles.stops}>{stopLabels.map(label => <span key={label}>{label}</span>)}</div>\n            <p className={styles.limit}>{RATE_SLIDER_LIMIT}</p>\n          </div> : currency === 'ZMW' ? <div className={styles.slider}>\n            <label htmlFor=\"currency-example-rate\">Try an example rate</label>\n            <input id=\"currency-example-rate\" type=\"range\" min=\"0\" max=\"2\" step=\"1\" value={stop} aria-valuetext={`Example rate ZMW ${selectedRate} per US dollar, about ${localFigure}`} onChange={event => setStop(Number(event.currentTarget.value))} />\n            <div className={styles.stops}>{ZMW_EXAMPLE_RATES.map(rate => <span key={rate}>ZMW {rate}</span>)}</div>\n            <p className={styles.limit}>Three example rates. Not a live rate and not a forecast.</p>\n          </div> : !rateLineOnHome ? <p className={styles.limit}>{formatExampleRateLine(currency, latestDisplayRate)}</p> : null}\n          <section className={styles.meaning}>\n            <h2>What this means</h2>\n            {earlier && referenceRate ? <>\n              <p>Daily rate on {earlierDate}</p>\n              <p>Daily rate on {currentDate}</p>\n              <p>The same {usd} shows as {computeOwnFigure(usdAmount, currency, earlier)} at the {earlierDate} rate and {computeOwnFigure(usdAmount, currency, referenceRate)} at the {currentDate} rate. The US dollar amount hasn&apos;t changed; only the rate has.</p>\n            </> : <p>{provenance ? `The USD amount is shown at the daily rate for ${currentDate}.` : 'The dollar amount is the same at each rate. The rate sets the local figure.'}</p>}\n          </section>\n          {provenance ? <LiveRateRow rate={provenance} /> : null}\n          <details className={styles.calculation}><summary>How this is calculated</summary>\n            <p>{provenance ? RATE_CALCULATION : 'Your US dollar amount is multiplied by each example rate and rounded to two decimal places. Deposits, withdrawals, fees and spreads are not included. This is not your account history or live market data. No money moves.'}</p>\n          </details>\n          </> : null}\n"
+    ]
+  ]
+};
+const REFERENCERATE_BASE: Record<string, string> = {
+  "app/(app)/dashboard/page.tsx": "6cbbc22e8f62c9dec56659c536d8f262f5e68e4cc25cace697bfd1124292bf8c",
+  "app/(app)/dashboard/CurrencyInsight.tsx": "b4e11d6da78ba0e8a2fc01ef0e0cedab2b04d0004c7a1a46dfb8bca0f1ac65dc"
+};
+
+export function reverseReferenceRateRuntime(path: string, value: string): string {
+  const edits = REFERENCERATE_EDITS[path];
+  if (!edits) return value;
+  for (const [before, after] of [...edits].reverse()) {
+    if (value.split(after).length !== 2) throw new Error(`HOME-DAILY-RATE-001 literal count mismatch: ${path}`);
+    value = value.replace(after, () => before);
+  }
+  if (createHash('sha256').update(value).digest('hex') !== REFERENCERATE_BASE[path]) {
+    throw new Error(`HOME-DAILY-RATE-001 unrelated source drift: ${path}`);
+  }
+  return value;
+}
+// End HOME-DAILY-RATE-001 ReferenceRate changes.
 
 // JOURNEY-REVIEW-001: bounded literal source reversals; every other byte stays pinned.
 const EDITS: Record<string, readonly (readonly [string, string, number])[]> = {
@@ -408,7 +499,8 @@ function reverseStep3a(path: string, value: string): string {
   return value;
 }
 
-export function journeyPreRuntime(path: string, value: string): string {
+export function journeyPreRuntime(path: string, value: string, referenceRateReversed = false): string {
+  if (!referenceRateReversed) value = reverseReferenceRateRuntime(path, value);
   return reverseStep2(path, reverseStep3a(path, reverseDailyRate(path, value)));
 }
 
@@ -431,7 +523,7 @@ function assertStep3aRejection(path: string, value: string, error: string): void
 
 export function assertJourneySourceReversals(): void {
   for (const [path, edits] of Object.entries(STEP_3A_EDITS)) {
-    const current = reverseDailyRate(path, reversePlanIntentDashboard(path, readFileSync(resolve(__dirname, '..', path), 'utf8')));
+    const current = reverseDailyRate(path, reversePlanIntentDashboard(path, reverseReferenceRateRuntime(path, reverseReferenceRateAmountRuntime(path, readFileSync(resolve(__dirname, '..', path), 'utf8')))));
     reverseStep3a(path, current);
     for (const [before, after] of edits) {
       assertStep3aRejection(path, current.replace(after, () => before), 'literal count mismatch');
@@ -440,7 +532,7 @@ export function assertJourneySourceReversals(): void {
     assertStep3aRejection(path, current + '\n', 'unrelated source drift');
   }
   for (const [path, edits] of Object.entries(EDITS)) {
-    const current = reverseStep3a(path, reverseDailyRate(path, reversePlanIntentDashboard(path, readFileSync(resolve(__dirname, '..', path), 'utf8'))));
+    const current = reverseStep3a(path, reverseDailyRate(path, reversePlanIntentDashboard(path, reverseReferenceRateRuntime(path, reverseReferenceRateAmountRuntime(path, readFileSync(resolve(__dirname, '..', path), 'utf8'))))));
     const original = reverseStep2(path, current);
     if (createHash('sha256').update(original).digest('hex') !== BASE[path]) throw new Error(`JOURNEY-REVIEW-001 unrelated source drift: ${path}`);
     for (const [before, after, count] of edits) {

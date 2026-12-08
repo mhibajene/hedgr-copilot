@@ -2,6 +2,7 @@
 import React from 'react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { REFERENCE_RATE_RESPONSE } from '../tests-e2e/helpers/reference-rate';
 import { CurrencyInsight } from '../app/(app)/dashboard/CurrencyInsight';
 (globalThis as typeof globalThis & { React: typeof React }).React = React;
 const props = {usdAmount:800,currency:'ZMW' as const,latestDisplayRate:27,ready:true};
@@ -58,35 +59,37 @@ test('HOME-SOFTHALO-RATESLIDER-BUNDLE-001 D1 once',()=>{
 });
 
 test.each([
-  [24.5, '1 USD = 24.50 ZMW', '≈ ZMW 7,350.00'],
-  [29.5, '1 USD = 29.50 ZMW', '≈ ZMW 8,850.00'],
+  ['2026-12-03T00:02:32.000Z', 20.58, '≈ ZMW 6,174.00'],
+  ['2026-12-02T00:02:32.000Z', 22.58, '≈ ZMW 6,774.00'],
   [null, null, null],
-  [27, null, null],
-] as const)('JOURNEY-REVIEW-001 Step 3a exact comparison with prior rate %s', (previousExampleRate, earlier, earlierFigure) => {
-  const comparison = { previousExampleRate };
-  render(<CurrencyInsight {...props} {...comparison} usdAmount={300} />);
+  [REFERENCE_RATE_RESPONSE.asOf, 21.15759, null],
+] as const)('JOURNEY-REVIEW-001 Step 3a exact comparison with prior date %s', (priorDate, priorRate, earlierFigure) => {
+  const { rates, asOf } = REFERENCE_RATE_RESPONSE;
+  const referenceRate = { rates, asOf, provider: 'ExchangeRate-API', mode: 'live' } as const;
+  const previousReferenceRate = priorDate && priorRate ? { asOf: priorDate, rates: { ...rates, ZMW: priorRate } } : null;
+  render(<CurrencyInsight {...props} referenceRate={referenceRate} previousReferenceRate={previousReferenceRate} usdAmount={300} />);
   const dialog = open();
   const sheet = within(dialog);
-  const paired = 'Same USD amount. Only the example rate changed.';
-  const todayOnly = "The USD amount is shown at today's example rate.";
   const exactCount = (text: string, count: number) => expect(sheet.queryAllByText(text, { exact: true })).toHaveLength(count);
 
-  exactCount('Today', 1);
-  exactCount('1 USD = 27.00 ZMW', 1);
-  exactCount('Not a live rate.', 1);
-  exactCount(limits, 1);
+  exactCount('1 USD = 21.16 ZMW', 1);
+  exactCount('As of 4 December 2026. Not a live rate.', 1);
+  exactCount('Two what-if rates, 10% either side of the daily rate. Not a forecast and not a likely range.', 1);
   exactCount(meaning, 0);
-  expect(sheet.getByText('Your US dollar amount is multiplied by each example rate and rounded to two decimal places. Deposits, withdrawals, fees and spreads are not included. These figures use example rates only. They are not your account history. No money moves.', { exact: true })).toBeDefined();
-  exactCount('At your last visit', earlier ? 1 : 0);
-  exactCount('1 USD = 24.50 ZMW', previousExampleRate === 24.5 ? 1 : 0);
-  exactCount('1 USD = 29.50 ZMW', previousExampleRate === 29.5 ? 1 : 0);
-  exactCount(paired, earlier ? 1 : 0);
-  exactCount(todayOnly, earlier ? 0 : 1);
+  exactCount('These figures use the daily rate from Exchange Rate API, which updates about once a day. Each US dollar amount is converted at that rate. A deposit keeps the rate from the day it was recorded. They are not your account history.', 1);
+  exactCount('Daily rate on 4 December 2026', earlierFigure ? 1 : 0);
+  exactCount('Daily rate on 3 December 2026', priorDate === '2026-12-03T00:02:32.000Z' ? 1 : 0);
+  exactCount('Daily rate on 2 December 2026', priorDate === '2026-12-02T00:02:32.000Z' ? 1 : 0);
+  exactCount('The USD amount is shown at the daily rate for 4 December 2026.', earlierFigure ? 0 : 1);
   exactCount('Same USD amount', 0);
   expect(dialog.textContent).not.toMatch(/Day 0|Day 30|30-day|What this does not show|Invented research example|Different local estimate|yield|forecast[^.] /i);
-  expect(sheet.getByTestId('currency-rate-card').textContent).toBe('$300.00≈ ZMW 8,100.00');
-  if (earlier && earlierFigure) {
-    fireEvent.change(sheet.getByRole('slider'), { target: { value: previousExampleRate === 24.5 ? '0' : '2' } });
-    expect(sheet.getByTestId('currency-rate-card').textContent).toBe('$300.00' + earlierFigure);
+  expect(sheet.getByTestId('currency-rate-card').textContent).toBe('$300.00≈ ZMW 6,347.28');
+  if (earlierFigure) {
+    const date = priorDate === '2026-12-03T00:02:32.000Z' ? '3 December 2026' : '2 December 2026';
+    const pair = `The same $300.00 shows as ${earlierFigure.slice(2)} at the ${date} rate and ZMW 6,347.28 at the 4 December 2026 rate. The US dollar amount hasn't changed; only the rate has.`;
+    exactCount(pair, 1);
+    fireEvent.change(sheet.getByRole('slider'), { target: { value: '0' } });
+    expect(sheet.getByTestId('currency-rate-card').textContent).toBe('$300.00≈ ZMW 5,712.55');
+    exactCount(pair, 1);
   }
 });

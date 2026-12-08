@@ -18,7 +18,12 @@ import { formatLocalCurrency } from '../../../lib/utils/money';
 import { getEnvironmentMode } from '../../../lib/env/mode';
 import { useLatestFx } from '../../../lib/hooks/useLatestFx';
 import { resolveMarket, resolveLocalCurrencyCode } from '../../../config/market';
-import { getSimulationDisplayRate, useSimulationDisplayCurrency } from '../../../lib/state/simulation-display-currency';
+import { useSimulationDisplayCurrency } from '../../../lib/state/simulation-display-currency';
+import { useReferenceRate } from '../../../lib/live-rate/useReferenceRate';
+import { FRESH_MS, provenanceOf, type RateProvenance } from '../../../lib/live-rate/reference-rate';
+import { depositRateAsOf, depositUsdReason, rateValueText } from '../../../lib/copy/reference-rate-copy';
+import { LiveRateRow } from '../dashboard/LiveRateRow';
+import { RateProviderLink } from '../dashboard/RateAttribution';
 import { EmptyState, ErrorState } from '@hedgr/ui';
 import { FxRateBlock, MarketDataContinuityPanel, TxReviewSimulatorBanner } from '../../../components';
 import { CONVERSION_PREVIEW_UNAVAILABLE_PLACEHOLDER } from '../../../lib/fx/market-data-continuity-copy';
@@ -30,7 +35,6 @@ import {
   CLASS_A_VAL_002_JOURNEY_PARAM,
   CLASS_A_VAL_002_JOURNEY_VALUE,
   getSyntheticJourneyHref,
-  getSyntheticJourneyRate,
   isSyntheticJourneyPrimaryCondition,
   isSyntheticJourneyLinkContext,
   isSyntheticJourneyUnavailableDataScenario,
@@ -69,17 +73,28 @@ function DepositPageContent() {
   const market = resolveMarket();
   const marketQuote = resolveLocalCurrencyCode(market);
   const displayCurrency = useSimulationDisplayCurrency(syntheticJourneyActive);
-  const quote = syntheticJourneyActive ? displayCurrency : marketQuote;
+  const { rate: referenceRate, currentResponse } = useReferenceRate('deposit', syntheticJourneyActive);
+  const rateLoading = referenceRate.mode === 'unavailable' && referenceRate.reason === 'loading';
+  const usdEntry = syntheticJourneyActive && !rateLoading && !currentResponse;
+  const quote = syntheticJourneyActive ? (usdEntry ? 'USD' : displayCurrency) : marketQuote;
+  const formProvenance = provenanceOf(referenceRate, displayCurrency);
   // Keep the existing provider pair independent of the simulation preference.
   const fx = useLatestFx(`USD${marketQuote}`);
   const backendRate = fx.status === 'success' && fx.data ? fx.data.rate : null;
   const rate = syntheticJourneyActive
-    ? getSimulationDisplayRate(displayCurrency)
+    ? currentResponse?.rates[displayCurrency] ?? null
     : unavailableDataScenario
       ? null
       : backendRate;
 
   const [amountLocalStr, setAmountLocalStr] = useState<string>('100');
+  const loadedQuote = useRef<string | null>(null);
+  useEffect(() => {
+    if (!syntheticJourneyActive || rateLoading) return;
+    if (loadedQuote.current !== null && loadedQuote.current !== quote) setAmountLocalStr('');
+    loadedQuote.current = quote;
+  }, [quote, rateLoading, syntheticJourneyActive]);
+  const [capturedRate, setCapturedRate] = useState<RateProvenance | null>(null);
   const [txnRef, setTxnRef] = useState<string | null>(null);
   const receiptSource = useLedgerStore(s => txnRef ? s.getByTxnRef(txnRef) : undefined);
   const [usdToCredit, setUsdToCredit] = useState(0);
@@ -104,7 +119,7 @@ function DepositPageContent() {
     setStatus('PENDING');
   }, [productSimulationActive, unavailableDataScenario, transactions]);
   const receiptQuote = restoredReceipt?.view.quote ?? quote;
-  const receiptRate = restoredReceipt ? restoredReceipt.view.rate : rate;
+  const receiptProvenance = restoredReceipt ? restoredReceipt.view.provenance : capturedRate;
 
   const [requestStatus, setStatus] = useState<'IDLE' | 'PENDING' | 'CONFIRMED' | 'FAILED'>('IDLE');
   const simulatedTxStatus = useLedgerStore((s) =>
@@ -134,9 +149,12 @@ function DepositPageContent() {
     rememberSimulationReceipt(tx, {
       recordedAt: recordedAt ?? tx.created_at,
       balanceBefore: balanceBefore,
-      amountInput: amountLocalStr, quote, rate,
+      amountInput: amountLocalStr,
+      quote: syntheticJourneyActive ? capturedRate?.code ?? 'USD' : quote,
+      rate: syntheticJourneyActive ? capturedRate?.rate ?? null : rate,
+      ...(capturedRate ? { provenance: capturedRate } : {}),
     });
-  }, [productSimulationActive, restoredReceipt, txnRef, transactions, recordedAt, balanceBefore, amountLocalStr, quote, rate]);
+  }, [productSimulationActive, restoredReceipt, txnRef, transactions, recordedAt, balanceBefore, amountLocalStr, quote, rate, syntheticJourneyActive, capturedRate]);
 
   const [paymentMethods, setPaymentMethods] = useState<PaymentMethod[]>([]);
   const [methodsLoading, setMethodsLoading] = useState(true);
@@ -149,14 +167,16 @@ function DepositPageContent() {
       : null;
   const hasPositiveAmount = amountLocalNum !== null && amountLocalNum > 0;
   const usdPreview =
-    hasPositiveAmount && rate !== null ? +(amountLocalNum / rate).toFixed(2) : null;
+    hasPositiveAmount && (rate !== null || usdEntry) ? +(amountLocalNum / (rate ?? 1)).toFixed(2) : null;
   const roundsToZero = productSimulationActive && usdPreview === 0;
   const amountIsInvalid = (amountLocalStr !== '' && !hasPositiveAmount) || roundsToZero;
 
   const stubConfirmTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const canConfirmWithoutRate = txReviewFlags.bypassFxForConfirm;
-  const rateAllowsConfirm = rate !== null || canConfirmWithoutRate;
+  const rateAllowsConfirm = syntheticJourneyActive
+    ? !rateLoading && (usdEntry || rate !== null)
+    : rate !== null || canConfirmWithoutRate;
 
   useEffect(() => {
     const fetchPaymentMethods = async () => {
@@ -193,7 +213,12 @@ function DepositPageContent() {
     if (roundsToZero) return;
     if (!rateAllowsConfirm) return;
 
-    const usdForStub = rate !== null && usdPreview !== null ? usdPreview : 0;
+    if (syntheticJourneyActive && loadedQuote.current !== quote) return;
+    const confirmedAt = Date.now();
+    if (currentResponse && confirmedAt - Date.parse(currentResponse.asOf) >= FRESH_MS) return;
+    const captured = currentResponse && formProvenance?.mode === 'live' ? formProvenance : null;
+    setCapturedRate(captured);
+    const usdForStub = usdPreview ?? 0;
     acknowledged.current = false;
     setStatus('PENDING');
     setUsdToCredit(usdForStub);
@@ -209,15 +234,15 @@ function DepositPageContent() {
       }
     }
 
-    const now = Date.now();
+    const now = syntheticJourneyActive ? confirmedAt : Date.now();
     setRecordedAt(now);
     // When rate is missing, zeros are technical simulation placeholders only (MC-S2-021);
     // UI must keep conversion preview unavailable — not economic truth.
-    const amountUsdLedger = rate !== null && usdPreview !== null ? usdPreview : 0;
+    const amountUsdLedger = usdForStub;
     // The legacy ledger field is explicitly ZMW. Normalize the confirmed USD
     // reference rather than persisting a selected-currency input under that name.
     const fxRateLedger = syntheticJourneyActive
-      ? getSyntheticJourneyRate('ZMW')
+      ? currentResponse?.rates.ZMW ?? 0
       : rate !== null ? rate : 0;
     const amountZmwLedger = syntheticJourneyActive
       ? +(amountUsdLedger * fxRateLedger).toFixed(2)
@@ -261,7 +286,7 @@ function DepositPageContent() {
     !rateAllowsConfirm;
 
   const acknowledgeReceipt: React.MouseEventHandler<HTMLElement> = event => {
-    if (event.target instanceof Element && event.target.closest('[data-simulation-receipt] a[href]')) {
+    if (event.target instanceof Element && event.target.closest('[data-simulation-receipt] a[href]:not([target="_blank"])')) {
       acknowledged.current = true;
       clearSimulationReceipt(txnRef ?? undefined);
     }
@@ -275,7 +300,10 @@ function DepositPageContent() {
             rows={[
               ...(amountLocalNum !== null ? [{ label: 'Amount', value: receiptSource?.source_local_amount !== undefined && receiptSource.source_local_currency ? formatLocalCurrency(receiptSource.source_local_amount, receiptSource.source_local_currency) : formatLocalCurrency(amountLocalNum, receiptQuote) }] : []),
               { label: 'Shown as', value: `+$${formatLocalCurrency(usdToCredit)}` },
-              ...(syntheticJourneyActive && receiptRate !== null ? [{ label: 'Example rate', value: `1 USD = ${receiptRate.toFixed(2)} ${receiptQuote}` }] : []),
+              ...(syntheticJourneyActive && receiptProvenance ? [{
+                label: 'Daily rate',
+                value: <>{rateValueText(receiptProvenance)}<br />{depositRateAsOf(receiptProvenance.asOf)}<br /><RateProviderLink /></>,
+              }] : []),
               ...(balanceBefore !== null ? [{ label: 'Balance now ', value: <b>${formatLocalCurrency(balanceBefore + usdToCredit)}</b> }] : []),
               { label: 'Real money moved', value: 'None' },
             ]}
@@ -379,7 +407,8 @@ function DepositPageContent() {
           className={`text-sm text-hedgr-dark ${finish.rate}`}
           data-testid="deposit-fx-block"
         >
-          Example rate: 1 USD = {rate === null ? null : formatLocalCurrency(rate)} {quote}. Not a live rate.
+          {formProvenance ? <LiveRateRow rate={formProvenance} /> : null}
+          {usdEntry ? <p>{depositUsdReason(referenceRate.mode === 'stale' ? referenceRate.asOf : undefined)}</p> : null}
         </div>
       ) : unavailableDataScenario || fx.status === 'error' ? (
         <MarketDataContinuityPanel
@@ -413,14 +442,15 @@ function DepositPageContent() {
         <input
           id="deposit-amount"
           type="text"
-          inputMode="numeric"
+          inputMode={syntheticJourneyActive ? "decimal" : "numeric"}
+          disabled={syntheticJourneyActive && rateLoading}
           value={amountLocalStr}
           onChange={(e) => {
             const next = e.target.value;
-            if (/^-?\d*$/.test(next)) setAmountLocalStr(next);
+            if ((syntheticJourneyActive ? /^-?\d*(?:\.\d{0,2})?$/ : /^-?\d*$/).test(next)) setAmountLocalStr(next);
           }}
           onBlur={() => {
-            if (!hasPositiveAmount || amountLocalNum === null) return;
+            if (syntheticJourneyActive || !hasPositiveAmount || amountLocalNum === null) return;
             const parsed = Math.trunc(amountLocalNum);
             setAmountLocalStr(String(parsed));
           }}
@@ -442,7 +472,7 @@ function DepositPageContent() {
         className={`text-sm text-hedgr-dark ${finish.preview}`}
         data-testid="deposit-conversion-preview"
       >
-        {rate !== null && usdPreview !== null && amountLocalNum !== null ? (
+        {usdPreview !== null && amountLocalNum !== null ? (
           productSimulationActive ? (
             <div className="space-y-1" data-testid="deposit-balance-change">
               <p className="text-xs font-semibold uppercase tracking-wide text-hedgr-500">

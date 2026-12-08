@@ -8,6 +8,7 @@ import DepositPage from '../app/(app)/deposit/page';
 import WithdrawPage from '../app/(app)/withdraw/page';
 import { FxRateProvider } from '../lib/fx/FxRateContext';
 import { clearSimulationReceipt, readSimulationReceipt, rememberSimulationReceipt } from '../app/(app)/simulation-receipt';
+import { REFERENCE_RATE_NOW, REFERENCE_RATE_RESPONSE } from '../tests-e2e/helpers/reference-rate';
 import type { Tx } from '../lib/state/ledger';
 
 (globalThis as typeof globalThis & { React: typeof React }).React = React;
@@ -45,10 +46,15 @@ test('T9 same-day time stays; prior-day time includes recorded date', () => {
   expect(formatRecordedTime(today.getTime())).toBe('Today, 09:05');
 });
 for (const route of ['deposit', 'withdraw'] as const) test(`T8 ${route} remount restores pending then receipt alone, acknowledgement clears marker`, async () => {
+  vi.setSystemTime(REFERENCE_RATE_NOW);
+  vi.stubGlobal('fetch', vi.fn<typeof fetch>(async resource => {
+    if (resource !== '/api/live-rate') throw new Error('Unexpected request in daily-rate test');
+    return Response.json(REFERENCE_RATE_RESPONSE);
+  }));
   if (route === 'withdraw') useLedgerStore.getState().append({ txn_ref: 'seed', type: 'deposit', status: 'settled', amount_usd: 100, amount_zmw: 2700, fx_rate: 27, created_at: Date.now() - 10000, updated_at: Date.now() - 10000 });
   const Page = route === 'deposit' ? DepositPage : WithdrawPage;
   const view = render(<Page />); await ready();
-  fireEvent.change(screen.getByTestId(`${route}-amount`), { target: { value: route === 'deposit' ? '270' : '10' } });
+  fireEvent.change(screen.getByTestId(`${route}-amount`), { target: { value: route === 'deposit' ? '211.58' : '10' } });
   await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Confirm', exact: true })); await Promise.resolve(); });
   const identity = useLedgerStore.getState().transactions.map(tx => ({ ...tx }));
   expect(sessionStorage.length).toBe(1);
@@ -57,7 +63,10 @@ for (const route of ['deposit', 'withdraw'] as const) test(`T8 ${route} remount 
   expect(screen.queryByTestId(`${route}-amount`)).toBeNull();
   await act(async () => { await vi.advanceTimersByTimeAsync(2000); });
   expect(screen.getByTestId(route === 'deposit' ? 'deposit-confirmed' : 'withdraw-status-title').textContent).toMatch(/You (added|took) \$10.00/);
-  expect(screen.getByText('1 USD = 27.00 ZMW')).toBeDefined();
+  const rateRow = screen.getByText('Daily rate', { selector: 'dt', exact: true }).nextElementSibling;
+  expect(rateRow?.textContent).toContain('1 USD = 21.16 ZMW');
+  expect(rateRow?.textContent).toContain('4 December 2026');
+  expect(rateRow?.querySelector('a')?.getAttribute('href')).toBe('https://www.exchangerate-api.com');
   expect(useLedgerStore.getState().transactions).toHaveLength(identity.length);
   for (const original of identity) expect(useLedgerStore.getState().getByTxnRef(original.txn_ref)).toMatchObject({ ...original, status: 'settled', updated_at: expect.any(Number) });
   fireEvent.click(screen.getByRole('link', { name: 'Back to your position' }));

@@ -24,10 +24,7 @@ import { useLedgerStore, type Tx } from '../lib/state/ledger';
 import { useBalance } from '../lib/hooks/useBalance';
 import { computeBalanceFromLedger } from '../lib/state/balance';
 import { scheduleSyntheticDeposit } from '../lib/deposits/synthetic-deposit-lifecycle';
-import { DANIEL_FIXTURE_RATE_ZMW_PER_USD } from '../lib/engine/daniel-read';
-
-// The unchanged default 100 ZMW synthetic Deposit at the Engine fixture rate (§360): 3.70.
-const DEFAULT_DEPOSIT_USD = (100 / DANIEL_FIXTURE_RATE_ZMW_PER_USD).toFixed(2);
+import { REFERENCE_RATE_NOW, REFERENCE_RATE_RESPONSE } from '../tests-e2e/helpers/reference-rate';
 
 let nextRef = 0;
 function deposit(overrides: Partial<Tx> = {}): Tx {
@@ -71,6 +68,7 @@ afterEach(async () => {
   await vi.runOnlyPendingTimersAsync();
   vi.useRealTimers();
   vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
 });
 
 describe('new synthetic deposit lifecycle with the actual ledger store', () => {
@@ -106,6 +104,12 @@ describe('new synthetic deposit lifecycle with the actual ledger store', () => {
 
 describe('transaction pages with reactive balance and real simulation lifecycles', () => {
   test('Deposit survives unmount/remount and updates balance once', async () => {
+    sessionStorage.clear();
+    vi.setSystemTime(REFERENCE_RATE_NOW);
+    vi.stubGlobal('fetch', vi.fn<typeof fetch>(async resource => {
+      if (resource !== '/api/live-rate') throw new Error('Unexpected request in daily-rate test');
+      return Response.json(REFERENCE_RATE_RESPONSE);
+    }));
     const first = await ready(DepositPage);
     await confirm();
     const tx = useLedgerStore.getState().transactions[0];
@@ -115,10 +119,10 @@ describe('transaction pages with reactive balance and real simulation lifecycles
     await ready(DepositPage);
     await advance(1200);
     expect(useLedgerStore.getState().getByTxnRef(tx.txn_ref)?.status).toBe('settled');
-    expect(screen.getByTestId('reactive-balance').textContent).toBe(DEFAULT_DEPOSIT_USD);
+    expect(screen.getByTestId('reactive-balance').textContent).toBe('4.73');
     await advance(3000);
     expect(useLedgerStore.getState().transactions).toHaveLength(1);
-    expect(screen.getByTestId('reactive-balance').textContent).toBe(DEFAULT_DEPOSIT_USD);
+    expect(screen.getByTestId('reactive-balance').textContent).toBe('4.73');
   });
 
   test('reset after navigating from pending Deposit leaves the ledger empty', async () => {

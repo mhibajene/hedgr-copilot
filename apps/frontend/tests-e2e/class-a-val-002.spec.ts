@@ -1,8 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
-import { DANIEL_FIXTURE_RATE_ZMW_PER_USD } from '../lib/engine/daniel-read';
+import { REFERENCE_RATE_NOW, routeReferenceRate } from './helpers/reference-rate';
 
 // §359: the synthetic ZMW rate is the Engine fixture; this is the ZMW input worth USD 5.
-const ZMW_FOR_USD_5 = String(DANIEL_FIXTURE_RATE_ZMW_PER_USD * 5);
+const ZMW_FOR_USD_5 = '105.79';
 
 const browserErrors = new WeakMap<Page, string[]>();
 
@@ -91,13 +91,14 @@ test.afterEach(async ({ page }) => {
 });
 
 test('pending simulated Deposit completes once after in-app navigation and remount', async ({ page }) => {
-  await page.clock.install({ time: new Date('2026-09-18T00:00:00Z') });
+  await routeReferenceRate(page);
+  await page.clock.install({ time: REFERENCE_RATE_NOW });
   await clearStorage(page);
   await login(page);
   await page.getByTestId('dashboard-add-simulated-deposit').click();
   await expect(page.getByTestId('deposit-amount')).toBeVisible();
   await page.getByTestId('deposit-amount').fill(ZMW_FOR_USD_5);
-  await page.clock.pauseAt(new Date('2026-09-18T01:00:00Z'));
+  await page.clock.pauseAt(new Date(REFERENCE_RATE_NOW.getTime() + 3_600_000));
   await page.getByRole('button', { name: 'Confirm', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Processing…' })).toBeVisible();
   await page.getByTestId('nav-links').getByRole('link', { name: 'Activity', exact: true }).click();
@@ -117,12 +118,13 @@ test('pending simulated Deposit completes once after in-app navigation and remou
 });
 
 test('restart during a pending simulated Deposit prevents the old timer restoring funds', async ({ page }) => {
-  await page.clock.install({ time: new Date('2026-09-18T00:00:00Z') });
+  await routeReferenceRate(page);
+  await page.clock.install({ time: REFERENCE_RATE_NOW });
   await clearStorage(page);
   await login(page);
   await page.getByTestId('dashboard-add-simulated-deposit').click();
   await expect(page.getByTestId('deposit-amount')).toBeVisible();
-  await page.clock.pauseAt(new Date('2026-09-18T01:00:00Z'));
+  await page.clock.pauseAt(new Date(REFERENCE_RATE_NOW.getTime() + 3_600_000));
   await page.getByRole('button', { name: 'Confirm', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Processing…' })).toBeVisible();
   await page.getByTestId('nav-links').getByRole('link', { name: 'Home', exact: true }).click();
@@ -139,6 +141,8 @@ test('restart during a pending simulated Deposit prevents the old timer restorin
 });
 
 test('simulated withdrawal rejects fractional cents, refreshes the next draft and retains a full withdrawal result', async ({ page }) => {
+  await routeReferenceRate(page);
+  await page.clock.install({ time: REFERENCE_RATE_NOW });
   await clearStorage(page);
   await login(page);
   await page.getByTestId('dashboard-add-simulated-deposit').click();
@@ -198,6 +202,8 @@ test('synthetic Settings withholds About Hedgr before unaided evidence', async (
 test('CLASS-A-VAL-002 traverses Dashboard → Deposit → Withdraw → Activity with consistent simulated records', async ({
   page,
 }) => {
+  await routeReferenceRate(page);
+  await page.clock.install({ time: REFERENCE_RATE_NOW });
   let depositContractRequests = 0;
   page.on('request', (request) => {
     if (new URL(request.url()).pathname === '/v1/deposits') {
@@ -427,7 +433,7 @@ test('CLASS-A-VAL-002 traverses Dashboard → Deposit → Withdraw → Activity 
     'see how the simulated position changes'
   );
   await expect(page.getByTestId('deposit-fx-block')).toContainText(
-    `Example rate: 1 USD = ${DANIEL_FIXTURE_RATE_ZMW_PER_USD.toFixed(2)} ZMW. Not a live rate.`
+    '1 USD = 21.16 ZMW'
   );
 
   const depositAmount = page.getByTestId('deposit-amount');
@@ -560,14 +566,14 @@ test('CLASS-A-VAL-002 traverses Dashboard → Deposit → Withdraw → Activity 
   await expect(page.getByTestId('activity-result-deposit')).toHaveCount(0);
   await expect(page.getByTestId('activity-status-line-deposit')).toHaveText(/^Completed · \d{2}:\d{2}$/);
   await expect(page.getByTestId('activity-row-deposit')).toContainText(
-    'ZMW 135.00'
+    'ZMW 105.79'
   );
   const depositRow = page.getByTestId('activity-row-deposit');
   await depositRow.click();
   const depositDetail = page.locator('main details[open]');
   await expect(depositDetail).toContainText('Before$0.00');
   await expect(depositDetail).toContainText('After$5.00');
-  await expect(depositDetail).toContainText('ZMW 135.00');
+  await expect(depositDetail).toContainText('ZMW 105.79');
   await depositRow.press('Enter');
   await expect(depositDetail).toHaveCount(0);
   await expect(depositRow).toBeFocused();
@@ -769,6 +775,8 @@ test('mobile keeps the persistent boundary and current research step visible', a
 test('Home explains what changed since the last visit and clears it on reset', async ({
   page,
 }) => {
+  await routeReferenceRate(page);
+  await page.clock.install({ time: REFERENCE_RATE_NOW });
   const date = String.raw`\d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)`;
   await clearStorage(page);
   await login(page);
@@ -856,9 +864,12 @@ test('Activity thread reflows at 320px and 200% text on both routes', async ({ p
 
 // HOME-EXPERIENCE-001 T5: one arrival motion after a confirmed change; reduced motion shows the end state.
 async function recordWithdrawalSinceLastHomeVisit(page: Page) {
+  await routeReferenceRate(page);
+  await page.clock.install({ time: REFERENCE_RATE_NOW });
   await clearStorage(page);
   await login(page);
   await page.goto('/deposit?journey=class-a-val-002');
+  await expect(page.getByTestId('deposit-fx-block')).toContainText('1 USD = 21.16 ZMW');
   await page.getByTestId('deposit-amount').fill(ZMW_FOR_USD_5);
   await page.getByRole('button', { name: 'Confirm' }).click();
   await expect(page.getByTestId('deposit-confirmed')).toBeVisible();
@@ -875,7 +886,7 @@ const arrivalSentence = 'Your simulated balance is now $3.00. On your last visit
 test('Home counts from the last figure seen after a confirmed change', async ({ page }) => {
   await recordWithdrawalSinceLastHomeVisit(page);
   // Pause on the loaded receipt, then arrive client-side so no full load waits on frozen timers.
-  await page.clock.pauseAt(new Date(Date.now() + 60_000));
+  await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 60_000)));
   await page.getByTestId('withdraw-status-region').getByRole('link', { name: 'Back to your position' }).click();
   await expect(page.getByTestId('usd-balance')).toHaveText('$5.00');
   await expect(page.getByTestId('dashboard-arrival-announcement')).toHaveText('');

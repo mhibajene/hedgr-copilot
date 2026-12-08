@@ -23,6 +23,7 @@ import { useLedgerStore } from '../lib/state/ledger';
 import { postDeposit } from '../lib/deposits/client';
 import { withdrawMock } from '../lib/payments/withdraw.mock';
 import { formatUsd } from '../lib/state/last-visit';
+import { REFERENCE_RATE_NOW, REFERENCE_RATE_RESPONSE } from '../tests-e2e/helpers/reference-rate';
 import { formatLocalCurrency } from '../lib/utils/money';
 
 beforeEach(() => {
@@ -34,33 +35,47 @@ beforeEach(() => {
   useLedgerStore.getState().clear();
   vi.clearAllMocks();
 });
-afterEach(() => { cleanup(); useLedgerStore.getState().clear(); vi.useRealTimers(); vi.unstubAllEnvs(); });
+afterEach(() => { cleanup(); useLedgerStore.getState().clear(); vi.useRealTimers(); vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
 
 test('JOURNEY-REVIEW-001 deposit preview groups ZMW and retains the rounded USD credit', async () => {
+  vi.setSystemTime(REFERENCE_RATE_NOW);
+  vi.stubGlobal('fetch', vi.fn<typeof fetch>(async resource => {
+    if (resource !== '/api/live-rate') throw new Error('Unexpected request in daily-rate test');
+    return Response.json(REFERENCE_RATE_RESPONSE);
+  }));
   render(<DepositPage />);
   await act(async () => { await vi.advanceTimersByTimeAsync(350); });
   fireEvent.change(screen.getByTestId('deposit-amount'), { target: { value: '5000' } });
-  expect(screen.getByTestId('deposit-balance-change').textContent).toContain('The simulation shows ZMW 5,000.00 as +$185.19.');
+  expect(screen.getByTestId('deposit-balance-change').textContent).toContain('The simulation shows ZMW 5,000.00 as +$236.32.');
   expect(useLedgerStore.getState().transactions).toEqual([]);
   await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Confirm', exact: true })); });
   await act(async () => { await vi.advanceTimersByTimeAsync(1600); });
   expect(screen.getByTestId('deposit-confirmation-region').textContent).toContain('ZMW 5,000.00');
-  expect(screen.getByTestId('deposit-fx-block').textContent).toBe('Example rate: 1 USD = 27.00 ZMW. Not a live rate.');
-  expect(document.body.textContent!.split('Not a live rate.')).toHaveLength(2);
+  const rateBlock = screen.getByTestId('deposit-fx-block');
+  expect(rateBlock.textContent).toContain('1 USD = 21.16 ZMW');
+  expect(rateBlock.textContent).not.toContain('Example rate');
+  expect(document.body.textContent!.split('Not a live rate')).toHaveLength(2);
   expect(screen.getByTestId('deposit-confirmation-region').textContent).not.toContain('Not a live rate.');
-  expect(useLedgerStore.getState().transactions).toEqual([expect.objectContaining({ amount_usd: 185.19, amount_zmw: 5000.13, source_local_amount: 5000, source_local_currency: 'ZMW', fx_rate: 27, status: 'settled' })]);
+  expect(useLedgerStore.getState().transactions).toEqual([expect.objectContaining({ amount_usd: 236.32, amount_zmw: 4999.96, source_local_amount: 5000, source_local_currency: 'ZMW', fx_rate: 21.15759, status: 'settled' })]);
   expect(postDeposit).not.toHaveBeenCalled();
 });
 
 test('JOURNEY-REVIEW-001 withdrawal receipt groups ZMW and retains the requested USD debit', async () => {
+  vi.setSystemTime(REFERENCE_RATE_NOW);
+  vi.stubGlobal('fetch', vi.fn<typeof fetch>(async resource => {
+    if (resource !== '/api/live-rate') throw new Error('Unexpected request in daily-rate test');
+    return Response.json(REFERENCE_RATE_RESPONSE);
+  }));
   render(<WithdrawPage />);
   await act(async () => { await vi.advanceTimersByTimeAsync(350); });
   fireEvent.change(screen.getByLabelText('Amount to simulate (USD)'), { target: { value: '50' } });
   await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Confirm', exact: true })); });
   await act(async () => { await vi.advanceTimersByTimeAsync(600); });
-  expect(screen.getByTestId('withdraw-status-region').textContent).toContain('ZMW 1,350.00');
-  expect(screen.getByTestId('withdraw-fx-block').textContent).toBe('Example rate: 1 USD = 27.00 ZMW. Not a live rate.');
-  expect(document.body.textContent!.split('Not a live rate.')).toHaveLength(2);
+  expect(screen.getByTestId('withdraw-status-region').textContent).toContain('ZMW 1,057.88');
+  const rateBlock = screen.getByTestId('withdraw-fx-block');
+  expect(rateBlock.textContent).toContain('1 USD = 21.16 ZMW');
+  expect(rateBlock.textContent).not.toContain('Example rate');
+  expect(document.body.textContent!.split('Not a live rate')).toHaveLength(2);
   expect(screen.getByTestId('withdraw-status-region').textContent).not.toContain('Not a live rate.');
   expect(withdrawMock.createWithdraw).toHaveBeenCalledWith(50, { skipAutoConfirm: false });
   expect(screen.getByTestId('withdraw-balance-reconciliation').textContent).toBe('$1,950.00');

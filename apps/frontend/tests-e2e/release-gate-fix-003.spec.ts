@@ -1,3 +1,4 @@
+import { useReferenceRateFixture } from './helpers/reference-rate';
 import { expect, test, type Page } from '@playwright/test';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -10,6 +11,7 @@ test.use({ timezoneId: 'UTC' });
 test.beforeEach(async ({ page, context }) => {
   // Network containment only; successful FX is the real same-origin stub response.
   await context.route('**/*', route => ['localhost', '127.0.0.1', '::1'].includes(new URL(route.request().url()).hostname) ? route.continue() : route.abort());
+  await useReferenceRateFixture(page);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/login');
   await page.getByPlaceholder('you@example.com').fill('release-gate-fix-003@hedgr.test');
@@ -28,7 +30,7 @@ test.beforeEach(async ({ page, context }) => {
 });
 async function deposit(page: Page) {
   await page.goto(`/deposit?${JOURNEY}`);
-  await page.getByTestId('deposit-amount').fill('1000');
+  await page.getByTestId('deposit-amount').fill('783.67');
   await page.getByRole('button', { name: 'Confirm', exact: true }).click();
   await expect(page.getByTestId('deposit-confirmation-region')).toBeVisible();
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('hedgr:ledger')!).transactions[0].status)).toBe('settled');
@@ -110,5 +112,44 @@ for (const width of [1440, 390]) {
 }
 
 test('T9 protected HomeHero source hash', () => {
-  expect(createHash('sha256').update(readFileSync(resolve(__dirname, '../app/(app)/dashboard/HomeHero.tsx'))).digest('hex')).toBe('d6d8ce3c9faf0b3188c113e644f6b89023d5ff2a6b475f0f0e83e0573a7d97ef');
+  const source = readFileSync(resolve(__dirname, '../app/(app)/dashboard/HomeHero.tsx'), 'utf8');
+  // Reverse only the authorized own-simulation daily-rate changes.
+  const ownSimulationHunks = [
+    [
+      "            <span data-testid=\"local-balance-figure\">{formatSimulationDisplayFigure(usdAmount, currency)}</span>{' '}\n            <span data-testid=\"local-balance-caption\">{SIMULATION_DISPLAY_ESTIMATE_CAPTION}</span>\n",
+      "            {ownSimulation ? <>\n              {localFigure ? <><span data-testid=\"local-balance-figure\">≈ {localFigure}</span>{' '}</> : null}\n              <span data-testid=\"local-balance-caption\">{provenance ? heroRateCaption(provenance) : RATE_UNAVAILABLE}</span>\n            </> : <>\n              <span data-testid=\"local-balance-figure\">{formatSimulationDisplayFigure(usdAmount, currency)}</span>{' '}\n              <span data-testid=\"local-balance-caption\">{SIMULATION_DISPLAY_ESTIMATE_CAPTION}</span>\n            </>}\n",
+    ],
+    [
+      "",
+      "  const provenance = ownSimulation && referenceRate ? provenanceOf(referenceRate, currency) : null;\n  const localFigure = provenance && referenceRate ? computeOwnFigure(usdAmount, currency, referenceRate) : null;\n",
+    ],
+    [
+      "export function HomeHero({ label, labelId, usdAmount, localHolding, currency = 'ZMW', ownSimulation = false, figureTestId, localTestId = 'local-balance', testId, selector, loading, isLoading, children }: HomeHeroProps) {\n",
+      "export function HomeHero({ label, labelId, usdAmount, localHolding, currency = 'ZMW', ownSimulation = false, referenceRate, figureTestId, localTestId = 'local-balance', testId, selector, loading, isLoading, children }: HomeHeroProps) {\n",
+    ],
+    [
+      "",
+      "  referenceRate?: ReferenceRate;\n",
+    ],
+    [
+      "",
+      "import { computeOwnFigure, provenanceOf, type ReferenceRate } from '../../../lib/live-rate/reference-rate';\nimport { heroRateCaption, RATE_UNAVAILABLE } from '../../../lib/copy/reference-rate-copy';\n",
+    ],
+  ] as const;
+
+  const reverseDailyRate = (value: string) => {
+    for (const [before, after] of ownSimulationHunks) {
+      expect(value.split(after)).toHaveLength(2);
+      value = value.replace(after, () => before);
+    }
+    return createHash('sha256').update(value).digest('hex');
+  };
+
+  const expected = 'd6d8ce3c9faf0b3188c113e644f6b89023d5ff2a6b475f0f0e83e0573a7d97ef';
+  expect(reverseDailyRate(source)).toBe(expected);
+
+  const unrelatedEdit = source.replace('data-component="UsdSuffix"', 'data-component="UnrelatedUsdSuffix"');
+  expect(unrelatedEdit).not.toBe(source);
+  const unrelatedDigest = reverseDailyRate(unrelatedEdit);
+  expect(() => expect(unrelatedDigest).toBe(expected)).toThrow();
 });

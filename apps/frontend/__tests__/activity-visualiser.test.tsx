@@ -14,6 +14,7 @@ vi.mock('next/navigation', () => ({ usePathname: () => '/dashboard-synthetic-jou
 vi.mock('../lib/defi', () => ({ defiAdapter: { getNetApy: () => Promise.resolve(0.05) } }));
 vi.mock('../lib/policy/usePolicy', () => ({ usePolicy: () => ({ isFeatureEnabled: () => false }) }));
 vi.mock('../lib/fx/FxRateContext', () => ({ useFxRate: () => ({ rate: 20, status: 'ready' }), isFxRateAvailable: () => true }));
+import { dailyRateLine, REFERENCE_RATE_NOW, REFERENCE_RATE_RESPONSE } from '../tests-e2e/helpers/reference-rate';
 import DashboardPage from '../app/(app)/dashboard/page';
 import { useLedgerStore } from '../lib/state/ledger';
 const source = (file: string) => readFileSync(resolve(__dirname, '..', file), 'utf8');
@@ -79,7 +80,12 @@ test('V18 own-sim-empty-state-exact and sole first deposit hero deferral', () =>
   expect(screen.getByTestId('chart-event-list').textContent).toBe('First deposit · 8 Oct · +$500.00');
   expect(screen.getByTestId('chart-event-list').getAttribute('aria-label')).toBe('All changes');
 });
-test('V10 say-it-once-incl-what-changed, V11 caption-and-rate-27, V13 no-arrow-line-ticket-b-copy-locked', async () => {
+test('V10 say-it-once-incl-what-changed, V11 daily-rate caption and figure, V13 no-arrow-line-ticket-b-copy-locked', async () => {
+  vi.setSystemTime(REFERENCE_RATE_NOW);
+  vi.stubGlobal('fetch', vi.fn<typeof fetch>(async resource => {
+    if (resource !== '/api/live-rate') throw new Error('Unexpected request in daily-rate test');
+    return Response.json(REFERENCE_RATE_RESPONSE);
+  }));
   for (const visit of [null, FIRST + 1, FIRST - 1, NEXT + 1]) {
     cleanup(); localStorage.clear();
     if (visit !== null) localStorage.setItem('hedgr:last-home-visit', String(visit));
@@ -94,9 +100,9 @@ test('V10 say-it-once-incl-what-changed, V11 caption-and-rate-27, V13 no-arrow-l
     expect(main.textContent!.split('$20.00').length - 1).toBe(1); expect(main.textContent!.split('−$20.00').length - 1).toBe(1);
     expect(screen.getByTestId('dashboard-current-status').textContent).not.toMatch(/\$|→/);
     expect(screen.queryByTestId('dashboard-since-entries')).toBeNull(); expect(screen.queryByTestId('dashboard-change-chip')).toBeNull();
-    expect(screen.getAllByText('Example figure, not a quote', { exact: true })).toHaveLength(1);
-    expect(screen.getByTestId('local-balance-figure').textContent).toBe('≈ ZMW 12,960.00');
-    expect(screen.getByText('Example rate: 1 USD = 27.00 ZMW. Not a live rate.', { exact: true })).toBeDefined();
+    expect(screen.getAllByText('Shown at the daily rate for 4 December 2026.', { exact: true })).toHaveLength(1);
+    expect(screen.getByTestId('local-balance-figure').textContent).toBe('≈ ZMW 10,155.64');
+    expect(view.container.querySelector('[data-component="RateLine"]')?.textContent).toBe(dailyRateLine('ZMW'));
     expect(screen.getByText('This is what happened in your simulation. It doesn’t tell you what will happen next.', { exact: true })).toBeDefined();
     const expected = visit === null ? 'A simulated withdrawal on 9 Oct.' : visit < FIRST ? '2 changes since your last visit' : visit < NEXT ? '1 change since your last visit' : 'No changes since your last visit';
     if (visit !== null && visit < NEXT) {

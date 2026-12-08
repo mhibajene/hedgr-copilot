@@ -1,5 +1,5 @@
+import { useReferenceRateFixture } from './helpers/reference-rate';
 import { expect, test, type Page } from '@playwright/test';
-import { DANIEL_FIXTURE_RATE_ZMW_PER_USD } from '../lib/engine/daniel-read';
 import { SIMULATION_DISPLAY_CURRENCIES } from '../lib/state/simulation-display-currency';
 
 // §359 CLASS-A-VAL-002-STABILITY-DANIEL-HOME-001 — Daniel's Engine read on Home.
@@ -171,11 +171,12 @@ test("shows only Daniel's reserve when the example is selected", async ({ page }
 });
 
 test('returning to your own simulation leaves the simulated state unchanged', async ({ page }) => {
+  await useReferenceRateFixture(page);
   test.setTimeout(60_000);
   await login(page);
   await seed(page, [], 'ZMW');
   await page.goto('/deposit?journey=class-a-val-002');
-  await page.getByTestId('deposit-amount').fill(String(DANIEL_FIXTURE_RATE_ZMW_PER_USD * 5));
+  await page.getByTestId('deposit-amount').fill('105.79');
   await page.getByRole('button', { name: 'Confirm', exact: true }).click();
   await expect(page.getByTestId('deposit-confirmation-region')).toContainText('You added $5.00 to your simulated balance');
 
@@ -321,6 +322,7 @@ test('keeps the Daniel read identical when display currency or simulated activit
 });
 
 test('normalizes new synthetic ZMW deposit rows at the Engine fixture without changing the live API boundary', async ({ page }) => {
+  await useReferenceRateFixture(page);
   test.setTimeout(60_000);
   await login(page);
   const oldRow = row('old-20-row', 'deposit', 'settled', 5, 1000);
@@ -329,15 +331,15 @@ test('normalizes new synthetic ZMW deposit rows at the Engine fixture without ch
   const requests: string[] = [];
   page.on('request', (request) => requests.push(request.url()));
   await page.goto('/deposit?journey=class-a-val-002');
-  await expect(page.getByTestId('deposit-fx-block')).toHaveText('Example rate: 1 USD = 27.00 ZMW. Not a live rate.');
-  await page.getByTestId('deposit-amount').fill(String(DANIEL_FIXTURE_RATE_ZMW_PER_USD * 5));
-  await expect(page.getByTestId('deposit-balance-change')).toContainText('shows ZMW 135.00 as +$5.00');
+  await expect(page.getByTestId('deposit-fx-block')).toContainText('1 USD = 21.16 ZMW');
+  await page.getByTestId('deposit-amount').fill('105.79');
+  await expect(page.getByTestId('deposit-balance-change')).toContainText('shows ZMW 105.79 as +$5.00');
   await page.getByRole('button', { name: 'Confirm', exact: true }).click();
   await expect(page.getByTestId('deposit-confirmation-region')).toContainText('You added $5.00 to your simulated balance');
   const records = await page.evaluate(() => JSON.parse(localStorage.getItem('hedgr:ledger')!).transactions);
   expect(records).toHaveLength(2);
   expect(JSON.stringify(records[0])).toBe(oldBefore);
-  expect(records[1]).toMatchObject({ type: 'deposit', amount_usd: 5, amount_zmw: 135, fx_rate: DANIEL_FIXTURE_RATE_ZMW_PER_USD });
+  expect(records[1]).toMatchObject({ type: 'deposit', amount_usd: 5, amount_zmw: 105.79, fx_rate: 21.15759 });
   expect(requests.filter((url) => /\/v1\/deposits/.test(url))).toEqual([]);
   // The default (non-journey) Deposit keeps the backend/fixed 20 boundary.
   await page.goto('/deposit');
@@ -349,19 +351,20 @@ test('normalizes new synthetic ZMW deposit rows at the Engine fixture without ch
 });
 
 test('normalizes non-ZMW synthetic deposit ZMW legs at the Engine fixture with unchanged selected-currency amounts', async ({ page }) => {
+  await useReferenceRateFixture(page);
   test.setTimeout(120_000);
   await login(page);
-  for (const [currency, rate, input] of [['KES', 130, '650'], ['NGN', 1500, '7500'], ['GHS', 15, '75'], ['PHP', 56, '280']] as const) {
+  for (const [currency, rate, input] of [['KES', 130.18491, '650.92'], ['NGN', 1366.173231, '6830.87'], ['GHS', 11.892557, '59.46'], ['PHP', 64.134547, '320.67']] as const) {
     await seed(page, [], currency);
     await page.goto('/deposit?journey=class-a-val-002');
-    await expect(page.getByTestId('deposit-fx-block')).toHaveText(`Example rate: 1 USD = ${rate.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency}. Not a live rate.`);
+    await expect(page.getByTestId('deposit-fx-block')).toContainText(`1 USD = ${rate.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency}`);
     await page.getByTestId('deposit-amount').fill(input);
     await expect(page.getByTestId('deposit-balance-change')).toContainText(`shows ${currency} ${Number(input).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} as +$5.00`);
     await page.getByRole('button', { name: 'Confirm', exact: true }).click();
     await expect(page.getByTestId('deposit-confirmation-region')).toContainText('You added $5.00 to your simulated balance');
     const records = await page.evaluate(() => JSON.parse(localStorage.getItem('hedgr:ledger')!).transactions);
     expect(records).toHaveLength(1);
-    expect(records[0]).toMatchObject({ type: 'deposit', amount_usd: 5, amount_zmw: 135, fx_rate: DANIEL_FIXTURE_RATE_ZMW_PER_USD });
+    expect(records[0]).toMatchObject({ type: 'deposit', amount_usd: 5, amount_zmw: 105.79, fx_rate: 21.15759 });
     await page.goto('/activity?journey=class-a-val-002');
     await expect(page.getByTestId('activity-delta-deposit')).toHaveText('+$5.00');
   }

@@ -1,15 +1,17 @@
+import { useReferenceRateWithNativeTiming } from './helpers/reference-rate';
 import { expect, test, type Page } from '@playwright/test';
 const JOURNEY = 'journey=class-a-val-002';
 type Entry = { txn_ref: string; status: string; amount_usd: number; type: string; created_at: number };
 const entries = (page: Page): Promise<Entry[]> => page.evaluate(() => JSON.parse(localStorage.getItem('hedgr:ledger') || '{"transactions":[]}').transactions);
 test.beforeEach(async ({ page, context }) => {
   await context.route('**/*', route => ['localhost', '127.0.0.1', '::1'].includes(new URL(route.request().url()).hostname) ? route.continue() : route.abort());
+  await useReferenceRateWithNativeTiming(page);
   await page.goto('/login'); await page.getByPlaceholder('you@example.com').fill('qol-reload@hedgr.test');
   await page.getByRole('button', { name: 'Continue', exact: true }).click(); await expect(page).toHaveURL(/dashboard/);
   await page.goto('/api/policy'); await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
 });
 async function deposit(page: Page) {
-  await page.goto(`/deposit?${JOURNEY}`); await page.getByTestId('deposit-amount').fill('270');
+  await page.goto(`/deposit?${JOURNEY}`); await page.getByTestId('deposit-amount').fill('211.58');
   await page.getByRole('button', { name: 'Confirm', exact: true }).click();
   await expect.poll(async () => (await entries(page)).length).toBe(1);
 }

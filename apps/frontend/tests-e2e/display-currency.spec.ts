@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { SIMULATION_DISPLAY_CURRENCY_COPY as copy } from '../lib/narrative/orientation-surface';
-import { DANIEL_FIXTURE_RATE_ZMW_PER_USD } from '../lib/engine/daniel-read';
+import { useReferenceRateFixture } from './helpers/reference-rate';
 
 const key = 'hedgr.simulation.display-currency';
 const home = '/dashboard-synthetic-journey';
@@ -45,6 +45,7 @@ test.beforeEach(async ({ context }) => {
 });
 
 test('zero-USD simulated deposit preserves the position and Activity until a valid correction', async ({ page }) => {
+  await useReferenceRateFixture(page);
   await seedPosition(page);
   await page.goto('/orientation');
   await page.getByRole('combobox', { name: copy.label }).selectOption('NGN');
@@ -53,7 +54,7 @@ test('zero-USD simulated deposit preserves the position and Activity until a val
   const before = await financialStorage(page);
   const amount = page.getByRole('textbox', { name: 'Simulated deposit amount', exact: true });
   const confirm = page.getByRole('button', { name: 'Confirm', exact: true });
-  for (const input of ['1', '7']) {
+  for (const input of ['1', '6']) {
     await amount.fill(input);
     await expect(confirm).toBeDisabled();
     await expect(amount).toHaveAttribute('aria-invalid', 'true');
@@ -71,9 +72,9 @@ test('zero-USD simulated deposit preserves the position and Activity until a val
   await expect(page.locator('[data-activity-type]')).toHaveCount(2);
 
   await page.goto('/deposit?journey=class-a-val-002');
-  await amount.fill('7');
+  await amount.fill('6');
   await expect(confirm).toBeDisabled();
-  await amount.fill('8');
+  await amount.fill('7');
   await expect(confirm).toBeEnabled();
   await expect(amount).toHaveAttribute('aria-invalid', 'false');
   await expect(page.locator('#deposit-amount-error')).toHaveCount(0);
@@ -86,10 +87,11 @@ test('zero-USD simulated deposit preserves the position and Activity until a val
   await expect(page.locator('[data-activity-type]')).toHaveCount(3);
   const records = JSON.parse((await financialStorage(page))['hedgr:ledger']!).transactions;
   expect(records).toHaveLength(3);
-  expect(records[2]).toMatchObject({ type: 'deposit', amount_usd: 0.01, amount_zmw: 0.27, fx_rate: DANIEL_FIXTURE_RATE_ZMW_PER_USD });
+  expect(records[2]).toMatchObject({ type: 'deposit', amount_usd: 0.01, amount_zmw: 0.21, fx_rate: 21.15759 });
 });
 
 test('entry selection persists through navigation, reload and clean journey restart', async ({ page }) => {
+  await useReferenceRateFixture(page);
   await login(page);
   await page.goto('/orientation');
   const select = page.getByRole('combobox', { name: copy.label });
@@ -108,7 +110,7 @@ test('entry selection persists through navigation, reload and clean journey rest
   await expect(page.getByTestId('orientation-continue')).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/dashboard-synthetic-journey$/);
-  await expect(page.getByTestId('local-balance')).toHaveText('≈ KES 0.00 Example figure, not a quote');
+  await expect(page.getByTestId('local-balance-figure')).toHaveText('≈ KES 0.00');
   await page.goto(settings);
   await expect(page.getByRole('button', { name: /Display currency/ })).toContainText('KES');
   await page.reload();
@@ -117,13 +119,14 @@ test('entry selection persists through navigation, reload and clean journey rest
   await expect(select).toHaveValue('KES');
   await page.getByTestId('orientation-continue').click();
   await expect(page.getByTestId('usd-balance')).toHaveText('$0.00');
-  await expect(page.getByTestId('local-balance')).toHaveText('≈ KES 0.00 Example figure, not a quote');
+  await expect(page.getByTestId('local-balance-figure')).toHaveText('≈ KES 0.00');
 });
 
 test('all five Settings estimates preserve USD, market, Activity and planning with aligned transaction previews', async ({ page }) => {
+  await useReferenceRateFixture(page);
   test.setTimeout(90000);
   await seedPosition(page);
-  await expect(page.getByTestId('local-balance')).toHaveText('≈ ZMW 81.00 Example figure, not a quote');
+  await expect(page.getByTestId('local-balance-figure')).toHaveText('≈ ZMW 63.47');
   const originalStorage = await financialStorage(page);
   await expect(page.getByTestId('engine-allocation-bands')).toHaveCount(0);
   await expect(page.getByTestId('dashboard-planning-targets')).toHaveCount(0);
@@ -132,7 +135,7 @@ test('all five Settings estimates preserve USD, market, Activity and planning wi
   const planning = await page.getByTestId('engine-allocation-structure').textContent();
   await page.goto('/activity?journey=class-a-val-002');
   const activity = await page.locator('main').textContent();
-  for (const [code, amount] of [['ZMW', '81.00'], ['KES', '390.00'], ['NGN', '4,500.00'], ['GHS', '45.00'], ['PHP', '168.00']]) {
+  for (const [code, amount] of [['ZMW', '63.47'], ['KES', '390.55'], ['NGN', '4,098.52'], ['GHS', '35.68'], ['PHP', '192.40']]) {
     await page.goto(settings);
     await page.getByRole('button', { name: /Display currency/ }).click();
     const dialog = page.getByRole('dialog', { name: 'Display currency', exact: true });
@@ -154,7 +157,7 @@ test('all five Settings estimates preserve USD, market, Activity and planning wi
     expect(await financialStorage(page)).toEqual(originalStorage);
     await page.goto(home);
     await expect(page.getByTestId('usd-balance')).toHaveText('$3.00');
-    await expect(page.getByTestId('local-balance')).toHaveText(`≈ ${code} ${amount} Example figure, not a quote`);
+    await expect(page.getByTestId('local-balance-figure')).toHaveText(`≈ ${code} ${amount}`);
     await expect(page.getByTestId('dashboard-synthetic-balance-explainer')).toHaveText('Includes your simulated activity.');
     await expect(page.getByTestId('engine-allocation-bands')).toHaveCount(0);
     await expect(page.getByTestId('dashboard-planning-targets')).toHaveCount(0);
@@ -165,14 +168,14 @@ test('all five Settings estimates preserve USD, market, Activity and planning wi
     expect(await financialStorage(page)).toEqual(originalStorage);
   }
   await page.goto('/dashboard?journey=class-a-val-002');
-  await expect(page.getByTestId('local-balance')).toHaveText('≈ PHP 168.00 Example figure, not a quote');
+  await expect(page.getByTestId('local-balance-figure')).toHaveText('≈ PHP 192.40');
   await page.goto('/activity?journey=class-a-val-002');
   expect(await page.locator('main').textContent()).toBe(activity);
   await page.goto('/deposit?journey=class-a-val-002');
-  await expect(page.getByTestId('deposit-fx-block')).toContainText('Example rate: 1 USD = 56.00 PHP. Not a live rate.');
-  await page.getByTestId('deposit-amount').fill('280');
+  await expect(page.getByTestId('deposit-fx-block')).toContainText('1 USD = 64.13 PHP');
+  await page.getByTestId('deposit-amount').fill('320.67');
   await expect(page.getByTestId('deposit-conversion-preview')).toContainText('$5.00');
-  await expect(page.getByTestId('deposit-balance-change')).toContainText('shows PHP 280.00 as +$5.00');
+  await expect(page.getByTestId('deposit-balance-change')).toContainText('shows PHP 320.67 as +$5.00');
   await expect(page.getByLabel('Simulation currency display')).toHaveCount(0);
   await page.goto('/withdraw?journey=class-a-val-002');
   await page.getByTestId('withdraw-amount').fill('2');
@@ -218,6 +221,7 @@ test('invalid or blocked storage does not prevent entry or in-session choices', 
 
 for (const width of [320, 390, 1280]) {
   test(`display preference reflows at ${width}px and enlarged text with keyboard dialog access`, async ({ page }, testInfo) => {
+  await useReferenceRateFixture(page);
     test.setTimeout(60000);
     await page.setViewportSize({ width, height: 900 });
     await seedPosition(page);
@@ -229,7 +233,7 @@ for (const width of [320, 390, 1280]) {
       await page.screenshot({ path: testInfo.outputPath(`entry-${width}-${textSize}.png`), fullPage: true });
       await page.goto(home);
       await page.addStyleTag({ content: `html { font-size: ${textSize}%; }` });
-      await expect(page.getByTestId('local-balance')).toHaveText('≈ KES 390.00 Example figure, not a quote');
+      await expect(page.getByTestId('local-balance-figure')).toHaveText('≈ KES 390.55');
       await checkFits(page);
       await page.screenshot({ path: testInfo.outputPath(`position-${width}-${textSize}.png`), fullPage: true });
       if (width === 390 && textSize === 100) await page.screenshot({ path: testInfo.outputPath('position-mobile.png') });
@@ -258,8 +262,8 @@ for (const width of [320, 390, 1280]) {
       for (const route of ['deposit', 'withdraw']) {
         await page.goto(`/${route}?journey=class-a-val-002`);
         await page.addStyleTag({ content: `html { font-size: ${textSize}%; }` });
-        await expect(page.getByTestId(`${route}-fx-block`)).toContainText('1,500.00 NGN');
-        await page.getByTestId(`${route}-amount`).fill(route === 'deposit' ? '7500' : '2');
+        await expect(page.getByTestId(`${route}-fx-block`)).toContainText('1,366.17 NGN');
+        await page.getByTestId(`${route}-amount`).fill(route === 'deposit' ? '6830.87' : '2');
         await checkFits(page);
         await expect(page.getByRole('button', { name: 'Confirm', exact: true })).toBeEnabled();
         await page.screenshot({ path: testInfo.outputPath(`${route}-${width}-${textSize}.png`), fullPage: true });
@@ -270,13 +274,14 @@ for (const width of [320, 390, 1280]) {
 
 
 for (const [currency, rate, localFive, localThree] of [
-  ['ZMW', DANIEL_FIXTURE_RATE_ZMW_PER_USD, '135.00', '81.00'],
-  ['KES', 130, '650.00', '390.00'],
-  ['NGN', 1500, '7,500.00', '4,500.00'],
-  ['GHS', 15, '75.00', '45.00'],
-  ['PHP', 56, '280.00', '168.00'],
+  ['ZMW', 21.15759, '105.79', '63.47'],
+  ['KES', 130.18491, '650.92', '390.55'],
+  ['NGN', 1366.173231, '6,830.87', '4,098.52'],
+  ['GHS', 11.892557, '59.46', '35.68'],
+  ['PHP', 64.134547, '320.67', '192.40'],
 ] as const) {
   test(`${currency}: deposit, withdrawal, Activity and Home preserve the equivalent USD journey`, async ({ page }) => {
+  await useReferenceRateFixture(page);
     test.setTimeout(60000);
     await login(page);
     await page.goto('/orientation');
@@ -289,21 +294,21 @@ for (const [currency, rate, localFive, localThree] of [
     await page.getByRole('link', { name: 'Add simulated deposit' }).click();
     await expect(page).toHaveURL(/\/deposit\?journey=class-a-val-002$/);
     await page.reload();
-    await expect(page.getByTestId('deposit-fx-block')).toHaveText(`Example rate: 1 USD = ${rate.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency}. Not a live rate.`);
+    await expect(page.getByTestId('deposit-fx-block')).toContainText(`1 USD = ${rate.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency}`);
     const input = page.getByTestId('deposit-amount');
     await expect(page.locator('label[for="deposit-amount"]')).toHaveText(`Amount to simulate (${currency})`);
     await expect(input).toHaveAccessibleName('Simulated deposit amount');
-    await input.fill(String(rate * 5));
+    await input.fill((rate * 5).toFixed(2));
     await expect(page.getByTestId('deposit-balance-change')).toContainText(`shows ${currency} ${(rate * 5).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} as +$5.00`);
     await page.getByRole('button', { name: 'Confirm', exact: true }).click();
     await expect(page.getByTestId('deposit-confirmation-region')).toContainText('You added $5.00 to your simulated balance');
     const deposits = await page.evaluate(() => JSON.parse(localStorage.getItem('hedgr:ledger')!).transactions);
     expect(deposits).toHaveLength(1);
-    expect(deposits[0]).toMatchObject({ type: 'deposit', status: 'settled', amount_usd: 5, amount_zmw: 135, fx_rate: DANIEL_FIXTURE_RATE_ZMW_PER_USD });
+    expect(deposits[0]).toMatchObject({ type: 'deposit', status: 'settled', amount_usd: 5, amount_zmw: 105.79, fx_rate: 21.15759 });
     await page.getByRole('link', { name: 'Continue to simulated withdrawal' }).click();
     await expect(page).toHaveURL(/\/withdraw\?journey=class-a-val-002$/);
-    await expect(page.getByTestId('withdraw-fx-block')).toHaveText(`Example rate: 1 USD = ${rate.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency}. Not a live rate.`);
-    await expect(page.getByTestId('local-balance')).toHaveText(`≈ ${currency} ${localFive} Example figure, not a quote`);
+    await expect(page.getByTestId('withdraw-fx-block')).toContainText(`1 USD = ${rate.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency}`);
+    await expect(page.getByTestId('local-balance')).toContainText(`≈ ${currency} ${localFive}`);
     await page.getByLabel('Amount to simulate (USD)', { exact: true }).fill('2');
     await expect(page.getByTestId('withdraw-balance-preview')).toContainText('What would remain: $3.00');
     await page.getByRole('button', { name: 'Confirm', exact: true }).click();
@@ -311,9 +316,9 @@ for (const [currency, rate, localFive, localThree] of [
     await page.getByRole('link', { name: 'Review Activity' }).click();
     await page.getByRole('link', { name: 'Back to your position' }).click();
     await expect(page.getByTestId('usd-balance')).toHaveText('$3.00');
-    await expect(page.getByTestId('local-balance')).toHaveText(`≈ ${currency} ${localThree} Example figure, not a quote`);
+    await expect(page.getByTestId('local-balance')).toContainText(`≈ ${currency} ${localThree}`);
     await page.reload();
-    await expect(page.getByTestId('local-balance')).toHaveText(`≈ ${currency} ${localThree} Example figure, not a quote`);
+    await expect(page.getByTestId('local-balance')).toContainText(`≈ ${currency} ${localThree}`);
     const records = await page.evaluate(() => JSON.parse(localStorage.getItem('hedgr:ledger')!).transactions);
     expect(records).toHaveLength(2);
     expect(records[0]).toEqual(deposits[0]);

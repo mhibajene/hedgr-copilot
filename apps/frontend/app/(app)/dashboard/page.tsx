@@ -1,6 +1,6 @@
 "use client";
 
-import { getSimulationDisplayCurrency, getSimulationDisplayRate, setSimulationDisplayCurrency, useSimulationDisplayCurrency } from "../../../lib/state/simulation-display-currency";
+import { getSimulationDisplayRate, setSimulationDisplayCurrency, useSimulationDisplayCurrency } from "../../../lib/state/simulation-display-currency";
 import finish from '../product-finish.module.css';
 import home from './synthetic-home.module.css';
 import { SimulationDisplayCurrencySelector } from '../../../components/SimulationDisplayCurrencySelector';
@@ -23,8 +23,11 @@ import { PlanningReadCard } from './PlanningReadCard';
 import { setSimulationIntent } from '../../../lib/state/simulation-intent';
 import { RateLine } from './RateLine';
 import { CurrencyInsight } from "./CurrencyInsight";
-import { mountRateAttribution } from "./RateAttribution";
-import { clearExampleRateHistory, readPreviousExampleRate, recordExampleRateVisit } from "./example-rate-history";
+import { RateAttribution } from "./RateAttribution";
+import { DailyRateGlance } from "./LiveRateRow";
+import { useReferenceRate } from "../../../lib/live-rate/useReferenceRate";
+import { provenanceOf, type RateSnapshot } from "../../../lib/live-rate/reference-rate";
+import { clearReferenceRateHistory, readPreviousReferenceRate, recordReferenceRateVisit } from "./example-rate-history";
 import { EngineProtectiveGuidance } from "./EngineProtectiveGuidance";
 import { EngineStabilityExplainer } from "./EngineStabilityExplainer";
 import { EngineStabilityReviewSnapshot } from "./EngineStabilityReviewSnapshot";
@@ -158,10 +161,15 @@ export default function DashboardPage() {
     syntheticJourneyActive || simulatedEnvironment;
   const explicitSyntheticJourney =
     syntheticJourneyActive;
-  const [previousExampleRate, setPreviousExampleRate] = useState<number | null>(null);
+  const [previousReferenceRate, setPreviousReferenceRate] = useState<RateSnapshot | null>(null);
+  const studyEntry = searchParams?.get("study") === "1";
   const cleanStartRequested = isSyntheticJourneyResetRequested(
     searchParams?.toString()
   );
+
+  const [studyModeOnEntry] = useState(studyEntry);
+  const [ordinaryResetOnEntry] = useState(cleanStartRequested && !studyEntry);
+  const { rate: referenceRate } = useReferenceRate("home", syntheticJourneyActive && !exampleActive, studyModeOnEntry, ordinaryResetOnEntry);
 
   useEffect(() => {
     defiAdapter
@@ -179,8 +187,8 @@ export default function DashboardPage() {
         clearSimulationReceipt();
         removeRetiredWalletBalance();
         if (syntheticJourneyActive && !exampleActive) {
-          clearExampleRateHistory();
-          setPreviousExampleRate(null);
+          clearReferenceRateHistory();
+          setPreviousReferenceRate(null);
         }
         if (searchParams?.get("study") === "1") setSimulationDisplayCurrency("ZMW");
       }
@@ -222,16 +230,20 @@ export default function DashboardPage() {
     } else {
       const priorVisit = readLastVisit();
       setPreviousVisit(priorVisit);
-      if (syntheticJourneyActive && getSimulationDisplayCurrency() === "ZMW") {
-        const priorRate = readPreviousExampleRate(priorVisit);
-        setPreviousExampleRate(priorRate);
-        if (!arrivedOnExample.current) recordExampleRateVisit(now, priorRate);
-      }
+      if (syntheticJourneyActive) setPreviousReferenceRate(readPreviousReferenceRate(priorVisit));
       if (!arrivedOnExample.current) writeLastVisit(now);
     }
     setToday(now);
     setVisitRead(true);
   }, [productSimulationActive, cleanStartRequested, exampleActive, danielExample, syntheticJourneyActive]);
+
+  const recordedReferenceVisit = useRef(false);
+  useEffect(() => {
+    if (recordedReferenceVisit.current || !syntheticJourneyActive || exampleActive || arrivedOnExample.current ||
+        !today || cleanStartRequested || referenceRate.mode !== "live") return;
+    recordedReferenceVisit.current = true;
+    recordReferenceRateVisit(today, referenceRate);
+  }, [today, referenceRate, syntheticJourneyActive, exampleActive, cleanStartRequested]);
 
   const hasNoTransactions = transactions.length === 0;
   const isFirstTimeUser =
@@ -254,8 +266,8 @@ export default function DashboardPage() {
     removeRetiredWalletBalance();
     clearLastVisit();
     setPreviousVisit(null);
-    clearExampleRateHistory();
-    setPreviousExampleRate(null);
+    clearReferenceRateHistory();
+    setPreviousReferenceRate(null);
   };
 
   const recentActivity = useMemo(() => {
@@ -437,7 +449,7 @@ export default function DashboardPage() {
       ) : null}
   </>;
   const balanceHero = syntheticJourneyActive ? (
-    <HomeHero label="Simulated Hedgr balance" labelId="dashboard-total-balance-label" usdAmount={ready && !cleanStartRequested ? displayedTotal : 0} currency={displayCurrency} ownSimulation figureTestId="usd-balance" testId="dashboard-balance" selector={<SimulationDisplayCurrencySelector placement="position" />} loading={positionLoading} isLoading={isLoading}>
+    <HomeHero label="Simulated Hedgr balance" labelId="dashboard-total-balance-label" usdAmount={ready && !cleanStartRequested ? displayedTotal : 0} currency={displayCurrency} ownSimulation referenceRate={referenceRate} figureTestId="usd-balance" testId="dashboard-balance" selector={<SimulationDisplayCurrencySelector placement="position" />} loading={positionLoading} isLoading={isLoading}>
       {balanceHeroTail}
     </HomeHero>
   ) : (
@@ -512,7 +524,10 @@ export default function DashboardPage() {
     </nav>
   );
 
-  const ownRateLine = syntheticJourneyActive ? <RateLine code={displayCurrency} rate={getSimulationDisplayRate(displayCurrency)} /> : null;
+  const referenceProvenance = provenanceOf(referenceRate, displayCurrency);
+  const ownRateLine = syntheticJourneyActive && !exampleActive ? (
+    referenceProvenance ? <DailyRateGlance rate={referenceProvenance} /> : <RateLine text={undefined} />
+  ) : null;
 
   const observation = (
     <div className={home.observation}>
@@ -689,10 +704,10 @@ export default function DashboardPage() {
       rateLineOnHome
       usdAmount={total}
       currency={displayCurrency}
-      latestDisplayRate={getSimulationDisplayRate(displayCurrency)}
+      referenceRate={referenceRate}
       ready={currencyContextVisible}
       pending={currencyComparisonPending}
-      previousExampleRate={previousExampleRate}
+      previousReferenceRate={previousReferenceRate}
     />
   ) : null;
 
@@ -820,10 +835,11 @@ export default function DashboardPage() {
       data-testid="dashboard-disclosures"
     >
       <summary className={home.accordionSummary}><span>Important disclosures</span>{accordionChevron}</summary>
-      <div className={home.accordionContent} ref={mountRateAttribution}>
+      <div className={home.accordionContent}>
         <PolicyDisclosure
           context={syntheticJourneyActive ? "synthetic-research" : "default"}
         />
+        {syntheticJourneyActive && !exampleActive && referenceProvenance ? <RateAttribution /> : null}
       </div>
     </details>
   );

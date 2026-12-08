@@ -1,3 +1,4 @@
+import { useReferenceRateFixture } from './helpers/reference-rate';
 import { expect, test, type Page } from '@playwright/test';
 
 const home = '/dashboard-synthetic-journey';
@@ -28,6 +29,7 @@ test.beforeEach(async ({ context }) => {
 });
 
 test('research baseline: navigation, dialog focus, currency and event reconciliation preserve financial state', async ({ page }, testInfo) => {
+  await useReferenceRateFixture(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await seed(page);
   const before = await financialState(page);
@@ -45,13 +47,13 @@ test('research baseline: navigation, dialog focus, currency and event reconcilia
   const dialog = page.getByRole('dialog', { name: 'Currency context', exact: true });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByTestId('currency-rate-card')).toContainText('$300.00');
-  await expect(dialog.getByTestId('currency-rate-figure')).toHaveText('≈ ZMW 8,100.00');
+  await expect(dialog.getByTestId('currency-rate-figure')).toHaveText('≈ ZMW 6,347.28');
   await page.screenshot({ path: testInfo.outputPath('currency-390.png') });
   await page.setViewportSize({ width: 458, height: 956 });
   await page.screenshot({ path: testInfo.outputPath('currency-reference.png') });
   await page.setViewportSize({ width: 390, height: 844 });
   await dialog.getByText('How this is calculated', { exact: true }).click();
-  await expect(dialog).toContainText('Your US dollar amount is multiplied by each example rate and rounded to two decimal places.');
+  await expect(dialog).toContainText('Each US dollar amount is converted at that rate.');
   await dialog.getByText('How this is calculated', { exact: true }).focus();
   await page.keyboard.press('Tab');
   await expect(dialog.getByRole('button', { name: 'Back to Home' })).toBeFocused();
@@ -61,7 +63,7 @@ test('research baseline: navigation, dialog focus, currency and event reconcilia
   await expect(dialog).not.toBeVisible();
   await expect(trigger).toBeFocused();
   await page.getByRole('combobox', { name: 'Display currency for this simulation' }).selectOption('KES');
-  await expect(page.getByTestId('local-balance')).toContainText('KES 39,000.00');
+  await expect(page.getByTestId('local-balance')).toContainText('KES 39,055.47');
   expect(await financialState(page)).toEqual(before);
   await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Activity', exact: true }).click();
   await expect(page).toHaveURL(/activity\?journey=class-a-val-002/);
@@ -172,6 +174,7 @@ test('Shared baseline supports both journeys while preserving query-route eligib
 });
 
 test('research Home, Activity and dialog reflow at narrow/enlarged and desktop widths', async ({ page }, testInfo) => {
+  await useReferenceRateFixture(page);
   await seed(page);
   for (const width of [320, 390, 1280]) {
     await page.setViewportSize({ width, height: 900 });

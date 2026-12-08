@@ -1,10 +1,10 @@
-import { assertAmountSourceReversal } from './journey-amount-preservation';
 // @vitest-environment jsdom
+import { assertAmountSourceReversal } from './journey-amount-preservation';
 import React from 'react';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { act, cleanup, render, screen, within } from '@testing-library/react';
+import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
 (globalThis as typeof globalThis & { React: typeof React }).React = React;
@@ -21,20 +21,23 @@ import * as lastVisit from '../lib/state/last-visit';
 import { DANIEL_HOME_READ } from '../lib/state/daniel-home-fixture';
 import { SARAH_HOME_READ } from '../lib/state/sarah-home-fixture';
 import { SYNTHETIC_JOURNEY_EXAMPLES } from '../lib/state/synthetic-journey';
-import { SIMULATION_DISPLAY_CURRENCIES, SIMULATION_DISPLAY_ESTIMATE_CAPTION, formatSimulationDisplayFigure, getSimulationDisplayRate } from '../lib/state/simulation-display-currency';
+import { SIMULATION_DISPLAY_CURRENCIES, SIMULATION_DISPLAY_ESTIMATE_CAPTION, getSimulationDisplayRate } from '../lib/state/simulation-display-currency';
+
+import { dailyRateLine, REFERENCE_RATE_NOW, REFERENCE_RATE_RESPONSE } from '../tests-e2e/helpers/reference-rate';
 
 const source = (path: string) => readFileSync(resolve(__dirname, '..', path), 'utf8');
 const digest = (value: string) => createHash('sha256').update(value).digest('hex');
 const ROUTES = ['/dashboard-synthetic-journey', '/dashboard?journey=class-a-val-002'];
 const OPTIONS = ['Your own simulation', "Daniel's reserve", "Sarah's course fee"];
 const ENGINE_RATE = 'Example rate: ZMW 27 per US dollar. Not a live rate.';
-const RATE = 'Example rate: 1 USD = 27.00 ZMW. Not a live rate.';
+const CAPTION = 'Shown at the daily rate for 4 December 2026.';
 const NOW = Date.parse('2026-10-15T00:00:00Z');
 const row = (type: Tx['type'], amount: number, at: number, status: Tx['status'] = 'settled'): Tx => ({
   txn_ref: `${type}-${at}`, type, status, amount_usd: amount, amount_zmw: amount * 20, fx_rate: 20, created_at: at, updated_at: at,
 });
 async function home(example = 'own', route = ROUTES[0], rows = [row('deposit', 800, 1000)]) {
   cleanup();
+  vi.setSystemTime(example === 'own' && route !== '/dashboard' ? REFERENCE_RATE_NOW : NOW);
   const url = new URL(`${route}${route.includes('?') ? '&' : '?'}example=${example}`, 'http://localhost');
   window.history.replaceState(null, '', url.pathname + url.search);
   vi.mocked(usePathname).mockReturnValue(url.pathname);
@@ -51,6 +54,10 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(NOW);
   vi.stubGlobal('matchMedia', () => ({ matches: true }));
   localStorage.clear(); sessionStorage.clear();
+  vi.stubGlobal('fetch', vi.fn<typeof fetch>(async resource => {
+    if (resource !== '/api/live-rate') throw new Error('Unexpected request in daily-rate test');
+    return Response.json(REFERENCE_RATE_RESPONSE);
+  }));
 });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.useRealTimers(); });
 
@@ -61,8 +68,8 @@ test('T1 each-figure-renders-once on all three real Homes', async () => {
     main.querySelector('label[for="dashboard-example-picker"]')?.parentElement?.remove();
     main.querySelectorAll('details:not([open]), .sr-only, [aria-hidden="true"]').forEach(n => n.remove());
     const usd = example === 'sarah' ? '$1,000.00' : '$800.00';
-    const local = example === 'sarah' ? '≈ ZMW 5,999.94' : '≈ ZMW 21,600.00';
-    for (const figure of [usd, local, example === 'own' ? RATE : ENGINE_RATE]) expect(main.textContent!.split(figure).length - 1, `${example}: ${figure}`).toBe(1);
+    const local = example === 'sarah' ? '≈ ZMW 5,999.94' : example === 'own' ? '≈ ZMW 16,926.07' : '≈ ZMW 21,600.00';
+    for (const figure of [usd, local, example === 'own' ? dailyRateLine('ZMW') : ENGINE_RATE]) expect(main.textContent!.split(figure).length - 1, `${example}: ${figure}`).toBe(1);
   }
 });
 test('T2 shared-component-used-by-all-three and T3 caption-constant', async () => {
@@ -71,7 +78,7 @@ test('T2 shared-component-used-by-all-three and T3 caption-constant', async () =
     const hero = view.container.querySelector('[data-component="HomeHero"]');
     expect(hero, `${example} must use HomeHero`).not.toBeNull();
     expect(hero!.querySelectorAll('[data-component="LocalFigure"]')).toHaveLength(1);
-    expect(hero!.querySelector('[data-component="LocalFigure"]')!.textContent).toContain(SIMULATION_DISPLAY_ESTIMATE_CAPTION);
+    expect(hero!.querySelector('[data-component="LocalFigure"]')!.textContent).toContain(example === 'own' ? CAPTION : SIMULATION_DISPLAY_ESTIMATE_CAPTION);
     expect(view.container.querySelectorAll('[data-component="RateLine"]')).toHaveLength(1);
   }
   for (const file of ['HomeHero', 'DanielExampleHome', 'SarahExampleHome']) {
@@ -84,9 +91,10 @@ test('T4 own-simulation rate form is pinned separately from Engine prose', async
   expect(existsSync(path), 'shared rate rendering is absent').toBe(true);
   const modulePath = '../app/(app)/dashboard/RateLine';
   const { formatExampleRateLine } = await import(modulePath);
-  expect(formatExampleRateLine('ZMW', getSimulationDisplayRate('ZMW'))).toBe(RATE);
+  expect(formatExampleRateLine('ZMW', getSimulationDisplayRate('ZMW'))).toBe('Example rate: 1 USD = 27.00 ZMW. Not a live rate.');
 
-  await home(); expect(screen.getByText(RATE, { exact: true })).toBeDefined();
+  const view = await home();
+  expect(view.container.querySelector('[data-component="RateLine"]')?.textContent).toBe(dailyRateLine('ZMW'));
 });
 test('T4 Engine rate prose remains byte-identical for both independent examples', () => {
   expect(DANIEL_HOME_READ.explanation.rateAssumption).toBe(ENGINE_RATE);
@@ -149,7 +157,7 @@ test('T8 F5 negative-pending retains accepted signed USD and local figures', asy
   const view = await home('own', ROUTES[0], rows);
   expect(useLedgerStore.getState().transactions).toEqual(rows);
   expect(screen.getByTestId('usd-balance').textContent).toBe('$-25.00');
-  expect(screen.getByTestId('local-balance-figure').textContent).toBe('≈ ZMW -675.00');
+  expect(screen.getByTestId('local-balance-figure').textContent).toBe('≈ ZMW -528.94');
   expect(view.container.querySelector('[data-component="HomeHero"]')).not.toBeNull();
 });
 test('T8 F5 negative-historical-animation retains the current interpolation and sign', async () => {
@@ -163,11 +171,11 @@ test('T8 F5 negative-historical-animation retains the current interpolation and 
   const view = await home('own', ROUTES[0], rows);
   expect(useLedgerStore.getState().transactions).toEqual(rows);
   expect(screen.getByTestId('usd-balance').textContent).toBe('$-100.00');
-  expect(screen.getByTestId('local-balance-figure').textContent).toBe('≈ ZMW -2,700.00');
+  expect(screen.getByTestId('local-balance-figure').textContent).toBe('≈ ZMW -2,115.76');
   // Existing cubic easing at progress .25, without replacing page arithmetic.
   await act(async () => { frames.shift()!(600 * (1 - Math.cbrt(0.75))); });
   expect(screen.getByTestId('usd-balance').textContent).toBe('$-50.00');
-  expect(screen.getByTestId('local-balance-figure').textContent).toBe('≈ ZMW -1,350.00');
+  expect(screen.getByTestId('local-balance-figure').textContent).toBe('≈ ZMW -1,057.88');
   await act(async () => { frames.shift()!(600); });
   expect(screen.getByTestId('usd-balance').textContent).toBe('$100.00');
   expect(view.container.querySelector('[data-component="HomeHero"]')).not.toBeNull();
@@ -195,15 +203,17 @@ test('T10 preservation: immutable default/live text at and above grouping thresh
   expect(results).toEqual(PRE_GREEN_HOME_TEXT);
 });
 test('T11 own-sim-rate-line-all-currencies from the unedited registry', async () => {
-  const locked = ['Example rate: 1 USD = 27.00 ZMW. Not a live rate.', 'Example rate: 1 USD = 130.00 KES. Not a live rate.', 'Example rate: 1 USD = 1,500.00 NGN. Not a live rate.', 'Example rate: 1 USD = 15.00 GHS. Not a live rate.', 'Example rate: 1 USD = 56.00 PHP. Not a live rate.'];
+  const locked = ['16,926.07', '104,147.93', '1,092,938.58', '9,514.05', '51,307.64'];
   for (const [index, { code }] of SIMULATION_DISPLAY_CURRENCIES.entries()) {
     localStorage.setItem('hedgr.simulation.display-currency', code); const view = await home();
-    expect(within(view.container).getAllByText(locked[index], { exact: true })).toHaveLength(1);
-    expect(screen.getByTestId('local-balance-figure').textContent).toBe(formatSimulationDisplayFigure(800, code));
+    const rateLines = view.container.querySelectorAll('[data-component="RateLine"]');
+    expect(rateLines).toHaveLength(1);
+    expect(rateLines[0].textContent).toBe(dailyRateLine(code));
+    expect(screen.getByTestId('local-balance-figure').textContent).toBe(`≈ ${code} ${locked[index]}`);
   }
   const rate = source('app/(app)/dashboard/RateLine.tsx');
   expect(rate).not.toMatch(/\b(?:27|130|1500|15|56)\b/);
-  expect(source('app/(app)/dashboard/page.tsx')).toMatch(/getSimulationDisplayRate\(displayCurrency\)/);
+  expect(source('app/(app)/dashboard/page.tsx')).toMatch(/provenanceOf\(referenceRate, displayCurrency\)/);
 });
 
 const ENGINE_BASELINE_BLOBS: Record<string, string> = {

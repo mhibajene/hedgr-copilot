@@ -1,3 +1,4 @@
+import { REFERENCE_RATE_NOW, useReferenceRateFixture } from './helpers/reference-rate';
 import { expect, test, type Page } from '@playwright/test';
 import { LAST_VISIT_STORAGE_KEY } from '../lib/state/last-visit';
 import { SIMULATION_DISPLAY_CURRENCIES } from '../lib/state/simulation-display-currency';
@@ -223,14 +224,15 @@ test('Home after the first deposit offers Simulate a withdrawal on either route'
 });
 
 const estimateAmounts: Record<string, string> = {
-  ZMW: '12,960.00',
-  KES: '62,400.00',
-  NGN: '720,000.00',
-  GHS: '7,200.00',
-  PHP: '26,880.00',
+  ZMW: '10,155.64',
+  KES: '62,488.76',
+  NGN: '655,763.15',
+  GHS: '5,708.43',
+  PHP: '30,784.58',
 };
 
 test('hero caption sits under the local figure for every display currency', async ({ page }) => {
+  await useReferenceRateFixture(page);
   test.setTimeout(180_000);
   await loginJourney(page);
   await seed(page, [deposit(500, 1000), withdraw(20, 2000)]);
@@ -248,9 +250,7 @@ test('hero caption sits under the local figure for every display currency', asyn
       await applyTextSize(page, viewport.text);
       const figure = page.getByTestId('local-balance-figure');
       const caption = page.getByTestId('local-balance-caption');
-      await expect(page.getByTestId('local-balance')).toHaveText(
-        `≈ ${currency.code} ${estimateAmounts[currency.code]} Example figure, not a quote`
-      );
+      await expect(figure).toHaveText(`≈ ${currency.code} ${estimateAmounts[currency.code]}`);
       const figureBox = (await figure.boundingBox())!;
       const captionBox = (await caption.boundingBox())!;
       expect(captionBox.y).toBeGreaterThanOrEqual(figureBox.y + figureBox.height - 1);
@@ -292,6 +292,7 @@ test('Home axis does not imply time on either route', async ({ page }) => {
 });
 
 test('Home layout holds across routes states currencies and text size', async ({ page }) => {
+  await useReferenceRateFixture(page);
   test.setTimeout(240_000);
   await login(page, 'home-small-fixes-layout@hedgr.test');
   const states = {
@@ -407,7 +408,8 @@ const B_ROUTES = ['/dashboard-synthetic-journey', '/dashboard?journey=class-a-va
 
 test('Own-simulation card and caption reflow at root200', async ({ page }, testInfo) => {
   test.setTimeout(240_000);
-  await page.clock.install({ time: new Date(2026, 9, 13, 12) });
+  await page.clock.install({ time: REFERENCE_RATE_NOW });
+  await useReferenceRateFixture(page);
   await loginJourney(page);
   const today = new Date(2026, 9, 13, 10).getTime();
   const yesterday = new Date(2026, 9, 12, 10).getTime();
@@ -422,7 +424,7 @@ test('Own-simulation card and caption reflow at root200', async ({ page }, testI
           await applyTextSize(page, viewport.text);
           const card = page.getByTestId('dashboard-current-status');
           await expect(card).toContainText(JOURNEY_ATTRIBUTION);
-          await expect(page.getByTestId('local-balance-caption')).toHaveText('Example figure, not a quote');
+          await expect(page.getByTestId('local-balance-caption')).toHaveText('Shown at the daily rate for 4 December 2026.');
           await expect(card).toContainText(state === 'no-change' ? 'No changes since your last visit' : 'included in the balance above.');
           for (const region of [card, page.getByTestId('local-balance'), page.getByTestId('dashboard-simulation-utilities')]) {
             expect(await region.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);

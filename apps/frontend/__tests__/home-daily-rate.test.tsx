@@ -1,8 +1,11 @@
 // @vitest-environment jsdom
 import React from 'react';
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import snapshot from './fixtures/reference-rate-snapshot.json';
+import { FROZEN_RESEARCH_RATE } from '../lib/live-rate/frozen-research-rate';
 import DashboardPage from '../app/(app)/dashboard/page';
 import { useLedgerStore } from '../lib/state/ledger';
 import { setSimulationDisplayCurrency } from '../lib/state/simulation-display-currency';
@@ -79,12 +82,13 @@ test.each(table)('H1 own $code hero uses the recorded daily rate with provenance
   await waitFor(() => expect(screen.getByTestId('local-balance-figure').textContent).toBe(figure));
   expect(screen.queryByText(`≈ ${code} ${fixed}`, { exact: true })).toBeNull();
   expect(screen.getByTestId('dashboard-balance').textContent).toContain('Shown at the daily rate for 4 December 2026.');
-  expect(screen.getByRole('link', { name: 'Rates By Exchange Rate API' }).getAttribute('href')).toBe('https://www.exchangerate-api.com');
+  expect(within(screen.getByText(/a central-bank rate or a quote/)).getByRole('link', { name: 'Rates By Exchange Rate API' }).getAttribute('href')).toBe('https://www.exchangerate-api.com');
 });
 
 test('H4c own Home never renders a fixed example figure or rate', async () => {
   const view = render(<DashboardPage />);
   expect(screen.getByTestId('usd-balance').textContent).toBe('$5.00');
+  await screen.findByText(/a central-bank rate or a quote/);
   for (const { code, fixed, rate } of table) {
     act(() => setSimulationDisplayCurrency(code));
     const balance = screen.getByTestId('dashboard-balance').textContent;
@@ -92,4 +96,34 @@ test('H4c own Home never renders a fixed example figure or rate', async () => {
     expect.soft(balance, `${code} hero`).not.toContain(`≈ ${code} ${fixed}`);
     expect.soft(glance, `${code} glance`).not.toContain(`1 USD = ${rate} ${code}`);
   }
+});
+
+test('H5c frozen research rate matches all five values and the snapshot date', () => {
+  expect(FROZEN_RESEARCH_RATE).toEqual({
+    mode: 'frozen', provider: 'ExchangeRate-API', rates: snapshot.rates, asOf: asOf.toISOString(),
+  });
+});
+
+const source = (path: string) => readFileSync(resolve(__dirname, '..', path), 'utf8');
+
+test('H7 own route code supplies only reference rates to its figures', () => {
+  const dashboard = source('app/(app)/dashboard/page.tsx');
+  const deposit = source('app/(app)/deposit/page.tsx');
+  const withdraw = source('app/(app)/withdraw/page.tsx');
+  const fixed = /\b(?:getSimulationDisplayRate|formatSimulationDisplayFigure|formatSimulationDisplayEstimate|getSyntheticJourneyRate|ZMW_EXAMPLE_RATES)\b/;
+  for (const route of [deposit, withdraw]) expect(route).not.toMatch(fixed);
+  const ownHome = dashboard
+    .replace('getSimulationDisplayRate, setSimulationDisplayCurrency', 'setSimulationDisplayCurrency')
+    .replace("usdAmount={DANIEL_HOME_READ.declaredHolding.amount}\n      currency=\"ZMW\"\n      latestDisplayRate={getSimulationDisplayRate('ZMW')}", '');
+  expect(ownHome).not.toMatch(fixed);
+  expect(dashboard).toMatch(/<HomeHero[\s\S]*?ownSimulation[\s\S]*?referenceRate=\{referenceRate\}/);
+  expect(dashboard).toMatch(/<CurrencyInsight[\s\S]*?referenceRate=\{referenceRate\}/);
+
+  const hero = source('app/(app)/dashboard/HomeHero.tsx');
+  expect(hero).toContain('computeOwnFigure(usdAmount, currency, referenceRate)');
+  expect(hero).toMatch(/\{ownSimulation \? <>[\s\S]*?<\/> : <>\s*<span data-testid="local-balance-figure">\{formatSimulationDisplayFigure/);
+
+  const insight = source('app/(app)/dashboard/CurrencyInsight.tsx');
+  expect(insight).toContain('referenceRate ? computeOwnFigure(usdAmount, currency, referenceRate, delta)');
+  expect(insight).toMatch(/const selectedRate = referenceRate\s*\?[\s\S]*?: currency === 'ZMW' \? ZMW_EXAMPLE_RATES/);
 });

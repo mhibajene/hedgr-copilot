@@ -1,3 +1,4 @@
+import { useReferenceRateFixture } from './helpers/reference-rate';
 import { assertAmountSourceReversal } from '../__tests__/journey-amount-preservation';
 import { expect, test, type Page } from '@playwright/test';
 import { createHash } from 'node:crypto';
@@ -35,6 +36,7 @@ function study(url: URL) {
 }
 for (const width of [1440, 390]) {
   test(`RELEASE-GATE-FIX-002 T1 breadth-first study and product anchors ${width}`, async ({ page }, testInfo) => {
+    await useReferenceRateFixture(page);
     test.setTimeout(180_000); await page.setViewportSize({ width, height: 1000 }); await seed(page);
     const queue = ['/orientation?study=stability-scenarios', HOME, `/deposit?${SCENARIO}`, `/withdraw?${SCENARIO}`, `/dashboard?${SCENARIO}`, `/activity?${SCENARIO}`, `/settings?${SCENARIO}`];
     const visited = new Set<string>(); const escapes: string[] = []; const anchors: string[] = [];

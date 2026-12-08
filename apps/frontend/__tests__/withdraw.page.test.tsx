@@ -115,6 +115,18 @@ import { resolve } from 'node:path';
 import { DANIEL_FIXTURE_RATE_ZMW_PER_USD } from '../lib/engine/daniel-read';
 import { SIMULATION_DISPLAY_CURRENCIES } from '../lib/state/simulation-display-currency';
 
+import { REFERENCE_RATE_NOW, REFERENCE_RATE_RESPONSE } from '../tests-e2e/helpers/reference-rate';
+
+function stubDailyRate() {
+  sessionStorage.clear();
+  localStorage.removeItem('hedgr:reference-rate-last-known');
+  vi.setSystemTime(REFERENCE_RATE_NOW);
+  vi.stubGlobal('fetch', vi.fn<typeof fetch>(async resource => {
+    if (resource !== '/api/live-rate') throw new Error('Unexpected request in daily-rate test');
+    return Response.json(REFERENCE_RATE_RESPONSE);
+  }));
+}
+
 const ORIGINAL_CI = process.env.CI;
 const ORIGINAL_NODE_ENV = process.env.NODE_ENV;
 const ORIGINAL_APP_ENV = process.env.NEXT_PUBLIC_APP_ENV;
@@ -127,6 +139,7 @@ afterEach(() => {
   withdrawStateMocks.fail.mockClear();
   vi.mocked(withdrawMock.status).mockResolvedValue('PENDING');
   vi.useRealTimers();
+  vi.unstubAllGlobals();
   vi.mocked(useSearchParams).mockReturnValue(new URLSearchParams() as ReturnType<typeof useSearchParams>);
   vi.unstubAllEnvs();
   if (ORIGINAL_CI === undefined) {
@@ -501,6 +514,7 @@ describe('WithdrawPage CLASS-A-VAL-002 primary condition', () => {
     vi.stubEnv('NEXT_PUBLIC_AUTH_MODE', 'mock');
     vi.stubEnv('NEXT_PUBLIC_FX_MODE', 'stub');
     vi.useFakeTimers();
+    stubDailyRate();
     vi.mocked(useSearchParams).mockReturnValue(
       new URLSearchParams('journey=class-a-val-002') as ReturnType<typeof useSearchParams>,
     );
@@ -649,7 +663,7 @@ describe('WithdrawPage CLASS-A-VAL-002 primary condition', () => {
       /what would remain in the simulated balance/i,
     );
     expect(screen.getByTestId('withdraw-fx-block').textContent).toContain(
-      `1 USD = ${DANIEL_FIXTURE_RATE_ZMW_PER_USD.toFixed(2)} ZMW`,
+      '1 USD = 21.16 ZMW',
     );
     fireEvent.change(screen.getByLabelText('Amount to simulate (USD)'), {
       target: { value: '1' },
@@ -704,12 +718,13 @@ describe('D-132 selected simulation withdrawal estimate', () => {
   });
 
   test.each([
-    ['ZMW', DANIEL_FIXTURE_RATE_ZMW_PER_USD, '135.00'], ['KES', 130, '650.00'], ['NGN', 1500, '7,500.00'],
-    ['GHS', 15, '75.00'], ['PHP', 56, '280.00'],
+    ['ZMW', '21.16', '105.79'], ['KES', '130.18', '650.92'], ['NGN', '1,366.17', '6,830.87'],
+    ['GHS', '11.89', '59.46'], ['PHP', '64.13', '320.67'],
   ])('%s estimate retains USD input, balance limit and withdrawal amount', async (currency, rate, estimate) => {
     vi.stubEnv('NEXT_PUBLIC_AUTH_MODE', 'mock');
     vi.stubEnv('NEXT_PUBLIC_FX_MODE', 'stub');
     vi.useFakeTimers();
+    stubDailyRate();
     vi.mocked(withdrawMock.createWithdraw).mockClear();
     localStorage.setItem('hedgr.simulation.display-currency', currency);
     vi.mocked(useSearchParams).mockReturnValue(new URLSearchParams('journey=class-a-val-002') as ReturnType<typeof useSearchParams>);
@@ -717,8 +732,8 @@ describe('D-132 selected simulation withdrawal estimate', () => {
     vi.mocked(useLatestFx).mockReturnValue({ status: 'error', retry: vi.fn() });
     render(<WithdrawPage />);
     await act(async () => { await vi.advanceTimersByTimeAsync(350); });
-    expect(screen.getByTestId('withdraw-fx-block').textContent).toContain(`1 USD = ${rate.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency}`);
-    expect(screen.getByTestId('withdraw-local-estimate').textContent).toBe(`≈ ${currency} ${estimate} Example figure, not a quote`);
+    expect(screen.getByTestId('withdraw-fx-block').textContent).toContain(`1 USD = ${rate} ${currency}`);
+    expect(screen.getByTestId('withdraw-local-estimate').textContent).toBe(`≈ ${currency} ${estimate} Estimate at the daily rate for 4 December 2026.`);
     const amount = screen.getByLabelText('Amount to simulate (USD)');
     fireEvent.change(amount, { target: { value: '6' } });
     expect((screen.getByRole('button', { name: 'Confirm' }) as HTMLButtonElement).disabled).toBe(true);
@@ -730,11 +745,12 @@ describe('D-132 selected simulation withdrawal estimate', () => {
   });
 });
 
-describe('§359 synthetic withdrawal estimate at the Engine fixture', () => {
-  test('shows synthetic withdrawal ZMW estimates at the Engine fixture while preserving USD and lifecycle semantics', async () => {
+describe('§359 synthetic withdrawal estimate with a daily rate', () => {
+  test('shows synthetic withdrawal ZMW estimates at the daily rate while preserving USD and lifecycle semantics', async () => {
     vi.stubEnv('NEXT_PUBLIC_AUTH_MODE', 'mock');
     vi.stubEnv('NEXT_PUBLIC_FX_MODE', 'stub');
     vi.useFakeTimers();
+    stubDailyRate();
     vi.mocked(withdrawMock.createWithdraw).mockClear();
     localStorage.setItem('hedgr.simulation.display-currency', 'ZMW');
     vi.mocked(useSearchParams).mockReturnValue(new URLSearchParams('journey=class-a-val-002') as ReturnType<typeof useSearchParams>);
@@ -742,8 +758,8 @@ describe('§359 synthetic withdrawal estimate at the Engine fixture', () => {
     vi.mocked(useLatestFx).mockReturnValue({ status: 'error', retry: vi.fn() });
     render(<WithdrawPage />);
     await act(async () => { await vi.advanceTimersByTimeAsync(350); });
-    expect(screen.getByTestId('withdraw-fx-block').textContent).toContain('1 USD = 27.00 ZMW');
-    expect(screen.getByTestId('withdraw-local-estimate').textContent).toBe('≈ ZMW 135.00 Example figure, not a quote');
+    expect(screen.getByTestId('withdraw-fx-block').textContent).toContain('1 USD = 21.16 ZMW');
+    expect(screen.getByTestId('withdraw-local-estimate').textContent).toBe('≈ ZMW 105.79 Estimate at the daily rate for 4 December 2026.');
     const amount = screen.getByLabelText('Amount to simulate (USD)');
     fireEvent.change(amount, { target: { value: '6' } });
     expect((screen.getByRole('button', { name: 'Confirm' }) as HTMLButtonElement).disabled).toBe(true);

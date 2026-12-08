@@ -1,3 +1,4 @@
+import { DAILY_RATE, dailyRateLine, useReferenceRateFixture } from './helpers/reference-rate';
 import { expect, test, type Page, type Locator } from '@playwright/test';
 const NOW = Date.parse('2026-10-15T00:00:00Z');
 async function seed(page: Page, count: number, currency = 'ZMW') {
@@ -43,12 +44,15 @@ for (const width of [320, 390, 1440]) {
   });
 }
 test('JOURNEY-REVIEW-001 all existing grouped own rates and journey previews retain receipt rows', async ({ page }) => {
-  for (const [code, rate] of [['ZMW', '27.00'], ['KES', '130.00'], ['NGN', '1,500.00'], ['GHS', '15.00'], ['PHP', '56.00']]) {
-    await seed(page, 1, code); await page.goto('/dashboard-synthetic-journey'); await expect(page.locator('[data-component="RateLine"]')).toHaveText(`Example rate: 1 USD = ${rate} ${code}. Not a live rate.`);
+  await useReferenceRateFixture(page);
+  for (const code of ['ZMW', 'KES', 'NGN', 'GHS', 'PHP'] as const) {
+    await seed(page, 1, code); await page.goto('/dashboard-synthetic-journey'); await expect(page.locator('[data-component="RateLine"]')).toHaveText(dailyRateLine(code));
     for (const route of ['deposit', 'withdraw']) {
       await seed(page, 1, code); await page.goto(`/${route}?journey=class-a-val-002`);
-      await expect(page.getByTestId(`${route}-fx-block`)).toHaveText(`Example rate: 1 USD = ${rate} ${code}. Not a live rate.`);
-      expect((await page.locator('main').innerText()).split('Not a live rate.')).toHaveLength(2);
+      const block = page.getByTestId(`${route}-fx-block`);
+      await expect(block).toContainText(`1 USD = ${DAILY_RATE[code]} ${code}`);
+      await expect(block).not.toContainText('Example rate');
+      expect(((await page.locator('main').innerText()).match(/Not a live rate/g) ?? [])).toHaveLength(1);
     }
   }
 });

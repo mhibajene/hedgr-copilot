@@ -1,3 +1,4 @@
+import { dailyRateLine, useReferenceRateFixture } from './helpers/reference-rate';
 import { assertAmountSourceReversal } from '../__tests__/journey-amount-preservation';
 import { createHash } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
@@ -8,7 +9,7 @@ const ROUTES = ['/dashboard-synthetic-journey', '/dashboard?journey=class-a-val-
 const OPTIONS = ['Your own simulation', "Daniel's reserve", "Sarah's course fee"];
 const CAPTION = 'Example figure, not a quote';
 const ENGINE_RATE = 'Example rate: ZMW 27 per US dollar. Not a live rate.';
-const RATE = 'Example rate: 1 USD = 27.00 ZMW. Not a live rate.';
+const DAILY_CAPTION = 'Shown at the daily rate for 4 December 2026.';
 const NOW = Date.parse('2026-10-15T00:00:00Z');
 const row = (type: 'deposit' | 'withdrawal', amount: number, at: number, status = 'settled') => ({
   txn_ref: `${type}-${at}`, type, status, amount_usd: amount, amount_zmw: amount * 20, fx_rate: 20, created_at: at, updated_at: at,
@@ -30,6 +31,7 @@ async function seed(page: Page, rows = [row('deposit', 800, 1000)], since: numbe
 }
 const url = (route: string, example: string) => `${route}${route.includes('?') ? '&' : '?'}example=${example}`;
 for (const width of [390, 1440]) test(`T1 T2 T3 T7: real journey cohesion at ${width}`, async ({ page }) => {
+  await useReferenceRateFixture(page);
   await page.setViewportSize({ width, height: 1000 });
   for (const route of ROUTES) for (const [index, example] of ['own', 'daniel', 'sarah'].entries()) {
     await seed(page); await page.goto(url(route, example));
@@ -42,19 +44,23 @@ for (const width of [390, 1440]) test(`T1 T2 T3 T7: real journey cohesion at ${w
     if (example === 'sarah') {
       await expect(hero).toContainText('$222.22 USD');
       await expect(hero.locator('[data-component="LocalFigure"]')).toHaveText(`≈ ZMW 5,999.94 ${CAPTION}`);
+    } else if (example === 'own') {
+      await expect(hero.locator('[data-component="LocalFigure"]')).toHaveText(`≈ ZMW 16,926.07 ${DAILY_CAPTION}`);
+      await expect(hero.getByText(DAILY_CAPTION, { exact: true })).toBeVisible();
     } else {
       await expect(hero.locator('[data-component="LocalFigure"]')).toHaveText(`≈ ZMW 21,600.00 ${CAPTION}`);
       await expect(hero.getByText(CAPTION, { exact: true })).toBeVisible();
     }
     await expect(page.locator('[data-component="RateLine"]')).toHaveCount(1);
-    await expect(page.getByText(example === 'own' ? RATE : ENGINE_RATE, { exact: true })).toBeVisible();
+    if (example === 'own') await expect(page.locator('[data-component="RateLine"]')).toHaveText(dailyRateLine('ZMW'));
+    else await expect(page.getByText(ENGINE_RATE, { exact: true })).toBeVisible();
     const text = await page.locator('main').evaluate(main => {
       const clone = main.cloneNode(true) as HTMLElement;
       clone.querySelector('label[for="dashboard-example-picker"]')?.parentElement?.remove();
       clone.querySelectorAll('dialog:not([open]), details:not([open]), .sr-only, [aria-hidden="true"]').forEach(n => n.remove());
       return clone.textContent!;
     });
-    for (const figure of [example === 'sarah' ? '$1,000.00' : '$800.00', example === 'sarah' ? '≈ ZMW 5,999.94' : '≈ ZMW 21,600.00', example === 'own' ? RATE : ENGINE_RATE]) expect(text.split(figure).length - 1, figure).toBe(1);
+    for (const figure of [example === 'sarah' ? '$1,000.00' : '$800.00', example === 'sarah' ? '≈ ZMW 5,999.94' : example === 'own' ? '≈ ZMW 16,926.07' : '≈ ZMW 21,600.00', example === 'own' ? dailyRateLine('ZMW') : ENGINE_RATE]) expect(text.split(figure).length - 1, figure).toBe(1);
     if (example !== 'own') {
       const name = example === 'daniel' ? 'Daniel’s reserve' : 'Sarah’s course fee';
       expect(text.split(name).length - 1).toBe(1);
@@ -75,17 +81,18 @@ for (const width of [390, 1440]) test(`T1 T2 T3 T7: real journey cohesion at ${w
   }
 });
 test('T11 one locked own-sim rate for every supported currency', async ({ page }) => {
-  const rates = { ZMW: '27.00', KES: '130.00', NGN: '1,500.00', GHS: '15.00', PHP: '56.00' };
-  for (const [code, rate] of Object.entries(rates)) {
+  await useReferenceRateFixture(page);
+  for (const code of ['ZMW', 'KES', 'NGN', 'GHS', 'PHP'] as const) {
     await seed(page, undefined, null, code); await page.goto(ROUTES[0]);
-    await expect(page.locator('[data-component="RateLine"]')).toHaveText(`Example rate: 1 USD = ${rate} ${code}. Not a live rate.`);
+    await expect(page.locator('[data-component="RateLine"]')).toHaveText(dailyRateLine(code));
     await expect(page.getByTestId('local-balance-figure')).toContainText(`≈ ${code} `);
   }
 });
 test('F5 negative-pending and negative-historical-animation use accepted persisted state', async ({ page }) => {
+  await useReferenceRateFixture(page);
   await seed(page, [row('deposit', -25, 1000, 'pending')]); await page.goto(ROUTES[0]);
   await expect(page.getByTestId('usd-balance')).toHaveText('$-25.00');
-  await expect(page.getByTestId('local-balance-figure')).toHaveText('≈ ZMW -675.00');
+  await expect(page.getByTestId('local-balance-figure')).toHaveText('≈ ZMW -528.94');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await seed(page, [row('withdrawal', 100, 1000), row('deposit', 200, 3000)], 2000);
   await page.addInitScript(() => {
@@ -97,11 +104,11 @@ test('F5 negative-pending and negative-historical-animation use accepted persist
   });
   await page.goto(ROUTES[0]);
   await expect(page.getByTestId('usd-balance')).toHaveText('$-100.00');
-  await expect(page.getByTestId('local-balance-figure')).toHaveText('≈ ZMW -2,700.00');
+  await expect(page.getByTestId('local-balance-figure')).toHaveText('≈ ZMW -2,115.76');
   // Advance actual page easing; do not substitute ledger/projection/interpolation.
   await page.evaluate(() => (window as typeof window & { cohesionFrame: (elapsed: number) => void }).cohesionFrame(600 * (1 - Math.cbrt(0.75))));
   await expect(page.getByTestId('usd-balance')).toHaveText('$-50.00');
-  await expect(page.getByTestId('local-balance-figure')).toHaveText('≈ ZMW -1,350.00');
+  await expect(page.getByTestId('local-balance-figure')).toHaveText('≈ ZMW -1,057.88');
   await page.evaluate(() => (window as typeof window & { cohesionFrame: (elapsed: number) => void }).cohesionFrame(600));
   await expect(page.getByTestId('usd-balance')).toHaveText('$100.00');
   await expect(page.locator('[data-component="HomeHero"]')).toHaveCount(1);
@@ -111,6 +118,35 @@ test.describe('protected route preservation', () => {
   test('T10 preservation: protected route text is pinned before green', async ({ page }, info) => {
     const baseline: Record<string, string> = {};
     const text: Record<string, string> = {};
+    const originalRate = 'Example rate: 1 USD = 27.00 ZMW. Not a live rate.';
+    const withdrawAmounts = new Map([
+      ['first', '27,000.00'], ['one', '32,544.99'], ['several', '32,409.99'], ['no-change', '32,544.99'],
+    ]);
+    const reverseRenderedRateText = (route: string, state: string, rendered: string) => {
+      let replacements: [string, string][];
+      if (route === '/deposit?journey=class-a-val-002') {
+        replacements = [
+          ["The daily rate isn't available right now, so this deposit is entered in US dollars.", originalRate],
+          ['Amount to simulate (USD)', 'Amount to simulate (ZMW)'],
+          ['The simulation shows USD 100.00 as +$100.00.', 'The simulation shows ZMW 100.00 as +$3.70.'],
+        ];
+      } else if (route === '/withdraw?journey=class-a-val-002') {
+        const estimate = withdrawAmounts.get(state);
+        if (!estimate) throw new Error(`Unexpected Withdraw T10 state: ${state}`);
+        replacements = [
+          ["The daily rate isn't available right now. Figures are shown in US dollars only.", originalRate],
+          ['(estimate unavailable)', `≈ ZMW ${estimate} Example figure, not a quote`],
+        ];
+      } else {
+        return rendered;
+      }
+      for (const [after, before] of replacements) {
+        expect(rendered.split(after), `${route}:${state}: ${after}`).toHaveLength(2);
+        rendered = rendered.replace(after, () => before);
+      }
+      return rendered;
+    };
+    const digest = (rendered: string) => createHash('sha256').update(rendered).digest('hex');
     // Complete the login Home's visit/review effects before preparing any fixture.
     await expect.poll(() => page.evaluate(() => localStorage.getItem('hedgr:last-home-visit'))).toBe(String(NOW));
     await expect.poll(() => page.evaluate(() => localStorage.getItem('hedgr:engine-review-snapshot-fingerprint'))).not.toBeNull();
@@ -142,7 +178,14 @@ test.describe('protected route preservation', () => {
         }
         text[`${route}:${state}`] = (await page.locator('main').textContent())!;
         if (route === '/dashboard') text[`${route}:${state}`] = scPreRuntime(text[`${route}:${state}`], SC_HOME_TEXT_EDITS);
-        baseline[`${route}:${state}`] = createHash('sha256').update(text[`${route}:${state}`]).digest('hex');
+        const cell = `${route}:${state}`;
+        baseline[cell] = digest(reverseRenderedRateText(route, state, text[cell]));
+        if (route === '/withdraw?journey=class-a-val-002' || route === '/deposit?journey=class-a-val-002') {
+          const unrelatedEdit = text[cell].replace('Enter an amount', 'Enter another amount');
+          expect(unrelatedEdit).not.toBe(text[cell]);
+          const unrelatedDigest = digest(reverseRenderedRateText(route, state, unrelatedEdit));
+          expect(() => expect(unrelatedDigest).toBe(PRE_GREEN_ROUTE_TEXT[cell])).toThrow();
+        }
       }
     }
     await info.attach('protected-route-text', { body: JSON.stringify({ timezone: 'UTC', now: NOW, text, hashes: baseline }, null, 2), contentType: 'application/json' });

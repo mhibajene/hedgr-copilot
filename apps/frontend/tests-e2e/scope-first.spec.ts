@@ -1,3 +1,4 @@
+import { useReferenceRateFixture } from './helpers/reference-rate';
 import { expect, test, type Page } from '@playwright/test';
 
 const home = '/dashboard-synthetic-journey';
@@ -26,11 +27,13 @@ test.beforeEach(async ({ context }) => {
 
 for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 1024 }]) {
   test(`approved open-balance copy at ${viewport.width}px`, async ({ page }, testInfo) => {
+    await useReferenceRateFixture(page);
     await page.setViewportSize(viewport);
     await seed(page);
     await expect(page.getByTestId('dashboard-balance-scope')).toHaveCount(0);
     await expect(page.getByTestId('dashboard-balance')).toContainText('Simulated Hedgr balance');
-    await expect(page.getByTestId('local-balance')).toHaveText('≈ GHS 45.00 Example figure, not a quote');
+    await expect(page.getByTestId('local-balance')).toContainText('≈ GHS 35.68');
+    await expect(page.getByTestId('local-balance')).not.toContainText('Example figure, not a quote');
     const context = page.getByTestId('dashboard-synthetic-balance-explainer');
     await expect(context).toHaveText('Includes your simulated activity.');
     await expect(page.getByTestId('dashboard-balance')).not.toContainText('Illustrative simulation value only.');
@@ -133,6 +136,7 @@ test('activity context, actions and retained disclosures reflow at 320px and enl
 for (const width of [320, 390, 1280, 1440]) {
   for (const textSize of [100, 200]) {
     test(`mockup amount stays legible at ${width}px and ${textSize}% text`, async ({ page }, testInfo) => {
+      await useReferenceRateFixture(page);
       await page.setViewportSize({ width, height: width < 1024 ? 844 : 1024 });
       await seed(page, true);
       await page.addStyleTag({ content: `html { font-size: ${textSize}%; }` });
@@ -140,7 +144,8 @@ for (const width of [320, 390, 1280, 1440]) {
       const amount = page.getByTestId('usd-balance');
       const estimate = page.getByTestId('local-balance');
       await expect(amount).toHaveText('$253.00');
-      await expect(estimate).toHaveText('≈ GHS 3,795.00 Example figure, not a quote');
+      await expect(estimate).toContainText('≈ GHS 3,008.82');
+      await expect(estimate).not.toContainText('Example figure, not a quote');
       await expect(page.getByRole('combobox', { name: 'Display currency for this simulation' })).toHaveValue('GHS');
       await expect(page.getByTestId('dashboard-synthetic-balance-explainer')).toHaveText('Includes your simulated activity.');
       await expect(page.getByTestId('engine-posture-context')).toHaveText('No changes since your last visit');
