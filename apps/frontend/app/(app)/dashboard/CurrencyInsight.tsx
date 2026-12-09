@@ -89,7 +89,7 @@ export function CurrencyInsight({
           </div>
           {provenance ? <div className={styles.slider}>
             <label htmlFor="currency-example-rate">{RATE_SLIDER_LABEL}</label>
-            <input id="currency-example-rate" type="range" min="0" max="2" step="1" value={stop} aria-valuetext={`Example rate: ${rateValueText({ ...provenance, rate: selectedRate })}.`} onChange={event => setStop(Number(event.currentTarget.value))} />
+            <input id="currency-example-rate" type="range" min="0" max="2" step="1" value={stop} aria-valuetext={`${delta === 0 ? 'Example rate' : stopLabels[stop]}: ${rateValueText({ ...provenance, rate: selectedRate })}.`} onChange={event => setStop(Number(event.currentTarget.value))} />
             <div className={styles.stops}>{stopLabels.map(label => <span key={label}>{label}</span>)}</div>
             <p className={styles.limit}>{RATE_SLIDER_LIMIT}</p>
           </div> : currency === 'ZMW' ? <div className={styles.slider}>

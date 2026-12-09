@@ -163,9 +163,9 @@ for(const [width,scale] of [[1440,1],[390,1],[320,2]])test(`HOME-SOFTHALO-RATESL
   const twoDecimals=(v:number)=>v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
   const lower=own?localRate*0.9:24.5;const higher=own?localRate*1.1:29.5;
   await page.keyboard.press('ArrowLeft');await expect(slider).toHaveValue('0');await expect(dialog.getByTestId('currency-rate-figure')).toHaveText(`≈ ${currency} ${twoDecimals(usd*lower)}`);
-  if(own)await expect(slider).toHaveAttribute('aria-valuetext',`Example rate: 1 USD = ${twoDecimals(lower)} ${currency}.`);
+  if(own)await expect(slider).toHaveAttribute('aria-valuetext',`10% lower: 1 USD = ${twoDecimals(lower)} ${currency}.`);
   await page.keyboard.press('ArrowRight');await page.keyboard.press('ArrowRight');await expect(slider).toHaveValue('2');await expect(dialog.getByTestId('currency-rate-figure')).toHaveText(`≈ ${currency} ${twoDecimals(usd*higher)}`);
-  if(own)await expect(slider).toHaveAttribute('aria-valuetext',`Example rate: 1 USD = ${twoDecimals(higher)} ${currency}.`);
+  if(own)await expect(slider).toHaveAttribute('aria-valuetext',`10% higher: 1 USD = ${twoDecimals(higher)} ${currency}.`);
   if(own&&currency!=='ZMW')await expect(dialog).not.toContainText(/ZMW|Three example rates/);
   await expect(dialog.getByTestId('currency-rate-figure')).toHaveCSS('transition-duration','0s');
   const calculation = own ? DAILY_CALC : CALC;

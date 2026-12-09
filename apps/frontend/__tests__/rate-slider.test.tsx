@@ -42,7 +42,7 @@ test('JOURNEY-REVIEW-001 Step 3a own ZMW slider speaks only the selected rate', 
   const dialog = within(screen.getByRole('dialog'));
   const slider = dialog.getByRole('slider', { name: 'What if the daily rate moved?' });
   expect(slider.getAttribute('aria-valuetext')).toBe('Example rate: 1 USD = 21.16 ZMW.');
-  for (const [stop, spoken] of [['0', 'Example rate: 1 USD = 19.04 ZMW.'], ['2', 'Example rate: 1 USD = 23.27 ZMW.']]) {
+  for (const [stop, spoken] of [['0', '10% lower: 1 USD = 19.04 ZMW.'], ['2', '10% higher: 1 USD = 23.27 ZMW.']]) {
     fireEvent.change(slider, { target: { value: stop } });
     expect(slider.getAttribute('aria-valuetext')).toBe(spoken);
   }
