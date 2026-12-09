@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { CurrencyInsight } from '../app/(app)/dashboard/CurrencyInsight';
 
 import { RateAttribution } from '../app/(app)/dashboard/RateAttribution';
+import { resolveReferenceRate } from '../lib/live-rate/reference-rate';
 import { useReferenceRate } from '../lib/live-rate/useReferenceRate';
 import { REFERENCE_RATE_NOW, REFERENCE_RATE_RESPONSE } from '../tests-e2e/helpers/reference-rate';
 
@@ -121,8 +122,18 @@ describe('JOURNEY-REVIEW-001 item 3 (d2) disclosure and co-presence', () => {
     expect(screen.getByText(/Last known rate\. Not updated since 4 December 2026\./)).toBeDefined();
     expect(screen.getByTestId('currency-rate-figure').textContent).toBe('≈ ZMW 6,347.28');
     expect(disclosures.querySelector('a')).not.toBeNull();
+    vi.spyOn(Date, 'now').mockReturnValue(providerTime + expiry);
+    await act(async () => { await vi.advanceTimersByTimeAsync(expiry - horizon); });
+    const sheet = within(screen.getByRole('dialog', { name: 'Currency context' }));
+    expect(sheet.getByText('Last known rate. Not updated since 4 December 2026. Not a live rate.', { exact: true })).toBeDefined();
+    expect(sheet.getByTestId('currency-rate-figure').textContent).toBe('≈ ZMW 6,347.28');
+    expect(sheet.getByRole('link', { name: 'Rates By Exchange Rate API' }).getAttribute('href')).toBe('https://www.exchangerate-api.com');
+    expect(disclosures.querySelector('a')).not.toBeNull();
+    expect(screen.queryByText(/Currency comparison unavailable\.|Figures are shown in US dollars only\./)).toBeNull();
+    expect(resolveReferenceRate(fresh, Date.now()).mode).toBe('stale');
+
     vi.spyOn(Date, 'now').mockReturnValue(providerTime + expiry + 1);
-    await act(async () => { await vi.advanceTimersByTimeAsync(expiry - horizon + 1); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(1); });
     expect(screen.queryByText('Daily rate', { selector: 'dt', exact: true })).toBeNull();
     expect(screen.queryByTestId('currency-rate-figure')).toBeNull();
     expect(disclosures.querySelector('a')).toBeNull();
