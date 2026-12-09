@@ -13,7 +13,8 @@ const LOADING: ReferenceRate = { mode: 'unavailable', reason: 'loading' };
 type RateReading = { rate: ReferenceRate; currentResponse: RateSnapshot | null };
 const INITIAL = { rate: LOADING, currentResponse: null } satisfies RateReading;
 
-const attempts = new Map<string, { response: Promise<RateSnapshot | null>; users: number }>();
+// Persona and route changes can unmount every reader without ending the document.
+const documentAttempts = new WeakMap<Document, Promise<RateSnapshot | null>>();
 
 async function requestReferenceRate(): Promise<RateSnapshot | null> {
   try {
@@ -45,13 +46,11 @@ export function useReferenceRate(page: 'home' | 'deposit' | 'withdraw', enabled:
       return;
     }
 
-    let attempt = attempts.get(page);
+    let attempt = documentAttempts.get(document);
     if (!attempt) {
-      attempt = { response: requestReferenceRate(), users: 0 };
-      attempts.set(page, attempt);
+      attempt = requestReferenceRate();
+      documentAttempts.set(document, attempt);
     }
-    const pageAttempt = attempt;
-    pageAttempt.users++;
     let current = true;
     let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -69,15 +68,10 @@ export function useReferenceRate(page: 'home' | 'deposit' | 'withdraw', enabled:
     };
 
     setReading(INITIAL);
-    void pageAttempt.response.then(update);
+    void attempt.then(update);
     return () => {
       current = false;
       clearTimeout(timer);
-      pageAttempt.users--;
-      // Strict Mode replays effects in the same turn; reuse the in-flight request.
-      queueMicrotask(() => {
-        if (!pageAttempt.users && attempts.get(page) === pageAttempt) attempts.delete(page);
-      });
     };
   }, [enabled, ordinaryReset, page, studyEntry]);
 

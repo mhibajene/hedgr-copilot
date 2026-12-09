@@ -6,7 +6,7 @@ import rateSnapshot from "./fixtures/reference-rate-snapshot.json";
 import { createHash } from "node:crypto";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { resolve } from "node:path";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import {
   cleanup,
   act,
@@ -125,13 +125,19 @@ vi.mock("@hedgr/ui", () => ({
   },
 }));
 
-import DashboardPage from "../app/(app)/dashboard/page";
 import { getMockEngineState } from "../lib/engine/mock";
 import { useBalance } from "../lib/hooks/useBalance";
 import { useEngineState } from "../lib/engine/useEngineState";
 import { defiAdapter } from "../lib/defi";
 import { usePolicy } from "../lib/policy/usePolicy";
 import { usePathname, useSearchParams } from "next/navigation";
+
+let DashboardPage: typeof import("../app/(app)/dashboard/page").default;
+
+beforeEach(async () => {
+  vi.resetModules();
+  ({ default: DashboardPage } = await import("../app/(app)/dashboard/page"));
+});
 
 function makeBalanceState(
   overrides: Partial<ReturnType<typeof useBalance>> = {}

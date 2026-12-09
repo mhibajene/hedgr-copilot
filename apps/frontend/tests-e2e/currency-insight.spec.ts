@@ -1,5 +1,5 @@
-import { REFERENCE_RATE_RESPONSE, routeReferenceRate, useReferenceRateFixture, useReferenceRateWithNativeTiming } from './helpers/reference-rate';
-import { expect, test, type Page } from '@playwright/test';
+import { REFERENCE_RATE_NOW, REFERENCE_RATE_RESPONSE, routeReferenceRate, useReferenceRateFixture, useReferenceRateWithNativeTiming } from './helpers/reference-rate';
+import { expect, test, type Page, type Request } from '@playwright/test';
 
 const home = '/dashboard-synthetic-journey';
 const key = 'hedgr.simulation.display-currency';
@@ -409,52 +409,108 @@ test('JOURNEY-REVIEW-001 Step 3a ignores stale, invalid and unavailable history'
   await expect.poll(() => page.evaluate(key => localStorage.getItem(key), historyKey)).toBeNull();
 });
 
-test('JOURNEY-REVIEW-001 item 3 (d)/(d2): the own Home fetch supplies the figures and disclosure through the same-origin route', async ({ page }) => {
+test('JOURNEY-REVIEW-001 item 3 (d)/(d2): Home loads the daily rate through the same-origin route and sheet controls preserve Home', async ({ page }) => {
   await seedPosition(page);
-  await useReferenceRateFixture(page);
-  await page.goto('/api/policy');
-  const requests: Array<{ url: string; method: string; headers: Record<string, string>; body: string | null }> = [];
-  page.on('request', request => {
-    if (request.resourceType() === 'fetch' || new URL(request.url()).hostname === 'open.er-api.com') {
-      requests.push({ url: request.url(), method: request.method(), headers: request.headers(), body: request.postData() });
-    }
+  await page.clock.setFixedTime(REFERENCE_RATE_NOW);
+  await routeReferenceRate(page);
+  const requests: Request[] = [];
+  const origin = new URL(page.url()).origin;
+  const describeRequest = (request: Request) => ({
+    url: request.url(),
+    type: request.resourceType(),
+    method: request.method(),
+    hasBody: request.postData() !== null,
+    rsc: request.headers().rsc ?? null,
   });
+  const recordWindow = (name: string, windowRequests: Request[]) =>
+    test.info().attach(name, {
+      body: JSON.stringify(windowRequests.map(describeRequest), null, 2),
+      contentType: 'application/json',
+    });
+  const expectOwnOrigin = (windowRequests: Request[]) => {
+    expect(windowRequests.filter(request => new URL(request.url()).hostname === 'open.er-api.com').map(describeRequest)).toEqual([]);
+    expect(windowRequests.filter(request => new URL(request.url()).origin !== origin).map(describeRequest)).toEqual([]);
+  };
+  const isRateRequest = (request: Request) => new URL(request.url()).pathname === '/api/live-rate';
+  const isApplicationFetch = (request: Request) => ['fetch', 'xhr'].includes(request.resourceType());
+  const isBodylessGet = (request: Request) => request.method() === 'GET' && request.postData() === null;
+  const startupClass = (request: Request) => {
+    const url = new URL(request.url());
+    if (!isBodylessGet(request) || url.origin !== origin) return null;
+    if (request.url() === origin + '/api/fx?quote=ZMW') return '/api/fx?quote=ZMW';
+    if (request.url() === origin + '/api/policy') return '/api/policy';
+    const prefetchPaths = ['/deposit', '/withdraw', '/activity', '/dashboard-synthetic-journey', '/settings'];
+    if (!prefetchPaths.includes(url.pathname) || request.headers().rsc !== '1') return null;
+
+    const query = url.searchParams;
+    const rsc = query.get('_rsc');
+    const journey = query.get('journey');
+    if (url.pathname === '/dashboard-synthetic-journey' && journey !== null) return null;
+    const expectedKeys = journey === null ? ['_rsc'] : ['_rsc', 'journey'];
+    const keys = [...query.keys()].sort();
+    if (keys.length !== expectedKeys.length || keys.some((key, index) => key !== expectedKeys[index])) return null;
+    if (!rsc || !/^[A-Za-z0-9_-]+$/.test(rsc) || (journey !== null && journey !== 'class-a-val-002')) return null;
+    if (url.search !== '?' + query.toString()) return null;
+    return url.pathname;
+  };
+  page.on('request', request => { requests.push(request); });
   await page.goto('/dashboard?journey=class-a-val-002');
   await expect(page.getByTestId('usd-balance')).toHaveText('$300.00');
   await expect(page.getByTestId('local-balance-figure')).toHaveText('≈ ZMW 6,347.28');
+
   const stored = await storedState(page);
   const homeFigures = await page.getByTestId('dashboard-balance').evaluate(node => node.outerHTML);
   const accordion = page.getByTestId('dashboard-disclosures');
-  await expect(accordion.getByRole('link', { name: 'Rates By Exchange Rate API', includeHidden: true })).toHaveCount(1);
+  const attribution = accordion.getByText('Rates By Exchange Rate API', { exact: true });
+  await expect(attribution).toHaveCount(1);
+  const glanceCredit = page.locator('[data-component="RateLine"]').getByRole('link', { name: 'Rates By Exchange Rate API' });
+  await expect(glanceCredit).toBeVisible();
+  const readyRequestCount = requests.length;
+  const loadRequests = requests.slice(0, readyRequestCount);
+  await recordWindow('Home load requests (all resource types)', loadRequests);
+  expectOwnOrigin(loadRequests);
+  expect(loadRequests.filter(request => !isBodylessGet(request)).map(describeRequest)).toEqual([]);
+  const rateReads = loadRequests.filter(isRateRequest);
+  expect(rateReads.map(request => [request.url(), request.method(), request.postData()])).toEqual([[origin + '/api/live-rate', 'GET', null]]);
+  expect(await rateReads[0].headerValue('cookie') !== null, 'rate request has no cookie header').toBe(false);
+  expect(await rateReads[0].headerValue('authorization') !== null, 'rate request has no authorization header').toBe(false);
+
+  const startupCounts = new Map<string, number>();
+  const unmatched = [];
+  for (const request of loadRequests.filter(isApplicationFetch)) {
+    if (isRateRequest(request)) continue;
+    const key = startupClass(request);
+    if (!key) {
+      unmatched.push(describeRequest(request));
+      continue;
+    }
+    const count = (startupCounts.get(key) ?? 0) + 1;
+    startupCounts.set(key, count);
+    if (count > 1) unmatched.push(describeRequest(request));
+  }
+  await test.info().attach('Recognized Home startup fetch counts', {
+    body: JSON.stringify(Object.fromEntries(startupCounts), null, 2),
+    contentType: 'application/json',
+  });
+  expect(unmatched, 'unmatched or duplicate Home-load fetch/XHR').toEqual([]);
   const initialDisclosure = await accordion.evaluate(node => node.outerHTML);
 
   await page.getByRole('button', { name: 'Currency context', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Currency context', exact: true });
   const calculation = dialog.locator('details');
   await calculation.locator('summary').click();
-  await expect(dialog.getByText('Daily rate', { exact: true }).and(dialog.locator('dt'))).toBeVisible();
-  await expect(dialog.getByText('1 USD = 21.16 ZMW', { exact: true })).toBeVisible();
-  await expect(dialog.getByText('As of 4 December 2026. Not a live rate.', { exact: true })).toBeVisible();
+  const provenance = dialog.locator('dl');
+  await expect(provenance.getByText('Daily rate', { exact: true })).toBeVisible();
+  await expect(provenance.getByText('1 USD = 21.16 ZMW', { exact: true })).toBeVisible();
+  const datedRate = 'As of 4 December 2026. Not a live rate.';
+  await expect(provenance.getByText(datedRate, { exact: true })).toBeVisible();
+  expect(await provenance.evaluate(node => node.nextElementSibling?.matches('details'))).toBe(true);
   await expect(calculation.locator('a')).toHaveCount(0);
   await expect(dialog.getByText('Daily rate', { exact: true }).and(dialog.locator('dt'))).toHaveCount(1);
-  await expect(dialog.getByText('As of 4 December 2026. Not a live rate.', { exact: true })).toHaveCount(1);
+  await expect(dialog.getByText(datedRate, { exact: true })).toHaveCount(1);
   await expect(dialog.getByText('Two what-if rates, 10% either side of the daily rate. Not a forecast and not a likely range.', { exact: true })).toHaveCount(1);
 
-  const origin = new URL(page.url()).origin;
-  expect(requests.filter(request => new URL(request.url).hostname === 'open.er-api.com')).toEqual([]);
-  const rateReads = requests.filter(request => new URL(request.url).pathname === '/api/live-rate');
-  expect(rateReads.map(request => [request.url, request.method, request.body])).toEqual([[origin + '/api/live-rate', 'GET', null]]);
-  expect(rateReads[0].headers.cookie).toBeUndefined();
-  expect(rateReads[0].headers.authorization).toBeUndefined();
-  for (const request of requests) {
-    const url = new URL(request.url);
-    expect(url.origin).toBe(origin);
-    expect(request.method).toBe('GET');
-    expect(request.body).toBeNull();
-    expect(url.searchParams.has('_rsc') || ['/api/fx', '/api/policy', '/api/live-rate'].includes(url.pathname)).toBe(true);
-  }
   expect(await accordion.evaluate(node => (node as HTMLDetailsElement).open)).toBe(false);
-  const attribution = accordion.getByText('Rates By Exchange Rate API', { exact: true });
   await expect(attribution).toHaveCount(1);
   await expect(attribution).toHaveAttribute('href', 'https://www.exchangerate-api.com');
   await expect(attribution).toHaveAttribute('target', '_blank');
@@ -472,13 +528,22 @@ test('JOURNEY-REVIEW-001 item 3 (d)/(d2): the own Home fetch supplies the figure
 
   await page.getByRole('button', { name: 'Back to Home' }).click();
   await expect(attribution).toHaveCount(1);
+  await expect(attribution).toHaveAttribute('href', 'https://www.exchangerate-api.com');
+  await expect(attribution).toHaveAttribute('target', '_blank');
+  await expect(attribution).toHaveAttribute('rel', 'noopener noreferrer');
   expect(await accordion.evaluate(node => node.outerHTML)).toBe(initialDisclosure);
   expect(await page.getByTestId('dashboard-balance').evaluate(node => node.outerHTML)).toBe(homeFigures);
   expect(await storedState(page)).toEqual(stored);
   await page.getByRole('button', { name: 'Currency context', exact: true }).click();
-  await expect(dialog.getByText('Daily rate', { exact: true }).and(dialog.locator('dt'))).toHaveCount(1);
+  await expect(provenance.getByText('Daily rate', { exact: true })).toHaveCount(1);
   await expect(attribution).toHaveCount(1);
-  expect(requests.filter(request => request.url === origin + '/api/live-rate')).toHaveLength(1);
+  const sheetReopenRequestCount = requests.length;
+  const interactionRequests = requests.slice(readyRequestCount, sheetReopenRequestCount);
+  await recordWindow('Sheet interaction requests (all resource types)', interactionRequests);
+  expectOwnOrigin(interactionRequests);
+  expect(interactionRequests.filter(request => !isBodylessGet(request)).map(describeRequest)).toEqual([]);
+  expect(interactionRequests.filter(isApplicationFetch).map(describeRequest)).toEqual([]);
+  expect(requests.slice(0, sheetReopenRequestCount).filter(isRateRequest).map(describeRequest)).toHaveLength(1);
 
   for (const persona of ['daniel', 'sarah']) {
     const url = `/dashboard?journey=class-a-val-002&example=${persona}`;
@@ -492,9 +557,13 @@ test('JOURNEY-REVIEW-001 item 3 (d)/(d2): the own Home fetch supplies the figure
     await expect(page.getByTestId(`dashboard-${persona}-read`)).toBeVisible();
     await expect(accordion.getByTestId('policy-disclosures')).toBeAttached();
     expect(await accordion.evaluate(node => node.outerHTML)).toBe(personaDisclosure);
-    await routeReferenceRate(page);
+    await page.route('**/api/live-rate', route => route.fulfill({
+      json: REFERENCE_RATE_RESPONSE,
+    }));
   }
-  expect(requests.filter(request => request.url === origin + '/api/live-rate')).toHaveLength(1);
+  await recordWindow('Persona checks requests (all resource types)', requests.slice(sheetReopenRequestCount));
+  expectOwnOrigin(requests);
+  expect(requests.filter(isRateRequest).map(describeRequest)).toHaveLength(1);
 });
 
 test('JOURNEY-REVIEW-001 item 3 (d)/(d2): CI same-origin unavailability preserves USD and disclosure', async ({ page }) => {

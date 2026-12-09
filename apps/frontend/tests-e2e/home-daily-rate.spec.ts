@@ -121,7 +121,14 @@ test('H4b/H4d unavailable rates show no local figure and record a USD-only depos
   await page.route('**/api/live-rate', route => route.fulfill({ json: { available: false, rates: null, asOf: null } }));
   await seed(page);
   await page.goto(HOME);
-  await expect(page.getByTestId('local-balance-caption')).toHaveText("The daily rate isn't available right now. Figures are shown in US dollars only.");
+  const unavailableCopy = "The daily rate isn't available right now. Figures are shown in US dollars only.";
+  await expect(page.getByTestId('local-balance-caption')).toHaveText(unavailableCopy);
+  const glance = page.locator('[data-component="RateLine"]');
+  await expect(glance).toHaveText(unavailableCopy);
+  await expect(glance.getByRole('link', { name: CREDIT })).toHaveCount(0);
+  await expect(page.getByText(/last known (?:daily )?rate|not updated since/i)).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Currency context', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('dialog', { name: 'Currency context', exact: true })).toHaveCount(0);
   await expect(page.getByTestId('usd-balance')).toHaveText('$5.00');
   await expect(page.getByTestId('local-balance-figure')).toHaveCount(0);
   await expect(page.getByRole('slider')).toHaveCount(0);
@@ -136,6 +143,58 @@ test('H4b/H4d unavailable rates show no local figure and record a USD-only depos
     amount_usd: 7, fx_rate: 0, amount_zmw: 0, source_local_currency: 'USD', source_local_amount: 7, status: 'settled',
   })]);
 });
+
+for (const outcome of ['available', 'in flight', 'unavailable'] as const) {
+  test(`H9 reuses one ${outcome} rate request across Own, Daniel and Own in one document`, async ({ page }) => {
+    await containRequests(page);
+    await page.clock.setFixedTime(REFERENCE_RATE_NOW);
+    await seed(page);
+    const attempts: Array<[string, string]> = [];
+    let release = () => {};
+    const pending = new Promise<void>(resolve => { release = resolve; });
+    const response = outcome === 'unavailable' ? { available: false, asOf: null, rates: null } : SNAPSHOT;
+    await page.route('**/api/live-rate', async route => {
+      const request = route.request();
+      attempts.push([request.url(), request.method()]);
+      if (outcome === 'in flight') await pending;
+      await route.fulfill({ json: response });
+    });
+
+    try {
+      const firstResponse = page.waitForResponse(response => new URL(response.url()).pathname === '/api/live-rate');
+      await page.goto(HOME);
+      const rateUrl = new URL('/api/live-rate', page.url()).href;
+      await expect.poll(() => attempts).toEqual([[rateUrl, 'GET']]);
+      await page.evaluate(() => { Reflect.set(document, 'hedgrRateProbe', 'original document'); });
+      if (outcome !== 'in flight') await firstResponse;
+
+      const picker = page.locator('#dashboard-example-picker');
+      await picker.selectOption('daniel');
+      await expect(page.getByTestId('dashboard-daniel-read')).toBeVisible();
+      expect(await page.evaluate(() => Reflect.get(document, 'hedgrRateProbe'))).toBe('original document');
+      await picker.selectOption('own');
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Your simulation');
+      release();
+      await firstResponse;
+      if (outcome === 'unavailable') {
+        await expect(page.getByTestId('local-balance-figure')).toHaveCount(0);
+      } else {
+        await expect(page.getByTestId('local-balance-figure')).toHaveText('≈ ZMW 105.79');
+      }
+      await page.waitForLoadState('networkidle');
+      expect(await page.evaluate(() => Reflect.get(document, 'hedgrRateProbe'))).toBe('original document');
+      expect(attempts).toEqual([[rateUrl, 'GET']]);
+
+      const reloadResponse = page.waitForResponse(response => new URL(response.url()).pathname === '/api/live-rate');
+      await page.reload();
+      await reloadResponse;
+      expect(await page.evaluate(() => Reflect.has(document, 'hedgrRateProbe'))).toBe(false);
+      expect(attempts).toEqual([[rateUrl, 'GET'], [rateUrl, 'GET']]);
+    } finally {
+      release();
+    }
+  });
+}
 
 test('H5/H5b/H9 isolated study sessions on different days use the same snapshot and make no rate request', async ({ browser, baseURL }) => {
   const figures: string[] = [];

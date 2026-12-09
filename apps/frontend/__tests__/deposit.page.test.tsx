@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import React from 'react';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 (globalThis as typeof globalThis & { React: typeof React }).React = React;
@@ -55,16 +55,23 @@ vi.mock('@hedgr/ui', () => ({
   ErrorState: ({ title, ...props }: { title: string }) => <div {...props}>{title}</div>,
 }));
 
-import DepositPage from '../app/(app)/deposit/page';
 import { postDeposit } from '../lib/deposits/client';
 import { useLatestFx } from '../lib/hooks/useLatestFx';
 import { CONVERSION_PREVIEW_UNAVAILABLE_PLACEHOLDER } from '../lib/fx/market-data-continuity-copy';
 import { useSearchParams } from 'next/navigation';
 import { TX_REVIEW_BYPASS_FX_PARAM } from '../lib/tx';
-import { useLedgerStore } from '../lib/state/ledger';
 import { REFERENCE_RATE_NOW, REFERENCE_RATE_RESPONSE } from '../tests-e2e/helpers/reference-rate';
 import { FX_RATE_ZMW_PER_USD_DEFAULT, getFixedRate } from '../lib/fx';
 
+
+let DepositPage: typeof import('../app/(app)/deposit/page').default;
+let useLedgerStore: typeof import('../lib/state/ledger').useLedgerStore;
+
+beforeEach(async () => {
+  vi.resetModules();
+  ({ default: DepositPage } = await import('../app/(app)/deposit/page'));
+  ({ useLedgerStore } = await import('../lib/state/ledger'));
+});
 
 function stubDailyRate() {
   sessionStorage.clear();

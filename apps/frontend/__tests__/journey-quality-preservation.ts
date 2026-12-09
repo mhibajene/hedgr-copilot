@@ -12,7 +12,7 @@ const REFERENCERATE_EDITS: Record<string, readonly (readonly [string, string])[]
     ],
     [
       "import { RateLine } from './RateLine';\nimport { CurrencyInsight } from \"./CurrencyInsight\";\nimport { mountRateAttribution } from \"./RateAttribution\";\nimport { clearExampleRateHistory, readPreviousExampleRate, recordExampleRateVisit } from \"./example-rate-history\";\nimport { EngineProtectiveGuidance } from \"./EngineProtectiveGuidance\";\nimport { EngineStabilityExplainer } from \"./EngineStabilityExplainer\";\n",
-      "import { RateLine } from './RateLine';\nimport { CurrencyInsight } from \"./CurrencyInsight\";\nimport { RateAttribution } from \"./RateAttribution\";\nimport { DailyRateGlance } from \"./LiveRateRow\";\nimport { useReferenceRate } from \"../../../lib/live-rate/useReferenceRate\";\nimport { provenanceOf, type RateSnapshot } from \"../../../lib/live-rate/reference-rate\";\nimport { clearReferenceRateHistory, readPreviousReferenceRate, recordReferenceRateVisit } from \"./example-rate-history\";\nimport { EngineProtectiveGuidance } from \"./EngineProtectiveGuidance\";\nimport { EngineStabilityExplainer } from \"./EngineStabilityExplainer\";\n"
+      "import { RateLine } from './RateLine';\nimport { CurrencyInsight } from \"./CurrencyInsight\";\nimport { RateAttribution } from \"./RateAttribution\";\nimport { DailyRateGlance } from \"./LiveRateRow\";\nimport { RATE_UNAVAILABLE } from \"../../../lib/copy/reference-rate-copy\";\nimport { useReferenceRate } from \"../../../lib/live-rate/useReferenceRate\";\nimport { provenanceOf, type RateSnapshot } from \"../../../lib/live-rate/reference-rate\";\nimport { clearReferenceRateHistory, readPreviousReferenceRate, recordReferenceRateVisit } from \"./example-rate-history\";\nimport { EngineProtectiveGuidance } from \"./EngineProtectiveGuidance\";\nimport { EngineStabilityExplainer } from \"./EngineStabilityExplainer\";\n"
     ],
     [
       "  const explicitSyntheticJourney =\n    syntheticJourneyActive;\n  const [previousExampleRate, setPreviousExampleRate] = useState<number | null>(null);\n  const cleanStartRequested = isSyntheticJourneyResetRequested(\n    searchParams?.toString()\n  );\n\n  useEffect(() => {\n",
@@ -40,7 +40,7 @@ const REFERENCERATE_EDITS: Record<string, readonly (readonly [string, string])[]
     ],
     [
       "  );\n\n  const ownRateLine = syntheticJourneyActive ? <RateLine code={displayCurrency} rate={getSimulationDisplayRate(displayCurrency)} /> : null;\n\n  const observation = (\n",
-      "  );\n\n  const referenceProvenance = provenanceOf(referenceRate, displayCurrency);\n  const ownRateLine = syntheticJourneyActive && !exampleActive ? (\n    referenceProvenance ? <DailyRateGlance rate={referenceProvenance} /> : <RateLine text={undefined} />\n  ) : null;\n\n  const observation = (\n"
+      "  );\n\n  const referenceProvenance = provenanceOf(referenceRate, displayCurrency);\n  const ownRateLine = syntheticJourneyActive && !exampleActive ? (\n    referenceProvenance ? <DailyRateGlance rate={referenceProvenance} /> : <RateLine text={RATE_UNAVAILABLE} />\n  ) : null;\n\n  const observation = (\n"
     ],
     [
       "      usdAmount={total}\n      currency={displayCurrency}\n      latestDisplayRate={getSimulationDisplayRate(displayCurrency)}\n      ready={currencyContextVisible}\n      pending={currencyComparisonPending}\n      previousExampleRate={previousExampleRate}\n    />\n  ) : null;\n",

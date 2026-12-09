@@ -6,7 +6,6 @@ import { CurrencyInsight } from '../app/(app)/dashboard/CurrencyInsight';
 
 import { RateAttribution } from '../app/(app)/dashboard/RateAttribution';
 import { resolveReferenceRate } from '../lib/live-rate/reference-rate';
-import { useReferenceRate } from '../lib/live-rate/useReferenceRate';
 import { REFERENCE_RATE_NOW, REFERENCE_RATE_RESPONSE } from '../tests-e2e/helpers/reference-rate';
 
 (globalThis as typeof globalThis & { React: typeof React }).React = React;
@@ -18,7 +17,11 @@ const disclosure = 'The daily rate shown on Home is used for the figures in this
 const originalShowModal = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'showModal');
 let readRoute: ReturnType<typeof vi.fn<typeof fetch>>;
 
-beforeEach(() => {
+let useReferenceRate: typeof import('../lib/live-rate/useReferenceRate').useReferenceRate;
+
+beforeEach(async () => {
+  vi.resetModules();
+  ({ useReferenceRate } = await import('../lib/live-rate/useReferenceRate'));
   localStorage.clear(); sessionStorage.clear();
   vi.spyOn(Date, 'now').mockReturnValue(now);
   readRoute = vi.fn<typeof fetch>(async resource => {

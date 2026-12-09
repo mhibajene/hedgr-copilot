@@ -10,14 +10,22 @@ vi.mock('../lib/defi', () => ({ defiAdapter: { getNetApy: () => Promise.resolve(
 vi.mock('../lib/policy/usePolicy', () => ({ usePolicy: () => ({ isFeatureEnabled: () => false }) }));
 vi.mock('../lib/fx/FxRateContext', () => ({ useFxRate: () => ({ rate: 20, status: 'ready' }), isFxRateAvailable: () => true }));
 
-import DashboardPage from '../app/(app)/dashboard/page';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { useLedgerStore } from '../lib/state/ledger';
-import { PlanningReadCard } from '../app/(app)/dashboard/PlanningReadCard';
 import { PLAN_INTENT_COPY as copy } from '../lib/copy/plan-intent-copy';
-import { getSimulationIntent, setSimulationIntent, SIMULATION_INTENT_KEY } from '../lib/state/simulation-intent';
+import { SIMULATION_INTENT_KEY } from '../lib/state/simulation-intent';
 
-beforeEach(() => {
+let DashboardPage: typeof import('../app/(app)/dashboard/page').default;
+let PlanningReadCard: typeof import('../app/(app)/dashboard/PlanningReadCard').PlanningReadCard;
+let useLedgerStore: typeof import('../lib/state/ledger').useLedgerStore;
+let getSimulationIntent: typeof import('../lib/state/simulation-intent').getSimulationIntent;
+let setSimulationIntent: typeof import('../lib/state/simulation-intent').setSimulationIntent;
+
+beforeEach(async () => {
+  vi.resetModules();
+  ({ default: DashboardPage } = await import('../app/(app)/dashboard/page'));
+  ({ PlanningReadCard } = await import('../app/(app)/dashboard/PlanningReadCard'));
+  ({ useLedgerStore } = await import('../lib/state/ledger'));
+  ({ getSimulationIntent, setSimulationIntent } = await import('../lib/state/simulation-intent'));
   vi.stubEnv('NEXT_PUBLIC_AUTH_MODE', 'mock');
   vi.stubEnv('NEXT_PUBLIC_FX_MODE', 'stub');
   vi.stubEnv('NEXT_PUBLIC_APP_ENV', 'prod');

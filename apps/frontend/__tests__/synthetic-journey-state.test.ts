@@ -1,14 +1,12 @@
 // @vitest-environment jsdom
 import React from 'react';
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { getSimulationDisplayCurrency, setSimulationDisplayCurrency } from '../lib/state/simulation-display-currency';
 vi.mock('next/navigation', () => ({ usePathname: vi.fn(), useSearchParams: vi.fn() }));
 vi.mock('../lib/defi', () => ({ defiAdapter: { getNetApy: () => Promise.resolve(.05) } }));
 vi.mock('../lib/policy/usePolicy', () => ({ usePolicy: () => ({ isFeatureEnabled: () => false }) }));
 vi.mock('../lib/fx/FxRateContext', () => ({ useFxRate: () => ({ rate: 20, status: 'ready' }), isFxRateAvailable: () => true }));
-import DashboardPage from '../app/(app)/dashboard/page';
 (globalThis as typeof globalThis & { React: typeof React }).React = React;
 import {
   getSyntheticJourneyHref,
@@ -24,6 +22,16 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { DANIEL_FIXTURE_RATE_ZMW_PER_USD } from '../lib/engine/daniel-read';
 import { FIXED_RATE_BY_QUOTE, FX_RATE_ZMW_PER_USD_DEFAULT, getFixedRate, zmwToUsd } from '../lib/fx';
+
+let DashboardPage: typeof import('../app/(app)/dashboard/page').default;
+let getSimulationDisplayCurrency: typeof import('../lib/state/simulation-display-currency').getSimulationDisplayCurrency;
+let setSimulationDisplayCurrency: typeof import('../lib/state/simulation-display-currency').setSimulationDisplayCurrency;
+
+beforeEach(async () => {
+  vi.resetModules();
+  ({ default: DashboardPage } = await import('../app/(app)/dashboard/page'));
+  ({ getSimulationDisplayCurrency, setSimulationDisplayCurrency } = await import('../lib/state/simulation-display-currency'));
+});
 
 afterEach(() => {
   cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); localStorage.clear();

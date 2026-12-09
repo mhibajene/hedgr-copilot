@@ -25,6 +25,7 @@ import { RateLine } from './RateLine';
 import { CurrencyInsight } from "./CurrencyInsight";
 import { RateAttribution } from "./RateAttribution";
 import { DailyRateGlance } from "./LiveRateRow";
+import { RATE_UNAVAILABLE } from "../../../lib/copy/reference-rate-copy";
 import { useReferenceRate } from "../../../lib/live-rate/useReferenceRate";
 import { provenanceOf, type RateSnapshot } from "../../../lib/live-rate/reference-rate";
 import { clearReferenceRateHistory, readPreviousReferenceRate, recordReferenceRateVisit } from "./example-rate-history";
@@ -526,7 +527,7 @@ export default function DashboardPage() {
 
   const referenceProvenance = provenanceOf(referenceRate, displayCurrency);
   const ownRateLine = syntheticJourneyActive && !exampleActive ? (
-    referenceProvenance ? <DailyRateGlance rate={referenceProvenance} /> : <RateLine text={undefined} />
+    referenceProvenance ? <DailyRateGlance rate={referenceProvenance} /> : <RateLine text={RATE_UNAVAILABLE} />
   ) : null;
 
   const observation = (
