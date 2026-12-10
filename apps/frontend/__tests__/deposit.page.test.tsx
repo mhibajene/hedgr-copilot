@@ -120,6 +120,7 @@ describe('DepositPage market-data degraded state (MC-S2-020)', () => {
     }
   });
   test('preserves the non-simulated backend call and mounted confirmation path', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch');
     vi.stubEnv('NEXT_PUBLIC_AUTH_MODE', 'magic');
     vi.stubEnv('NEXT_PUBLIC_FX_MODE', 'live');
     vi.useFakeTimers();
@@ -136,6 +137,11 @@ describe('DepositPage market-data degraded state (MC-S2-020)', () => {
     expect(depositStateMocks.confirm).toHaveBeenCalledTimes(1);
     expect(useLedgerStore.getState().transactions[0].status).toBe('settled');
     expect(screen.queryByTestId('deposit-simulation-context')).toBeNull();
+    const rateReads = fetchSpy.mock.calls.filter(([input]) => {
+      const url = input instanceof Request ? input.url : String(input);
+      return new URL(url, window.location.origin).pathname === '/api/live-rate';
+    });
+    expect(rateReads).toHaveLength(0);
   });
 
   test('rejects a negative amount without retaining or submitting the previous value', async () => {

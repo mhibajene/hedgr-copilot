@@ -472,27 +472,54 @@ test('JOURNEY-REVIEW-001 item 3 (d)/(d2): Home loads the daily rate through the 
   expect(loadRequests.filter(request => !isBodylessGet(request)).map(describeRequest)).toEqual([]);
   const rateReads = loadRequests.filter(isRateRequest);
   expect(rateReads.map(request => [request.url(), request.method(), request.postData()])).toEqual([[origin + '/api/live-rate', 'GET', null]]);
+  expect(rateReads[0].resourceType()).toBe('fetch');
   expect(await rateReads[0].headerValue('cookie') !== null, 'rate request has no cookie header').toBe(false);
   expect(await rateReads[0].headerValue('authorization') !== null, 'rate request has no authorization header').toBe(false);
 
   const startupCounts = new Map<string, number>();
-  const unmatched = [];
-  for (const request of loadRequests.filter(isApplicationFetch)) {
+  const documentUrl = origin + '/dashboard?journey=class-a-val-002';
+  const logoUrl = origin + '/brand/hedgr_logo.svg';
+  const buildAssetTypes = ['script', 'stylesheet', 'font', 'image'];
+  const unmatched: Request[] = [];
+  let documentCount = 0;
+  let logoCount = 0;
+  for (const request of loadRequests) {
     if (isRateRequest(request)) continue;
-    const key = startupClass(request);
-    if (!key) {
-      unmatched.push(describeRequest(request));
+    if (isApplicationFetch(request)) {
+      const key = startupClass(request);
+      if (!key) {
+        unmatched.push(request);
+        continue;
+      }
+      const count = (startupCounts.get(key) ?? 0) + 1;
+      startupCounts.set(key, count);
+      if (count > 1) unmatched.push(request);
       continue;
     }
-    const count = (startupCounts.get(key) ?? 0) + 1;
-    startupCounts.set(key, count);
-    if (count > 1) unmatched.push(describeRequest(request));
+
+    const type = request.resourceType();
+    const url = new URL(request.url());
+    if (type === 'document' && request.url() === documentUrl) {
+      documentCount += 1;
+      if (documentCount > 1) unmatched.push(request);
+      continue;
+    }
+    if (type === 'image' && request.url() === logoUrl && request.headers().rsc === undefined) {
+      logoCount += 1;
+      if (logoCount > 2) unmatched.push(request);
+      continue;
+    }
+    if (buildAssetTypes.includes(type) && url.pathname.startsWith('/_next/static/') &&
+        request.headers().rsc === undefined && !url.searchParams.has('_rsc')) continue;
+
+    unmatched.push(request);
   }
   await test.info().attach('Recognized Home startup fetch counts', {
     body: JSON.stringify(Object.fromEntries(startupCounts), null, 2),
     contentType: 'application/json',
   });
-  expect(unmatched, 'unmatched or duplicate Home-load fetch/XHR').toEqual([]);
+  expect(unmatched.map(describeRequest), 'unmatched or duplicate Home-load requests').toEqual([]);
+  expect(documentCount, 'Home load requests exactly one dashboard document').toBe(1);
   const initialDisclosure = await accordion.evaluate(node => node.outerHTML);
 
   await page.getByRole('button', { name: 'Currency context', exact: true }).click();
@@ -542,7 +569,7 @@ test('JOURNEY-REVIEW-001 item 3 (d)/(d2): Home loads the daily rate through the 
   await recordWindow('Sheet interaction requests (all resource types)', interactionRequests);
   expectOwnOrigin(interactionRequests);
   expect(interactionRequests.filter(request => !isBodylessGet(request)).map(describeRequest)).toEqual([]);
-  expect(interactionRequests.filter(isApplicationFetch).map(describeRequest)).toEqual([]);
+  expect(interactionRequests.map(describeRequest)).toEqual([]);
   expect(requests.slice(0, sheetReopenRequestCount).filter(isRateRequest).map(describeRequest)).toHaveLength(1);
 
   for (const persona of ['daniel', 'sarah']) {

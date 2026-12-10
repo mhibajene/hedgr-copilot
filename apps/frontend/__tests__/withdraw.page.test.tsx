@@ -702,6 +702,7 @@ describe('WithdrawPage CLASS-A-VAL-002 primary condition', () => {
 
 describe('D-132 selected simulation withdrawal estimate', () => {
   test('does not apply the new simulation-only precision policy to the non-simulated branch', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch');
     vi.stubEnv('NEXT_PUBLIC_AUTH_MODE', 'magic');
     vi.stubEnv('NEXT_PUBLIC_FX_MODE', 'live');
     vi.useFakeTimers();
@@ -715,6 +716,11 @@ describe('D-132 selected simulation withdrawal estimate', () => {
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Confirm' })); });
     expect(withdrawMock.createWithdraw).toHaveBeenCalledWith(0.001, { skipAutoConfirm: false });
     expect(screen.getByTestId('withdraw-status-title').textContent).toBe('Withdrawal request submitted');
+    const rateReads = fetchSpy.mock.calls.filter(([input]) => {
+      const url = input instanceof Request ? input.url : String(input);
+      return new URL(url, window.location.origin).pathname === '/api/live-rate';
+    });
+    expect(rateReads).toHaveLength(0);
   });
 
   test.each([
