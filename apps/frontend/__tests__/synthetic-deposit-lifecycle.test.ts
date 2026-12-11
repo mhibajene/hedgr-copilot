@@ -17,14 +17,16 @@ vi.mock('../components/BalanceWithLocalEstimate', () => ({
     React.createElement('span', null, usdAmount.toFixed(2)),
 }));
 
-import DepositPage from '../app/(app)/deposit/page';
-import WithdrawPage from '../app/(app)/withdraw/page';
 import { useSearchParams } from 'next/navigation';
-import { useLedgerStore, type Tx } from '../lib/state/ledger';
-import { useBalance } from '../lib/hooks/useBalance';
+import type { Tx } from '../lib/state/ledger';
 import { computeBalanceFromLedger } from '../lib/state/balance';
-import { scheduleSyntheticDeposit } from '../lib/deposits/synthetic-deposit-lifecycle';
 import { REFERENCE_RATE_NOW, REFERENCE_RATE_RESPONSE } from '../tests-e2e/helpers/reference-rate';
+
+let DepositPage: typeof import('../app/(app)/deposit/page').default;
+let WithdrawPage: typeof import('../app/(app)/withdraw/page').default;
+let useLedgerStore: typeof import('../lib/state/ledger').useLedgerStore;
+let useBalance: typeof import('../lib/hooks/useBalance').useBalance;
+let scheduleSyntheticDeposit: typeof import('../lib/deposits/synthetic-deposit-lifecycle').scheduleSyntheticDeposit;
 
 let nextRef = 0;
 function deposit(overrides: Partial<Tx> = {}): Tx {
@@ -54,7 +56,13 @@ async function confirm() {
   });
 }
 
-beforeEach(() => {
+beforeEach(async () => {
+  vi.resetModules();
+  ({ default: DepositPage } = await import('../app/(app)/deposit/page'));
+  ({ default: WithdrawPage } = await import('../app/(app)/withdraw/page'));
+  ({ useLedgerStore } = await import('../lib/state/ledger'));
+  ({ useBalance } = await import('../lib/hooks/useBalance'));
+  ({ scheduleSyntheticDeposit } = await import('../lib/deposits/synthetic-deposit-lifecycle'));
   vi.stubEnv('NEXT_PUBLIC_AUTH_MODE', 'mock');
   vi.stubEnv('NEXT_PUBLIC_FX_MODE', 'stub');
   vi.useFakeTimers();

@@ -104,7 +104,6 @@ vi.mock('@hedgr/ui', () => ({
   ),
 }));
 
-import WithdrawPage from '../app/(app)/withdraw/page';
 import { useBalance } from '../lib/hooks/useBalance';
 import { useLatestFx } from '../lib/hooks/useLatestFx';
 import { useSearchParams } from 'next/navigation';
@@ -130,6 +129,13 @@ function stubDailyRate() {
 const ORIGINAL_CI = process.env.CI;
 const ORIGINAL_NODE_ENV = process.env.NODE_ENV;
 const ORIGINAL_APP_ENV = process.env.NEXT_PUBLIC_APP_ENV;
+
+let WithdrawPage: typeof import('../app/(app)/withdraw/page').default;
+
+beforeEach(async () => {
+  vi.resetModules();
+  ({ default: WithdrawPage } = await import('../app/(app)/withdraw/page'));
+});
 
 afterEach(() => {
   cleanup();
@@ -630,6 +636,7 @@ describe('WithdrawPage CLASS-A-VAL-002 primary condition', () => {
     vi.stubEnv('NEXT_PUBLIC_FX_MODE', 'stub');
     vi.stubEnv('NEXT_PUBLIC_APP_ENV', 'dev');
     vi.useFakeTimers();
+    stubDailyRate();
     vi.mocked(useSearchParams).mockReturnValue(
       new URLSearchParams('journey=class-a-val-002') as ReturnType<typeof useSearchParams>,
     );
