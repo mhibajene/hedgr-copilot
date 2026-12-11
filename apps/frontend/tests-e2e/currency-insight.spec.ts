@@ -453,6 +453,69 @@ test('JOURNEY-REVIEW-001 item 3 (d)/(d2): Home loads the daily rate through the 
     if (url.search !== '?' + query.toString()) return null;
     return url.pathname;
   };
+  async function finishStartupChunks() {
+    const prefetched = await page.evaluate(async () => {
+      // Next schedules Link prefetches from IntersectionObserver. Wait through
+      // that delivery and the next rendering update after the funded Home mounts.
+      await new Promise<void>(resolve => {
+        const observer = new IntersectionObserver(() => {
+          observer.disconnect();
+          requestAnimationFrame(() => resolve());
+        });
+        observer.observe(document.documentElement);
+      });
+
+      // Read the production App Router cache without invoking the router. Its
+      // promises cover scheduled prefetches, including those queued before fetch.
+      type Fiber = {
+        child?: Fiber;
+        sibling?: Fiber;
+        stateNode?: { current?: Fiber };
+        memoizedProps?: { actionQueue?: { state?: {
+          prefetchCache?: Map<string, { url: URL; data: Promise<unknown> }>;
+        } } };
+      };
+      const rootKey = Object.keys(document).find(key => key.startsWith('__reactContainer$'));
+      const root = rootKey ? (document as unknown as Record<string, Fiber>)[rootKey] : undefined;
+      const fibers = [root?.stateNode?.current];
+      while (fibers.length) {
+        const fiber = fibers.pop();
+        if (!fiber) continue;
+        const cache = fiber.memoizedProps?.actionQueue?.state?.prefetchCache;
+        if (cache instanceof Map) {
+          const entries = [...cache.values()].filter(entry => entry.url.href !== location.href);
+          await Promise.all(entries.map(entry => entry.data));
+          return entries.map(entry => entry.url.pathname);
+        }
+        fibers.push(fiber.sibling, fiber.child);
+      }
+      throw new Error('Startup route prefetch cache was not available');
+    });
+
+    // These three prefetches may load their page chunks after their Flight
+    // promises settle. Look up the scripts only for routes Next scheduled.
+    const { readFile } = await import('node:fs/promises');
+    const { pages } = JSON.parse(await readFile('.next/app-build-manifest.json', 'utf8')) as {
+      pages: Record<string, string[]>;
+    };
+    const routeScripts = await Promise.all(['/activity', '/withdraw', '/deposit'].filter(route => prefetched.includes(route)).map(async route => {
+      const script = pages[`/(app)${route}/page`]?.find(asset => asset.startsWith(`static/chunks/app/(app)${route}/page-`) && asset.endsWith('.js'));
+      if (!script) throw new Error(`Missing startup page chunk for ${route}`);
+      const marker = (await readFile('.next/' + script, 'utf8')).match(/\.push\(\[\[(\d+(?:,\d+)*)\],/);
+      if (!marker) throw new Error(`Missing webpack registration IDs for ${route}`);
+      return { route, script, ids: marker[1].split(',') };
+    }));
+    await page.waitForFunction(expected => {
+      const bundle = (window as Window & { webpackChunk_N_E?: [(string | number)[]][] }).webpackChunk_N_E;
+      const registered = new Set(bundle?.flatMap(([ids]) => ids.map(String)));
+      return expected.every(id => registered.has(id)) && !document.querySelector('script[data-webpack]');
+    }, routeScripts.flatMap(script => script.ids), { timeout: 10_000 });
+    await test.info().attach('Startup chunk completion', {
+      body: JSON.stringify({ prefetched, routeScripts }),
+      contentType: 'application/json',
+    });
+  }
+
   page.on('request', request => { requests.push(request); });
   await page.goto('/dashboard?journey=class-a-val-002');
   await expect(page.getByTestId('usd-balance')).toHaveText('$300.00');
@@ -465,6 +528,17 @@ test('JOURNEY-REVIEW-001 item 3 (d)/(d2): Home loads the daily rate through the 
   await expect(attribution).toHaveCount(1);
   const glanceCredit = page.locator('[data-component="RateLine"]').getByRole('link', { name: 'Rates By Exchange Rate API' });
   await expect(glanceCredit).toBeVisible();
+  let startupTimeout: ReturnType<typeof setTimeout> | undefined;
+  try {
+    await Promise.race([
+      finishStartupChunks(),
+      new Promise<never>((_, reject) => {
+        startupTimeout = setTimeout(() => reject(new Error('Startup route chunks did not finish within 10 seconds')), 10_000);
+      }),
+    ]);
+  } finally {
+    clearTimeout(startupTimeout);
+  }
   const readyRequestCount = requests.length;
   const loadRequests = requests.slice(0, readyRequestCount);
   await recordWindow('Home load requests (all resource types)', loadRequests);
