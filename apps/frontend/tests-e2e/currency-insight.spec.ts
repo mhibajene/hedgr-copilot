@@ -409,12 +409,16 @@ test('JOURNEY-REVIEW-001 Step 3a ignores stale, invalid and unavailable history'
   await expect.poll(() => page.evaluate(key => localStorage.getItem(key), historyKey)).toBeNull();
 });
 
-test('JOURNEY-REVIEW-001 item 3 (d)/(d2): Home loads the daily rate through the same-origin route and sheet controls preserve Home', async ({ page }) => {
-  await seedPosition(page);
+test('JOURNEY-REVIEW-001 item 3 (d)/(d2): Home loads the daily rate through the same-origin route and sheet controls preserve Home', async ({ context }) => {
+  const seedPage = await context.newPage();
+  await seedPosition(seedPage);
+  const origin = new URL(seedPage.url()).origin;
+  await seedPage.close();
+
+  const page = await context.newPage();
   await page.clock.setFixedTime(REFERENCE_RATE_NOW);
   await routeReferenceRate(page);
   const requests: Request[] = [];
-  const origin = new URL(page.url()).origin;
   const describeRequest = (request: Request) => ({
     url: request.url(),
     type: request.resourceType(),
@@ -453,69 +457,183 @@ test('JOURNEY-REVIEW-001 item 3 (d)/(d2): Home loads the daily rate through the 
     if (url.search !== '?' + query.toString()) return null;
     return url.pathname;
   };
-  async function finishStartupChunks() {
-    const prefetched = await page.evaluate(async () => {
-      // Next schedules Link prefetches from IntersectionObserver. Wait through
-      // that delivery and the next rendering update after the funded Home mounts.
-      await new Promise<void>(resolve => {
-        const observer = new IntersectionObserver(() => {
-          observer.disconnect();
-          requestAnimationFrame(() => resolve());
-        });
-        observer.observe(document.documentElement);
-      });
+  const startupChunkTimeout = 10_000;
+  let lastStartupObservation = 'No cache and registry snapshot yet';
 
-      // Read the production App Router cache without invoking the router. Its
-      // promises cover scheduled prefetches, including those queued before fetch.
-      type Fiber = {
-        child?: Fiber;
-        sibling?: Fiber;
-        stateNode?: { current?: Fiber };
-        memoizedProps?: { actionQueue?: { state?: {
-          prefetchCache?: Map<string, { url: URL; data: Promise<unknown> }>;
-        } } };
-      };
-      const rootKey = Object.keys(document).find(key => key.startsWith('__reactContainer$'));
-      const root = rootKey ? (document as unknown as Record<string, Fiber>)[rootKey] : undefined;
-      const fibers = [root?.stateNode?.current];
-      while (fibers.length) {
-        const fiber = fibers.pop();
-        if (!fiber) continue;
-        const cache = fiber.memoizedProps?.actionQueue?.state?.prefetchCache;
-        if (cache instanceof Map) {
-          const entries = [...cache.values()].filter(entry => entry.url.href !== location.href);
-          await Promise.all(entries.map(entry => entry.data));
-          return entries.map(entry => entry.url.pathname);
-        }
-        fibers.push(fiber.sibling, fiber.child);
-      }
-      throw new Error('Startup route prefetch cache was not available');
-    });
-
-    // These three prefetches may load their page chunks after their Flight
-    // promises settle. Look up the scripts only for routes Next scheduled.
+  async function finishStartupChunks(deadline: number) {
     const { readFile } = await import('node:fs/promises');
-    const { pages } = JSON.parse(await readFile('.next/app-build-manifest.json', 'utf8')) as {
-      pages: Record<string, string[]>;
-    };
-    const routeScripts = await Promise.all(['/activity', '/withdraw', '/deposit'].filter(route => prefetched.includes(route)).map(async route => {
-      const script = pages[`/(app)${route}/page`]?.find(asset => asset.startsWith(`static/chunks/app/(app)${route}/page-`) && asset.endsWith('.js'));
-      if (!script) throw new Error(`Missing startup page chunk for ${route}`);
-      const marker = (await readFile('.next/' + script, 'utf8')).match(/\.push\(\[\[(\d+(?:,\d+)*)\],/);
-      if (!marker) throw new Error(`Missing webpack registration IDs for ${route}`);
-      return { route, script, ids: marker[1].split(',') };
+    const isRouteAsset = (asset: string) => /^static\/chunks\/(app|pages)\//.test(asset);
+    async function readManifest(name: string) {
+      const { pages } = JSON.parse(await readFile(`.next/${name}`, 'utf8')) as { pages?: unknown };
+      if (!pages || typeof pages !== 'object' || Array.isArray(pages)) {
+        throw new Error(`Malformed startup chunk manifest: ${name}`);
+      }
+      const entries = Object.entries(pages);
+      if (entries.length === 0 || entries.some(([, assets]) =>
+        !Array.isArray(assets) || assets.some(asset => typeof asset !== 'string'))) {
+        throw new Error(`Malformed startup chunk manifest entries: ${name}`);
+      }
+      return new Map<string, string[]>(entries);
+    }
+
+    const [appPages, legacyPages] = await Promise.all([
+      readManifest('app-build-manifest.json'),
+      readManifest('build-manifest.json'),
+    ]);
+    const manifestScripts = new Set([...appPages.values(), ...legacyPages.values()].flat()
+      .filter(asset => isRouteAsset(asset) && asset.endsWith('.js')));
+    const idsByScript = new Map<string, string[]>();
+    async function registrationIds(script: string) {
+      if (!manifestScripts.has(script)) throw new Error(`Unknown startup route script: ${script}`);
+      const ids = idsByScript.get(script);
+      if (ids) return ids;
+      const source = await readFile(`.next/${script}`, 'utf8');
+      const marker = source.match(/^\(self\.webpackChunk_N_E=self\.webpackChunk_N_E\|\|\[\]\)\.push\(\[\[(\d+(?:,\d+)*)\],/);
+      if (!marker) throw new Error(`Malformed Webpack registration for startup route script: ${script}`);
+      const parsed = marker[1].split(',');
+      idsByScript.set(script, parsed);
+      return parsed;
+    }
+
+    // These prefetches include the route page module in their startup Flight
+    // work. Every other cache entry is still awaited, and any route files it
+    // requests also become registration obligations through the raw capture.
+    const scheduledPages = await Promise.all(['/activity', '/withdraw', '/deposit'].map(async route => {
+      const scripts = appPages.get(`/(app)${route}/page`)?.filter(asset =>
+        asset.startsWith(`static/chunks/app/(app)${route}/page-`) && asset.endsWith('.js'));
+      if (scripts?.length !== 1) throw new Error(`Missing or ambiguous startup page chunk for ${route}`);
+      const [script] = scripts;
+      return { route, script, ids: await registrationIds(script) };
     }));
-    await page.waitForFunction(expected => {
-      const bundle = (window as Window & { webpackChunk_N_E?: [(string | number)[]][] }).webpackChunk_N_E;
-      const registered = new Set(bundle?.flatMap(([ids]) => ids.map(String)));
-      return expected.every(id => registered.has(id)) && !document.querySelector('script[data-webpack]');
-    }, routeScripts.flatMap(script => script.ids), { timeout: 10_000 });
-    await test.info().attach('Startup chunk completion', {
-      body: JSON.stringify({ prefetched, routeScripts }),
-      contentType: 'application/json',
-    });
+
+    // Next queues the visible Links from IntersectionObserver. Include its
+    // delivery after the funded Home mounts, then cross the next render frame.
+    await page.evaluate(() => new Promise<void>(resolve => {
+      const observer = new IntersectionObserver(() => {
+        observer.disconnect();
+        requestAnimationFrame(() => resolve());
+      });
+      observer.observe(document.documentElement);
+    }));
+
+    const observedScripts = new Set<string>();
+    const prefetched = new Set<string>();
+    let scanned = 0;
+    function collectRouteScripts() {
+      const previousSize = observedScripts.size;
+      for (; scanned < requests.length; scanned += 1) {
+        const request = requests[scanned];
+        if (request.resourceType() !== 'script') continue;
+        const pathname = new URL(request.url()).pathname;
+        if (!pathname.startsWith('/_next/')) continue;
+        const asset = pathname.slice('/_next/'.length);
+        if (isRouteAsset(asset)) observedScripts.add(asset);
+      }
+      return observedScripts.size !== previousSize;
+    }
+
+    while (Date.now() < deadline) {
+      collectRouteScripts();
+      const observed = await Promise.all([...observedScripts].map(async script => ({
+        script, ids: await registrationIds(script),
+      })));
+      const observation = await page.evaluate(async ({ observed, scheduledPages, previousRoutes }) => {
+        await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+        type Fiber = {
+          child?: Fiber;
+          sibling?: Fiber;
+          stateNode?: { current?: Fiber };
+          memoizedProps?: { actionQueue?: { state?: { prefetchCache?: unknown } } };
+        };
+        const rootKey = Object.keys(document).find(key => key.startsWith('__reactContainer$'));
+        const root = rootKey ? (document as unknown as Record<string, Fiber>)[rootKey] : undefined;
+        const fibers = [root?.stateNode?.current];
+        const routes = new Set(previousRoutes);
+        while (fibers.length) {
+          const fiber = fibers.pop();
+          if (!fiber) continue;
+          const queue = fiber.memoizedProps?.actionQueue;
+          if (!queue?.state || !('prefetchCache' in queue.state)) {
+            fibers.push(fiber.sibling, fiber.child);
+            continue;
+          }
+
+          // Entries are created when Next enqueues work. Await their promises
+          // even if the queue has yet to start a request. Re-read after each
+          // await so another entry or promise cannot escape this snapshot.
+          const settled = new Set<Promise<unknown>>();
+          let scheduledCount = 0;
+          for (;;) {
+            const cache = queue.state?.prefetchCache;
+            if (!(cache instanceof Map)) throw new Error('Startup route prefetch cache not readable as a Map');
+            if (cache.size === 0) throw new Error('Startup route prefetch cache is empty');
+            const pending: Promise<unknown>[] = [];
+            scheduledCount = 0;
+            for (const [key, entry] of cache as Map<unknown, { url?: unknown; data?: unknown } | null>) {
+              if (typeof key !== 'string' || !key || !(entry?.url instanceof URL) || !(entry.data instanceof Promise)) {
+                throw new Error('Malformed startup route prefetch cache entry');
+              }
+              if (entry.url.href === location.href) continue;
+              scheduledCount += 1;
+              routes.add(entry.url.pathname);
+              if (!settled.has(entry.data)) {
+                settled.add(entry.data);
+                pending.push(entry.data);
+              }
+            }
+            if (scheduledCount === 0 && observed.length > 0) {
+              throw new Error('Startup route prefetch cache is empty despite observed route scripts');
+            }
+            if (pending.length === 0) break;
+            await Promise.all(pending);
+          }
+
+          const bundle = (window as Window & { webpackChunk_N_E?: unknown }).webpackChunk_N_E;
+          if (!Array.isArray(bundle) || bundle.length === 0 ||
+              typeof bundle.push !== 'function' || bundle.push === Array.prototype.push) {
+            throw new Error('Startup Webpack registry is missing, unreadable, or empty');
+          }
+          const registered = new Set<string>();
+          for (const record of bundle) {
+            if (!Array.isArray(record) || record.length < 2 || record.length > 3 ||
+                !Array.isArray(record[0]) || record[0].length === 0 ||
+                !record[0].every((id: unknown) => typeof id === 'number' && Number.isSafeInteger(id) && id >= 0) ||
+                !record[1] || typeof record[1] !== 'object' ||
+                (record.length === 3 && typeof record[2] !== 'function')) {
+              throw new Error('Malformed startup Webpack registry entry');
+            }
+            for (const id of record[0]) registered.add(String(id));
+          }
+          const scheduled = scheduledPages.filter(({ route }) => routes.has(route));
+          const obligations = new Map([...scheduled, ...observed].map(entry => [entry.script, entry]));
+          if (obligations.size === 0) throw new Error('No startup route registration IDs to confirm');
+          const missing = [...obligations.values()].filter(({ ids }) => ids.some(id => !registered.has(id)));
+          return {
+            prefetched: [...routes], scheduledCount, observed, scheduled, missing,
+            pendingWebpackScript: !!document.querySelector('script[data-webpack]'),
+          };
+        }
+        throw new Error('Startup route prefetch cache was not available');
+      }, { observed, scheduledPages, previousRoutes: [...prefetched] });
+
+      for (const route of observation.prefetched) prefetched.add(route);
+      lastStartupObservation = JSON.stringify(observation);
+      // No await between reconciling newly captured route scripts and sealing
+      // the boundary. All raw requests are still assigned solely by position.
+      const newObligations = collectRouteScripts();
+      if (Date.now() >= deadline) break;
+      if (!newObligations && observation.missing.length === 0 && !observation.pendingWebpackScript) {
+        return { readyRequestCount: requests.length, observation };
+      }
+    }
+    throw startupTimeoutError();
   }
 
+  function startupTimeoutError() {
+    return new Error(`Startup route chunks did not finish within 10 seconds. Last snapshot: ${lastStartupObservation}`);
+  }
+
+  expect(context.pages(), 'the measured page is the only open page').toEqual([page]);
   page.on('request', request => { requests.push(request); });
   await page.goto('/dashboard?journey=class-a-val-002');
   await expect(page.getByTestId('usd-balance')).toHaveText('$300.00');
@@ -529,17 +647,18 @@ test('JOURNEY-REVIEW-001 item 3 (d)/(d2): Home loads the daily rate through the 
   const glanceCredit = page.locator('[data-component="RateLine"]').getByRole('link', { name: 'Rates By Exchange Rate API' });
   await expect(glanceCredit).toBeVisible();
   let startupTimeout: ReturnType<typeof setTimeout> | undefined;
-  try {
-    await Promise.race([
-      finishStartupChunks(),
-      new Promise<never>((_, reject) => {
-        startupTimeout = setTimeout(() => reject(new Error('Startup route chunks did not finish within 10 seconds')), 10_000);
-      }),
-    ]);
-  } finally {
-    clearTimeout(startupTimeout);
-  }
-  const readyRequestCount = requests.length;
+  const startupDeadline = Date.now() + startupChunkTimeout;
+  const startupDone = await Promise.race([
+    finishStartupChunks(startupDeadline),
+    new Promise<never>((_, reject) => {
+      startupTimeout = setTimeout(() => reject(startupTimeoutError()), Math.max(0, startupDeadline - Date.now()));
+    }),
+  ]).finally(() => clearTimeout(startupTimeout));
+  const { readyRequestCount, observation } = startupDone;
+  await test.info().attach('Startup chunk completion', {
+    body: JSON.stringify(observation),
+    contentType: 'application/json',
+  });
   const loadRequests = requests.slice(0, readyRequestCount);
   await recordWindow('Home load requests (all resource types)', loadRequests);
   expectOwnOrigin(loadRequests);
