@@ -1,3 +1,4 @@
+import { useReferenceRateFixture } from './helpers/reference-rate';
 import { createHash } from 'node:crypto';
 import { VIS_SCALE_COPY } from '../lib/copy/vis-scale-copy';
 import { expect, test, type Page } from '@playwright/test';
@@ -117,6 +118,7 @@ test('VIS-SCALE-001 fallback transitions and selection/list/resize agreement', a
 });
 
 test('VIS-SCALE-001 currencies and FX slider preserve base USD geometry and ledger', async ({ page }) => {
+  await useReferenceRateFixture(page);
   await seed(page, [500, 510, 520, 530, 540, 550]);
   const before = await geometry(page); const ledger = await page.evaluate(() => localStorage.getItem('hedgr:ledger'));
   for (const currency of ['KES', 'NGN', 'GHS', 'PHP', 'ZMW']) {
@@ -125,7 +127,7 @@ test('VIS-SCALE-001 currencies and FX slider preserve base USD geometry and ledg
     expect(await page.evaluate(() => localStorage.getItem('hedgr:ledger'))).toBe(ledger);
   }
   await page.getByRole('button', { name: 'Currency context', exact: true }).click();
-  const slider = page.getByRole('slider', { name: 'Try an example rate' });
+  const slider = page.getByRole('slider', { name: 'What if the daily rate moved?' });
   for (const key of ['Home', 'End']) { await slider.press(key); expect(await geometry(page)).toEqual(before); }
   await page.getByRole('button', { name: 'Back to Home', exact: true }).click();
 });

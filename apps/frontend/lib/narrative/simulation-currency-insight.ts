@@ -18,11 +18,11 @@ function decimalFraction(value: number): [bigint, bigint] {
     : [coefficient * 10n ** BigInt(-scale), 1n];
 }
 
-function estimateCents(amount: number, rate: number): bigint {
+export function estimateCents(amount: number, rate: number, step: -1 | 0 | 1 = 0): bigint {
   const [a, aScale] = decimalFraction(amount);
   const [r, rScale] = decimalFraction(rate);
-  const numerator = a * r * 100n;
-  const denominator = aScale * rScale;
+  const numerator = a * r * BigInt(10 + step) * 100n;
+  const denominator = aScale * rScale * 10n;
   // Non-negative inputs only; round half a local cent up.
   return (numerator * 2n + denominator) / (denominator * 2n);
 }

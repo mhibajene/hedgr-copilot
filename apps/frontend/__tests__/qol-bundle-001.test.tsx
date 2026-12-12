@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { ExampleLineChart, ChartSourceAmountsContext } from '../app/(app)/dashboard/ExampleLineChart';
 import { PositionLine } from '../app/(app)/dashboard/PositionLine';
+import { FROZEN_RESEARCH_RATE } from '../lib/live-rate/frozen-research-rate';
 import { HomeHero } from '../app/(app)/dashboard/HomeHero';
 import { SimulationDisplayCurrencySelector } from '../components/SimulationDisplayCurrencySelector';
 import { useSimulationDisplayCurrency } from '../lib/state/simulation-display-currency';
@@ -21,7 +22,7 @@ function chart(rows = events, lastVisit: number | null = null, example = false) 
 }
 function WithHero({ children }: { children: React.ReactNode }) {
   const currency = useSimulationDisplayCurrency();
-  return <><HomeHero label="Your simulation" labelId="fixture-hero" usdAmount={200} currency={currency} ownSimulation figureTestId="fixture-usd" selector={<SimulationDisplayCurrencySelector placement="position" />} />{children}</>;
+  return <><HomeHero label="Your simulation" labelId="fixture-hero" usdAmount={200} currency={currency} ownSimulation referenceRate={FROZEN_RESEARCH_RATE} figureTestId="fixture-usd" selector={<SimulationDisplayCurrencySelector placement="position" />} />{children}</>;
 }
 beforeEach(() => {
   localStorage.clear();

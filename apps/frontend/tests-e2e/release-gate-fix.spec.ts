@@ -1,3 +1,4 @@
+import { useReferenceRateFixture } from './helpers/reference-rate';
 import { expect, test, type Page } from '@playwright/test';
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -53,6 +54,7 @@ for (const [width, scale] of [[1440, 1], [390, 1], [320, 2]]) {
     }
   });
   test(`RELEASE-GATE-FIX-001 T2 valid rate empty and zero ${width}`, async ({ page }) => {
+    await useReferenceRateFixture(page);
     await seed(page); await page.goto('/deposit?journey=class-a-val-002'); await viewport(page, width, scale);
     await expect(page.getByTestId('deposit-fx-block')).toBeVisible();
     for (const value of ['', '0']) {
@@ -84,6 +86,7 @@ for (const [width, scale] of [[1440, 1], [390, 1], [320, 2]]) {
     expect(await page.evaluate(key => localStorage.getItem(key), KEY)).toBe('NGN');
     await seed(page, 'PHP', 5); await page.goto(`${HOME}?study=1`); await expect(page.getByTestId('local-balance-figure')).toContainText('PHP');
     expect(await page.evaluate(key => localStorage.getItem(key), KEY)).toBe('PHP');
+    await useReferenceRateFixture(page);
     await seed(page); await page.goto('/orientation');
     await page.getByRole('combobox', { name: 'Display currency for this simulation' }).selectOption('KES');
     await page.getByTestId('orientation-continue').click();
@@ -100,8 +103,9 @@ for (const [width, scale] of [[1440, 1], [390, 1], [320, 2]]) {
     expect(await page.evaluate(key => localStorage.getItem(key), KEY)).toBe('ZMW');
   });
   test(`RELEASE-GATE-FIX-001 T5 receipts and preview ${width}`, async ({ page }) => {
+    await useReferenceRateFixture(page);
     await seed(page); await page.goto('/deposit?journey=class-a-val-002'); await viewport(page, width, scale);
-    await page.getByTestId('deposit-amount').fill('1000'); await page.getByRole('button', { name: 'Confirm', exact: true }).click();
+    await page.getByTestId('deposit-amount').fill('783.67'); await page.getByRole('button', { name: 'Confirm', exact: true }).click();
     const receipt = page.getByTestId('deposit-confirmation-region'); await expect(receipt).toBeVisible();
     await expect(receipt.locator('dl').getByText(/Balance now/).locator('..')).toHaveText('Balance now $37.04');
     await expect(receipt.locator('dl')).not.toContainText('→');
@@ -114,6 +118,7 @@ for (const [width, scale] of [[1440, 1], [390, 1], [320, 2]]) {
     await expect(page.getByTestId('withdraw-balance-reconciliation').locator('..').locator('..')).toHaveText('Balance now $27.04');
   });
   test(`RELEASE-GATE-FIX-001 T5 Withdraw receipt ${width}`, async ({ page }) => {
+    await useReferenceRateFixture(page);
     await seed(page, 'ZMW', 37.04); await page.goto('/withdraw?journey=class-a-val-002'); await viewport(page, width, scale);
     await page.getByTestId('withdraw-amount').fill('10'); await page.getByRole('button', { name: 'Confirm', exact: true }).click();
     await expect(page.getByTestId('withdraw-status-region')).toHaveAttribute('data-status', 'SUCCESS');
@@ -138,13 +143,14 @@ for (const [width, scale] of [[1440, 1], [390, 1], [320, 2]]) {
       await expect(chart).not.toContainText(/\d+ changes?/);
     }
   });
-  for (const [currency, amount, usd, local] of [['ZMW', '100', 3.70, 'ZMW 100.00'], ['ZMW', '1000', 37.04, 'ZMW 1,000.00'], ['NGN', '100', .07, 'NGN 100.00']] as const) {
+  for (const [currency, amount, usd, local] of [['ZMW', '100', 4.73, 'ZMW 100.00'], ['ZMW', '1000', 47.26, 'ZMW 1,000.00'], ['NGN', '100', .07, 'NGN 100.00']] as const) {
     test(`RELEASE-GATE-FIX-001 T8 ${currency} ${amount} ${width}`, async ({ page }) => {
+      await useReferenceRateFixture(page);
       await seed(page, currency); await page.goto('/deposit?journey=class-a-val-002'); await viewport(page, width, scale);
       await page.getByTestId('deposit-amount').fill(amount); await page.getByRole('button', { name: 'Confirm', exact: true }).click();
       await expect(page.getByTestId('deposit-confirmation-region')).toContainText(local);
       const rows = await page.evaluate(() => JSON.parse(localStorage.getItem('hedgr:ledger')!).transactions);
-      expect(rows).toHaveLength(1); expect(rows[0]).toMatchObject({ amount_usd: usd, fx_rate: 27, amount_zmw: +(usd * 27).toFixed(2), status: 'settled' });
+      expect(rows).toHaveLength(1); expect(rows[0]).toMatchObject({ amount_usd: usd, fx_rate: 21.15759, amount_zmw: +(usd * 21.15759).toFixed(2), status: 'settled' });
       await page.goto('/activity?journey=class-a-val-002'); await viewport(page, width, scale);
       await expect(page.getByTestId('activity-row-deposit')).toContainText(local);
       await page.goto(HOME); await viewport(page, width, scale); await page.getByRole('button', { name: 'All changes', exact: true }).click();

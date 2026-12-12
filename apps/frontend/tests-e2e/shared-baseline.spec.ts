@@ -1,3 +1,4 @@
+import { useReferenceRateFixture } from './helpers/reference-rate';
 import { expect, test, type Page } from '@playwright/test';
 
 async function seed(page: Page) {
@@ -26,6 +27,7 @@ for (const synthetic of [false, true]) {
   const family = synthetic ? 'synthetic' : 'default';
   const route = (path: string) => path === '/dashboard' && synthetic ? '/dashboard-synthetic-journey' : path + (synthetic ? '?journey=class-a-val-002' : '');
   test(`${family}: shared baseline reflows without changing journey data or feature eligibility`, async ({ page }, testInfo) => {
+    if (synthetic) await useReferenceRateFixture(page);
     await seed(page);
     const before = await unchangedState(page);
     for (const width of [320, 390, 1280]) {
@@ -46,8 +48,8 @@ for (const synthetic of [false, true]) {
             const delta = await page.getByTestId('currency-rate-figure').evaluate(el => parseFloat(getComputedStyle(el).fontSize));
             const balance = await page.getByLabel('USD Balance amount', { exact: true }).evaluate(el => parseFloat(getComputedStyle(el).fontSize));
             expect(delta).toBeLessThan(balance);
-            await expect(page.getByTestId('currency-rate-figure')).toHaveText('≈ ZMW 81.00');
-            await expect(page.getByRole('slider', {name:'Try an example rate'})).toHaveValue('1');
+            await expect(page.getByTestId('currency-rate-figure')).toHaveText('≈ ZMW 63.47');
+            await expect(page.getByRole('slider', {name:'What if the daily rate moved?'})).toHaveValue('1');
             await page.getByRole('button', { name: 'Back to Home' }).click();
           }
         }

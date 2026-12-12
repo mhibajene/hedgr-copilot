@@ -1,3 +1,4 @@
+import { validateRateProvenance, type RateProvenance } from '../../lib/live-rate/reference-rate';
 import type { Tx } from '../../lib/state/ledger';
 
 const KEY = 'hedgr:simulation-receipt';
@@ -7,6 +8,7 @@ export type ReceiptView = {
   amountInput: string;
   quote: string;
   rate: number | null;
+  provenance?: RateProvenance;
 };
 export type SimulationReceipt = {
   version: 1;
@@ -60,6 +62,16 @@ export function readSimulationReceipt(type: Tx['type'], transactions: readonly T
         !(view.rate === null || (Number.isFinite(view.rate) && view.rate > 0))) {
       clearSimulationReceipt(); return null;
     }
-    return marker.type === type ? marker : null;
+    if (marker.type !== type) return null;
+    if (view.provenance !== undefined) {
+      const provenance = validateRateProvenance(view.provenance, view.recordedAt);
+      if (!provenance || provenance.code !== view.quote || provenance.rate !== view.rate ||
+          (type === 'deposit' && provenance.mode !== 'live')) {
+        clearSimulationReceipt();
+        return null;
+      }
+      return { ...marker, view: { ...view, provenance } };
+    }
+    return marker;
   } catch { clearSimulationReceipt(); return null; }
 }

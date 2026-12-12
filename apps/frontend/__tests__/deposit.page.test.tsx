@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import React from 'react';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 (globalThis as typeof globalThis & { React: typeof React }).React = React;
@@ -55,15 +55,34 @@ vi.mock('@hedgr/ui', () => ({
   ErrorState: ({ title, ...props }: { title: string }) => <div {...props}>{title}</div>,
 }));
 
-import DepositPage from '../app/(app)/deposit/page';
 import { postDeposit } from '../lib/deposits/client';
 import { useLatestFx } from '../lib/hooks/useLatestFx';
 import { CONVERSION_PREVIEW_UNAVAILABLE_PLACEHOLDER } from '../lib/fx/market-data-continuity-copy';
 import { useSearchParams } from 'next/navigation';
 import { TX_REVIEW_BYPASS_FX_PARAM } from '../lib/tx';
-import { useLedgerStore } from '../lib/state/ledger';
-import { DANIEL_FIXTURE_RATE_ZMW_PER_USD } from '../lib/engine/daniel-read';
+import { REFERENCE_RATE_NOW, REFERENCE_RATE_RESPONSE } from '../tests-e2e/helpers/reference-rate';
 import { FX_RATE_ZMW_PER_USD_DEFAULT, getFixedRate } from '../lib/fx';
+
+
+let DepositPage: typeof import('../app/(app)/deposit/page').default;
+let useLedgerStore: typeof import('../lib/state/ledger').useLedgerStore;
+
+beforeEach(async () => {
+  vi.resetModules();
+  ({ default: DepositPage } = await import('../app/(app)/deposit/page'));
+  ({ useLedgerStore } = await import('../lib/state/ledger'));
+});
+
+function stubDailyRate() {
+  sessionStorage.clear();
+  localStorage.removeItem('hedgr:reference-rate-last-known');
+  vi.setSystemTime(REFERENCE_RATE_NOW);
+  vi.stubGlobal('fetch', vi.fn<typeof fetch>(async resource => {
+    if (resource !== '/api/live-rate') throw new Error('Unexpected request in daily-rate test');
+    return Response.json(REFERENCE_RATE_RESPONSE);
+  }));
+  return vi.mocked(fetch);
+}
 
 const ORIGINAL_CI = process.env.CI;
 const ORIGINAL_NODE_ENV = process.env.NODE_ENV;
@@ -78,6 +97,7 @@ afterEach(() => {
   depositStateMocks.append.mockClear();
   depositStateMocks.confirm.mockClear();
   vi.useRealTimers();
+  vi.unstubAllGlobals();
   vi.mocked(useSearchParams).mockReturnValue(new URLSearchParams() as ReturnType<typeof useSearchParams>);
   vi.unstubAllEnvs();
   if (ORIGINAL_CI === undefined) {
@@ -100,6 +120,7 @@ describe('DepositPage market-data degraded state (MC-S2-020)', () => {
     }
   });
   test('preserves the non-simulated backend call and mounted confirmation path', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch');
     vi.stubEnv('NEXT_PUBLIC_AUTH_MODE', 'magic');
     vi.stubEnv('NEXT_PUBLIC_FX_MODE', 'live');
     vi.useFakeTimers();
@@ -116,6 +137,11 @@ describe('DepositPage market-data degraded state (MC-S2-020)', () => {
     expect(depositStateMocks.confirm).toHaveBeenCalledTimes(1);
     expect(useLedgerStore.getState().transactions[0].status).toBe('settled');
     expect(screen.queryByTestId('deposit-simulation-context')).toBeNull();
+    const rateReads = fetchSpy.mock.calls.filter(([input]) => {
+      const url = input instanceof Request ? input.url : String(input);
+      return new URL(url, window.location.origin).pathname === '/api/live-rate';
+    });
+    expect(rateReads).toHaveLength(0);
   });
 
   test('rejects a negative amount without retaining or submitting the previous value', async () => {
@@ -404,10 +430,11 @@ describe('DepositPage CLASS-A-VAL-002 primary and exception conditions', () => {
     vi.stubEnv('NEXT_PUBLIC_APP_ENV', 'dev');
   }
 
-  test('uses a fixed simulated preview and never calls the backend deposit contract', async () => {
+  test('uses the daily rate in the simulated preview and never calls the backend deposit contract', async () => {
     stubSyntheticEnvironment();
     vi.mocked(postDeposit).mockClear();
     vi.useFakeTimers();
+    stubDailyRate();
     vi.mocked(useSearchParams).mockReturnValue(
       new URLSearchParams('journey=class-a-val-002') as ReturnType<typeof useSearchParams>,
     );
@@ -431,14 +458,14 @@ describe('DepositPage CLASS-A-VAL-002 primary and exception conditions', () => {
       /see how the simulated position changes/i,
     );
     expect(screen.getByTestId('deposit-fx-block').textContent).toContain(
-      `1 USD = ${DANIEL_FIXTURE_RATE_ZMW_PER_USD.toFixed(2)} ZMW`,
+      '1 USD = 21.16 ZMW',
     );
     fireEvent.change(screen.getByTestId('deposit-amount'), {
-      target: { value: String(DANIEL_FIXTURE_RATE_ZMW_PER_USD * 5) },
+      target: { value: '105.79' },
     });
     expect(screen.getByTestId('deposit-conversion-preview').textContent).toContain('$5.00');
     expect(screen.getByTestId('deposit-balance-change').textContent).toMatch(
-      /shows ZMW 135\.00 as \+\$5\.00/i,
+      /shows ZMW 105\.79 as \+\$5\.00/i,
     );
     expect(screen.getByTestId('deposit-balance-change').textContent).not.toMatch(
       /fixture|synthetic|settlement/i,
@@ -502,12 +529,13 @@ describe('DepositPage CLASS-A-VAL-002 primary and exception conditions', () => {
 describe('D-132 selected simulation deposit currency', () => {
   test.each([
     ['journey=class-a-val-002', '1'],
-    ['journey=class-a-val-002', '7'],
+    ['journey=class-a-val-002', '6'],
     ['', '1'],
   ])('rejects a zero-USD simulated deposit (%s, %s NGN) and recovers after correction', async (query, input) => {
     vi.stubEnv('NEXT_PUBLIC_AUTH_MODE', 'mock');
     vi.stubEnv('NEXT_PUBLIC_FX_MODE', 'stub');
     vi.useFakeTimers();
+    if (query) stubDailyRate();
     vi.mocked(postDeposit).mockClear();
     localStorage.setItem('hedgr.simulation.display-currency', 'NGN');
     localStorage.setItem('hedgr.market', 'NG');
@@ -564,23 +592,24 @@ describe('D-132 selected simulation deposit currency', () => {
   });
 
   test.each([
-    ['ZMW', DANIEL_FIXTURE_RATE_ZMW_PER_USD, '135', 5, 135],
-    ['KES', 130, '650', 5, 135],
-    ['NGN', 1500, '7500', 5, 135],
-    ['GHS', 15, '75', 5, 135],
-    ['PHP', 56, '280', 5, 135],
-    ['ZMW', DANIEL_FIXTURE_RATE_ZMW_PER_USD, '1', 0.04, 1.08],
-    ['KES', 130, '1', 0.01, 0.27],
-    ['GHS', 15, '1', 0.07, 1.89],
-    ['PHP', 56, '1', 0.02, 0.54],
-    ['KES', 130, '100', 0.77, 20.79],
-    ['NGN', 1500, '100', 0.07, 1.89],
-    ['PHP', 56, '100', 1.79, 48.33],
-    ['invalid', DANIEL_FIXTURE_RATE_ZMW_PER_USD, '135', 5, 135],
+    ['ZMW', '21.16', '135', 6.38, 134.99],
+    ['KES', '130.18', '650', 4.99, 105.58],
+    ['NGN', '1,366.17', '7500', 5.49, 116.16],
+    ['GHS', '11.89', '75', 6.31, 133.50],
+    ['PHP', '64.13', '280', 4.37, 92.46],
+    ['ZMW', '21.16', '1', 0.05, 1.06],
+    ['KES', '130.18', '1', 0.01, 0.21],
+    ['GHS', '11.89', '1', 0.08, 1.69],
+    ['PHP', '64.13', '1', 0.02, 0.42],
+    ['KES', '130.18', '100', 0.77, 16.29],
+    ['NGN', '1,366.17', '100', 0.07, 1.48],
+    ['PHP', '64.13', '100', 1.56, 33.01],
+    ['invalid', '21.16', '135', 6.38, 134.99],
   ])('%s input %s: preview and confirmation share rounded USD and valid ZMW ledger fields', async (currency, rate, input, usd, zmw) => {
     vi.stubEnv('NEXT_PUBLIC_AUTH_MODE', 'mock');
     vi.stubEnv('NEXT_PUBLIC_FX_MODE', 'stub');
     vi.useFakeTimers();
+    stubDailyRate();
     vi.mocked(postDeposit).mockClear();
     localStorage.setItem('hedgr.simulation.display-currency', currency);
     vi.mocked(useSearchParams).mockReturnValue(
@@ -590,7 +619,7 @@ describe('D-132 selected simulation deposit currency', () => {
     render(<DepositPage />);
     await act(async () => { await vi.advanceTimersByTimeAsync(350); });
     const code = currency === 'invalid' ? 'ZMW' : currency;
-    expect(screen.getByTestId('deposit-fx-block').textContent).toContain(`1 USD = ${rate.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${code}`);
+    expect(screen.getByTestId('deposit-fx-block').textContent).toContain(`1 USD = ${rate} ${code}`);
     fireEvent.change(screen.getByTestId('deposit-amount'), { target: { value: input } });
     expect(screen.getByTestId('deposit-balance-change').textContent).toContain(`shows ${code} ${Number(input).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} as +$${usd.toFixed(2)}`);
     expect(depositStateMocks.append).not.toHaveBeenCalled();
@@ -598,7 +627,7 @@ describe('D-132 selected simulation deposit currency', () => {
     expect(postDeposit).not.toHaveBeenCalled();
     expect(depositStateMocks.append).toHaveBeenCalledTimes(1);
     expect(depositStateMocks.append).toHaveBeenCalledWith(expect.objectContaining({
-      type: 'deposit', amount_usd: usd, amount_zmw: zmw, fx_rate: DANIEL_FIXTURE_RATE_ZMW_PER_USD,
+      type: 'deposit', amount_usd: usd, amount_zmw: zmw, fx_rate: 21.15759,
     }));
     await act(async () => { await vi.advanceTimersByTimeAsync(1600); });
     expect(screen.getByTestId('deposit-confirmation-region').textContent).toContain(`You added $${usd.toFixed(2)} to your simulated balance`);
@@ -622,20 +651,22 @@ describe('D-132 selected simulation deposit currency', () => {
   });
 });
 
-describe('§359 synthetic ZMW normalization at the Engine fixture', () => {
+describe('§359 synthetic ZMW normalization at the daily rate', () => {
   function stubJourney(currency: string) {
     vi.stubEnv('NEXT_PUBLIC_AUTH_MODE', 'mock');
     vi.stubEnv('NEXT_PUBLIC_FX_MODE', 'stub');
     vi.useFakeTimers();
+    const fetch = stubDailyRate();
     vi.mocked(postDeposit).mockClear();
     localStorage.setItem('hedgr.simulation.display-currency', currency);
     vi.mocked(useSearchParams).mockReturnValue(
       new URLSearchParams('journey=class-a-val-002') as ReturnType<typeof useSearchParams>,
     );
     vi.mocked(useLatestFx).mockReturnValue({ status: 'error', retry: vi.fn() });
+    return fetch;
   }
 
-  test('normalizes new synthetic ZMW deposit rows at the Engine fixture without changing the live API boundary', async () => {
+  test('normalizes new synthetic ZMW deposit rows at the daily rate without changing the live API boundary', async () => {
     const oldRow = {
       txn_ref: 'old-20-row', type: 'deposit' as const, status: 'settled' as const,
       amount_zmw: 100, amount_usd: 5, fx_rate: 20, created_at: 1, updated_at: 1,
@@ -643,20 +674,19 @@ describe('§359 synthetic ZMW normalization at the Engine fixture', () => {
     useLedgerStore.getState().append(oldRow);
     const oldBefore = JSON.stringify(useLedgerStore.getState().getByTxnRef('old-20-row'));
     depositStateMocks.append.mockClear();
-    const fetchSpy = vi.spyOn(globalThis, 'fetch');
-    stubJourney('ZMW');
+    const fetchSpy = stubJourney('ZMW');
     render(<DepositPage />);
     await act(async () => { await vi.advanceTimersByTimeAsync(350); });
-    expect(screen.getByTestId('deposit-fx-block').textContent).toContain('1 USD = 27.00 ZMW');
-    fireEvent.change(screen.getByTestId('deposit-amount'), { target: { value: '135' } });
-    expect(screen.getByTestId('deposit-balance-change').textContent).toContain('shows ZMW 135.00 as +$5.00');
+    expect(screen.getByTestId('deposit-fx-block').textContent).toContain('1 USD = 21.16 ZMW');
+    fireEvent.change(screen.getByTestId('deposit-amount'), { target: { value: '105.79' } });
+    expect(screen.getByTestId('deposit-balance-change').textContent).toContain('shows ZMW 105.79 as +$5.00');
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Confirm' })); });
     expect(depositStateMocks.append).toHaveBeenCalledTimes(1);
     expect(depositStateMocks.append).toHaveBeenCalledWith(expect.objectContaining({
-      type: 'deposit', amount_usd: 5, amount_zmw: 135, fx_rate: DANIEL_FIXTURE_RATE_ZMW_PER_USD,
+      type: 'deposit', amount_usd: 5, amount_zmw: 105.79, fx_rate: 21.15759,
     }));
     expect(postDeposit).not.toHaveBeenCalled();
-    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(fetchSpy).toHaveBeenCalledExactlyOnceWith('/api/live-rate', expect.objectContaining({ credentials: 'omit' }));
     await act(async () => { await vi.advanceTimersByTimeAsync(1600); });
     expect(screen.getByTestId('deposit-confirmation-region').textContent).toContain('You added $5.00 to your simulated balance');
     // The seeded old row stays byte-identical.
@@ -682,22 +712,22 @@ describe('§359 synthetic ZMW normalization at the Engine fixture', () => {
   });
 
   test.each([
-    ['KES', 130, '650'],
-    ['NGN', 1500, '7500'],
-    ['GHS', 15, '75'],
-    ['PHP', 56, '280'],
-  ])('normalizes non-ZMW synthetic deposit ZMW legs at the Engine fixture with unchanged selected-currency amounts (%s)', async (currency, rate, input) => {
+    ['KES', '130.18', '650.92'],
+    ['NGN', '1,366.17', '6830.87'],
+    ['GHS', '11.89', '59.46'],
+    ['PHP', '64.13', '320.67'],
+  ])('normalizes non-ZMW synthetic deposit ZMW legs from the same response (%s)', async (currency, rate, input) => {
     stubJourney(currency);
     render(<DepositPage />);
     await act(async () => { await vi.advanceTimersByTimeAsync(350); });
-    expect(screen.getByTestId('deposit-fx-block').textContent).toContain(`1 USD = ${rate.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency}`);
+    expect(screen.getByTestId('deposit-fx-block').textContent).toContain(`1 USD = ${rate} ${currency}`);
     expect(screen.getByText(`Amount to simulate (${currency})`)).toBeTruthy();
     fireEvent.change(screen.getByTestId('deposit-amount'), { target: { value: input } });
     expect(screen.getByTestId('deposit-balance-change').textContent).toContain(`shows ${currency} ${Number(input).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} as +$5.00`);
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Confirm' })); });
     expect(depositStateMocks.append).toHaveBeenCalledTimes(1);
     expect(depositStateMocks.append).toHaveBeenCalledWith(expect.objectContaining({
-      type: 'deposit', amount_usd: 5, amount_zmw: 135, fx_rate: DANIEL_FIXTURE_RATE_ZMW_PER_USD,
+      type: 'deposit', amount_usd: 5, amount_zmw: 105.79, fx_rate: 21.15759,
     }));
     expect(postDeposit).not.toHaveBeenCalled();
   });

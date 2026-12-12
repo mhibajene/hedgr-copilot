@@ -1,5 +1,6 @@
 import { env } from 'node:process';
 import { z } from 'zod';
+import { referenceRatesSchema, type RateSnapshot } from './reference-rate';
 
 const PROVIDER_URL = 'https://open.er-api.com/v6/latest/USD';
 const ATTEMPT_WINDOW_MS = 24 * 60 * 60 * 1000;
@@ -9,13 +10,13 @@ const providerResult = z.object({
   result: z.literal('success'),
   base_code: z.literal('USD'),
   time_last_update_unix: z.number().int().positive(),
-  rates: z.object({ ZMW: z.number().finite().min(10).max(60) }),
+  rates: referenceRatesSchema,
 });
 
-type ProviderRate = { rate: number; updatedAt: number };
-const unavailable = { rate: null, asOf: null, available: false } as const;
+type ProviderRate = { rates: RateSnapshot['rates']; updatedAt: number };
+const unavailable = { rates: null, asOf: null, available: false } as const;
 
-// The single fixed USD/ZMW pair is the implicit key. Each instance has its own window.
+// The fixed USD snapshot is the implicit key. Each instance has its own window.
 let memo: { startedAt: number; result: Promise<ProviderRate | null> } | undefined;
 
 function isFresh(updatedAt: number, now: number) {
@@ -35,7 +36,7 @@ async function fetchProviderRate(): Promise<ProviderRate | null> {
     if (!success) return null;
     const updatedAt = data.time_last_update_unix * 1000;
     if (!isFresh(updatedAt, Date.now())) return null;
-    return { rate: data.rates.ZMW, updatedAt };
+    return { rates: data.rates, updatedAt };
   } catch {
     return null;
   }
@@ -53,5 +54,5 @@ export async function readDailyRate() {
   const attempt = memo;
   const result = await attempt.result;
   if (attempt !== memo || !result || !isFresh(result.updatedAt, Date.now())) return unavailable;
-  return { rate: result.rate, asOf: new Date(result.updatedAt).toISOString(), available: true } as const;
+  return { rates: result.rates, asOf: new Date(result.updatedAt).toISOString(), available: true } as const;
 }

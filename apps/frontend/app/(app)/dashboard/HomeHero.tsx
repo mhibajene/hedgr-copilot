@@ -2,6 +2,8 @@ import type { ReactNode } from 'react';
 import { formatLocalCurrency } from '../../../lib/utils/money';
 import { formatUsd } from '../../../lib/state/last-visit';
 import { formatSimulationDisplayFigure, SIMULATION_DISPLAY_ESTIMATE_CAPTION, type SimulationDisplayCurrency } from '../../../lib/state/simulation-display-currency';
+import { computeOwnFigure, provenanceOf, type ReferenceRate } from '../../../lib/live-rate/reference-rate';
+import { heroRateCaption, RATE_UNAVAILABLE } from '../../../lib/copy/reference-rate-copy';
 import home from './synthetic-home.module.css';
 
 type HomeHeroProps = {
@@ -11,6 +13,7 @@ type HomeHeroProps = {
   localHolding?: { amount: number; currency: string };
   currency?: SimulationDisplayCurrency;
   ownSimulation?: boolean;
+  referenceRate?: ReferenceRate;
   figureTestId: string;
   localTestId?: string;
   testId?: string;
@@ -21,11 +24,13 @@ type HomeHeroProps = {
 };
 
 /** §389: journey-only presentation; the canonical formatter supplies magnitude. */
-export function HomeHero({ label, labelId, usdAmount, localHolding, currency = 'ZMW', ownSimulation = false, figureTestId, localTestId = 'local-balance', testId, selector, loading, isLoading, children }: HomeHeroProps) {
+export function HomeHero({ label, labelId, usdAmount, localHolding, currency = 'ZMW', ownSimulation = false, referenceRate, figureTestId, localTestId = 'local-balance', testId, selector, loading, isLoading, children }: HomeHeroProps) {
   const magnitude = formatUsd(usdAmount);
   // F5: retain the existing own-simulation sign without changing its numeric input.
   const figure = ownSimulation && usdAmount < 0 ? `$-${magnitude.slice(1)}` : magnitude;
   const Container = ownSimulation ? 'section' : 'div';
+  const provenance = ownSimulation && referenceRate ? provenanceOf(referenceRate, currency) : null;
+  const localFigure = provenance && referenceRate ? computeOwnFigure(usdAmount, currency, referenceRate) : null;
   return (
     <Container className={`space-y-1 ${home.position} ${home.journeyHero}`} aria-labelledby={ownSimulation ? labelId : undefined} data-testid={testId} data-component="HomeHero">
       <div className={home.balanceHeading}>
@@ -48,8 +53,13 @@ export function HomeHero({ label, labelId, usdAmount, localHolding, currency = '
             <span className={home.usdSuffix} data-component="UsdSuffix"> USD</span>
           </div>
           <div className={home.localFigure} data-testid={localTestId} data-component="LocalFigure">
-            <span data-testid="local-balance-figure">{formatSimulationDisplayFigure(usdAmount, currency)}</span>{' '}
-            <span data-testid="local-balance-caption">{SIMULATION_DISPLAY_ESTIMATE_CAPTION}</span>
+            {ownSimulation ? <>
+              {localFigure ? <><span data-testid="local-balance-figure">≈ {localFigure}</span>{' '}</> : null}
+              <span data-testid="local-balance-caption">{provenance ? heroRateCaption(provenance) : RATE_UNAVAILABLE}</span>
+            </> : <>
+              <span data-testid="local-balance-figure">{formatSimulationDisplayFigure(usdAmount, currency)}</span>{' '}
+              <span data-testid="local-balance-caption">{SIMULATION_DISPLAY_ESTIMATE_CAPTION}</span>
+            </>}
           </div>
         </div>
       )}

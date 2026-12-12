@@ -1,14 +1,12 @@
 // @vitest-environment jsdom
 import React from 'react';
-import { act, cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { getSimulationDisplayCurrency, setSimulationDisplayCurrency } from '../lib/state/simulation-display-currency';
 vi.mock('next/navigation', () => ({ usePathname: vi.fn(), useSearchParams: vi.fn() }));
 vi.mock('../lib/defi', () => ({ defiAdapter: { getNetApy: () => Promise.resolve(.05) } }));
 vi.mock('../lib/policy/usePolicy', () => ({ usePolicy: () => ({ isFeatureEnabled: () => false }) }));
 vi.mock('../lib/fx/FxRateContext', () => ({ useFxRate: () => ({ rate: 20, status: 'ready' }), isFxRateAvailable: () => true }));
-import DashboardPage from '../app/(app)/dashboard/page';
 (globalThis as typeof globalThis & { React: typeof React }).React = React;
 import {
   getSyntheticJourneyHref,
@@ -19,10 +17,21 @@ import {
   isSyntheticJourneyUnavailableDataScenario,
   parseSyntheticJourneyExample,
 } from '../lib/state/synthetic-journey';
+import snapshot from './fixtures/reference-rate-snapshot.json';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { DANIEL_FIXTURE_RATE_ZMW_PER_USD } from '../lib/engine/daniel-read';
 import { FIXED_RATE_BY_QUOTE, FX_RATE_ZMW_PER_USD_DEFAULT, getFixedRate, zmwToUsd } from '../lib/fx';
+
+let DashboardPage: typeof import('../app/(app)/dashboard/page').default;
+let getSimulationDisplayCurrency: typeof import('../lib/state/simulation-display-currency').getSimulationDisplayCurrency;
+let setSimulationDisplayCurrency: typeof import('../lib/state/simulation-display-currency').setSimulationDisplayCurrency;
+
+beforeEach(async () => {
+  vi.resetModules();
+  ({ default: DashboardPage } = await import('../app/(app)/dashboard/page'));
+  ({ getSimulationDisplayCurrency, setSimulationDisplayCurrency } = await import('../lib/state/simulation-display-currency'));
+});
 
 afterEach(() => {
   cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); localStorage.clear();
@@ -49,12 +58,23 @@ test.each(['PHP', 'NGN'])('RELEASE-GATE-FIX-001 T4 study reset %s', async (store
 });
 test('RELEASE-GATE-FIX-001 T4 ordinary KES entry and blocked study storage', async () => {
   stubSyntheticEnvironment(); vi.stubGlobal('matchMedia', () => ({ matches: true }));
-  localStorage.clear(); setSimulationDisplayCurrency('KES');
-  vi.mocked(usePathname).mockReturnValue('/dashboard-synthetic-journey');
-  vi.mocked(useSearchParams).mockReturnValue(new URLSearchParams('reset=1') as ReturnType<typeof useSearchParams>);
-  await act(async () => { render(React.createElement(DashboardPage)); });
-  expect(localStorage.getItem('hedgr.simulation.display-currency')).toBe('KES');
-  expect(screen.getByTestId('local-balance-figure').textContent).toContain('KES');
+  const asOf = new Date(snapshot.time_last_update_unix * 1000);
+  const now = vi.spyOn(Date, 'now').mockReturnValue(asOf.getTime() + 60 * 60 * 1000);
+  const fetchRate = vi.spyOn(globalThis, 'fetch').mockImplementation(async (resource) => {
+    if (resource !== '/api/live-rate') throw new Error('Unexpected request in the KES entry test');
+    return Response.json({ rates: snapshot.rates, asOf: asOf.toISOString(), available: true });
+  });
+  try {
+    localStorage.clear(); setSimulationDisplayCurrency('KES');
+    vi.mocked(usePathname).mockReturnValue('/dashboard-synthetic-journey');
+    vi.mocked(useSearchParams).mockReturnValue(new URLSearchParams('reset=1') as ReturnType<typeof useSearchParams>);
+    await act(async () => { render(React.createElement(DashboardPage)); });
+    expect(localStorage.getItem('hedgr.simulation.display-currency')).toBe('KES');
+    await waitFor(() => expect(screen.getByTestId('local-balance-figure').textContent).toContain('KES'));
+  } finally {
+    fetchRate.mockRestore();
+    now.mockRestore();
+  }
   cleanup(); localStorage.clear(); setSimulationDisplayCurrency('NGN');
   vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('blocked'); });
   vi.mocked(useSearchParams).mockReturnValue(new URLSearchParams('reset=1&study=1') as ReturnType<typeof useSearchParams>);

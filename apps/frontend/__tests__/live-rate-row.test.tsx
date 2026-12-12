@@ -4,20 +4,24 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { CurrencyInsight } from '../app/(app)/dashboard/CurrencyInsight';
 
-import { mountRateAttribution } from '../app/(app)/dashboard/RateAttribution';
+import { RateAttribution } from '../app/(app)/dashboard/RateAttribution';
+import { useReferenceRate } from '../lib/live-rate/useReferenceRate';
+import { REFERENCE_RATE_NOW, REFERENCE_RATE_RESPONSE } from '../tests-e2e/helpers/reference-rate';
 
 (globalThis as typeof globalThis & { React: typeof React }).React = React;
-const own = { usdAmount: 300, currency: 'ZMW' as const, latestDisplayRate: 27, ready: true, previousExampleRate: null };
-const asOf = '2026-11-27T23:30:00.000Z';
-const now = '2026-11-28T03:00:00.000Z';
-const note = 'As of 27 November 2026. Not used in any figure on this sheet.';
+const own = { usdAmount: 300, currency: 'ZMW' as const, ready: true };
+const calculation = 'These figures use the daily rate from Exchange Rate API, which updates about once a day. Each US dollar amount is converted at that rate. A deposit keeps the rate from the day it was recorded. They are not your account history.';
 const originalShowModal = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'showModal');
 const originalClose = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'close');
 let readRoute: ReturnType<typeof vi.fn<typeof fetch>>;
 
 beforeEach(() => {
-  vi.spyOn(Date, 'now').mockReturnValue(Date.parse(now));
-  readRoute = vi.fn<typeof fetch>().mockImplementation(async () => Response.json({ rate: 20.58, asOf, available: true }));
+  localStorage.clear(); sessionStorage.clear();
+  vi.spyOn(Date, 'now').mockReturnValue(REFERENCE_RATE_NOW.getTime());
+  readRoute = vi.fn<typeof fetch>(async resource => {
+    if (resource !== '/api/live-rate') throw new Error('Unexpected request in the daily-rate row test');
+    return Response.json(REFERENCE_RATE_RESPONSE);
+  });
   vi.stubGlobal('fetch', readRoute);
   Object.defineProperty(HTMLDialogElement.prototype, 'showModal', { configurable: true, value(this: HTMLDialogElement) { this.open = true; } });
   Object.defineProperty(HTMLDialogElement.prototype, 'close', { configurable: true, value(this: HTMLDialogElement) { this.open = false; this.dispatchEvent(new Event('close')); } });
@@ -39,42 +43,52 @@ function openSheet() {
   return within(screen.getByRole('dialog'));
 }
 
+function OwnHome() {
+  const { rate } = useReferenceRate('home', true);
+  return <main>
+    <CurrencyInsight {...own} referenceRate={rate} />
+    <details data-testid="dashboard-disclosures">
+      <summary>Important disclosures</summary>
+      {rate.mode !== 'unavailable' ? <RateAttribution /> : null}
+    </details>
+  </main>;
+}
+
 describe('JOURNEY-REVIEW-001 item 3 (d) Daily rate row', () => {
-  test('own ZMW uses the locked calculation sentence even with no attribution mount', async () => {
-    render(<CurrencyInsight {...own} />);
+  test('the locked calculation is available with a dated rate and makes no request on its own', async () => {
+    render(<CurrencyInsight {...own} referenceRate={{ ...REFERENCE_RATE_RESPONSE, mode: 'live', provider: 'ExchangeRate-API' }} />);
     const sheet = openSheet();
-    expect(sheet.getByText(/These figures use example rates only\. They are not your account history\./)).toBeDefined();
+    expect(sheet.getByText(calculation, { exact: true })).toBeDefined();
+    expect(sheet.getByText('1 USD = 21.16 ZMW', { exact: true })).toBeDefined();
+    expect(sheet.getByText('As of 4 December 2026. Not a live rate.', { exact: true })).toBeDefined();
     await act(async () => {});
-    expect(sheet.queryByText('Daily rate', { exact: true })).toBeNull();
     expect(readRoute).not.toHaveBeenCalled();
   });
 
-  test('20.58 supplies only the Daily rate and provider date, leaving every example figure and storage intact', async () => {
+  test('one validated response supplies all three what-if figures and their provenance', async () => {
+    render(<OwnHome />);
+    await screen.findByRole('button', { name: 'Currency context' });
     const setItem = vi.spyOn(Storage.prototype, 'setItem');
-    render(<main>
-      <CurrencyInsight {...own} />
-      <details data-testid="dashboard-disclosures"><summary>Important disclosures</summary><div ref={mountRateAttribution} /></details>
-    </main>);
-    expect(readRoute).not.toHaveBeenCalled();
     const sheet = openSheet();
-    const label = await sheet.findByText('Daily rate', { exact: true });
-    const calculation = sheet.getByText('How this is calculated').closest('details')!;
-    expect(calculation.contains(label)).toBe(true);
-    expect(within(calculation).getByText('1 USD = 20.58 ZMW', { exact: true })).toBeDefined();
-    expect(within(calculation).getByText(note, { exact: true })).toBeDefined();
-    expect(calculation.querySelector('a')).toBeNull();
-    expect(sheet.getByText('Three example rates. Not a live rate and not a forecast.', { exact: true })).toBeDefined();
-    expect(sheet.getByText('Not a live rate.', { exact: true })).toBeDefined();
-    const slider = sheet.getByRole('slider');
-    for (const [stop, figure] of [['0', '≈ ZMW 7,350.00'], ['1', '≈ ZMW 8,100.00'], ['2', '≈ ZMW 8,850.00']]) {
+    const label = sheet.getByText('Daily rate', { selector: 'dt', exact: true });
+    const row = label.closest('dl')!;
+    expect(within(row).getByText('1 USD = 21.16 ZMW', { exact: true })).toBeDefined();
+    expect(within(row).getByText('As of 4 December 2026. Not a live rate.', { exact: true })).toBeDefined();
+    expect(within(row).getByRole('link', { name: 'Rates By Exchange Rate API' }).getAttribute('href')).toBe('https://www.exchangerate-api.com');
+    expect(sheet.getByText('How this is calculated').closest('details')!.querySelector('a')).toBeNull();
+    expect(sheet.getByText('Two what-if rates, 10% either side of the daily rate. Not a forecast and not a likely range.', { exact: true })).toBeDefined();
+    const slider = sheet.getByRole('slider', { name: 'What if the daily rate moved?' });
+    for (const [stop, figure] of [['0', '≈ ZMW 5,712.55'], ['1', '≈ ZMW 6,347.28'], ['2', '≈ ZMW 6,982.00']]) {
       fireEvent.change(slider, { target: { value: stop } });
       expect(sheet.getByTestId('currency-rate-figure').textContent).toBe(figure);
     }
     expect(setItem).not.toHaveBeenCalled();
     fireEvent.click(sheet.getByRole('button', { name: 'Back to Home' }));
-    expect(screen.queryByText('Daily rate', { exact: true })).toBeNull();
-    expect(screen.queryByText('Rates By Exchange Rate API', { exact: true })).toBeNull();
-    expect(await openSheet().findByText('Daily rate', { exact: true })).toBeDefined();
+    expect(screen.queryByText('Daily rate', { selector: 'dt', exact: true })).toBeNull();
+    const disclosures = screen.getByTestId('dashboard-disclosures') as HTMLDetailsElement;
+    expect(disclosures.open).toBe(false);
+    expect(disclosures.querySelector('a')).not.toBeNull();
+    expect(openSheet().getByText('Daily rate', { selector: 'dt', exact: true })).toBeDefined();
     expect(readRoute).toHaveBeenCalledTimes(1);
   });
 });

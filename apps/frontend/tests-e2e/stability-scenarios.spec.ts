@@ -1,3 +1,4 @@
+import { useReferenceRateFixture } from './helpers/reference-rate';
 import { expect, test } from '@playwright/test';
 
 const studyEntry = '/orientation?study=stability-scenarios';
@@ -188,6 +189,7 @@ test.describe('STUDY-ENTRY-CURRENCY-ALIGN-001', () => {
   });
 
   test('E4 E5 stored-value-preserved through both pages and home-readers-unaffected', async ({ page, context }) => {
+    await useReferenceRateFixture(page);
     await page.goto('/login');
     await page.getByPlaceholder('you@example.com').fill('study-entry@hedgr.test');
     await page.getByRole('button', { name: 'Continue', exact: true }).click();
@@ -227,14 +229,18 @@ test.describe('STUDY-ENTRY-CURRENCY-ALIGN-001', () => {
     expect(await page.evaluate(key => localStorage.getItem(key), preferenceKey)).toBe('KES');
     expect(writes).toEqual([]);
     await page.goto('/dashboard-synthetic-journey');
-    await expect(page.getByTestId('local-balance')).toHaveText('≈ KES 650.00 Example figure, not a quote');
+    await expect(page.getByTestId('local-balance')).toContainText('≈ KES 650.92');
+    await expect(page.getByTestId('local-balance')).not.toContainText('Example figure, not a quote');
     await page.goto('/deposit?journey=class-a-val-002');
-    await expect(page.getByTestId('deposit-fx-block')).toHaveText('Example rate: 1 USD = 130.00 KES. Not a live rate.');
+    await expect(page.getByTestId('deposit-fx-block')).toContainText('1 USD = 130.18 KES');
+    await expect(page.getByTestId('deposit-fx-block')).not.toContainText('Example rate');
     await page.getByTestId('deposit-amount').fill('130');
     await expect(page.getByTestId('deposit-conversion-preview')).toContainText('shows KES 130.00 as +$1.00');
     await page.goto('/withdraw?journey=class-a-val-002');
-    await expect(page.getByTestId('withdraw-fx-block')).toHaveText('Example rate: 1 USD = 130.00 KES. Not a live rate.');
-    await expect(page.getByTestId('local-balance')).toHaveText('≈ KES 650.00 Example figure, not a quote');
+    await expect(page.getByTestId('withdraw-fx-block')).toContainText('1 USD = 130.18 KES');
+    await expect(page.getByTestId('withdraw-fx-block')).not.toContainText('Example rate');
+    await expect(page.getByTestId('local-balance')).toContainText('≈ KES 650.92');
+    await expect(page.getByTestId('local-balance')).not.toContainText('Example figure, not a quote');
     expect(await page.evaluate(key => localStorage.getItem(key), preferenceKey)).toBe('KES');
     expect(writes).toEqual([]);
   });

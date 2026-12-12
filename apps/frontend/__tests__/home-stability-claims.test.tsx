@@ -1,3 +1,4 @@
+import { reverseReferenceRateRuntime } from './journey-quality-preservation';
 import { amountSourceBefore, assertAmountSourceReversal } from './journey-amount-preservation';
 // @vitest-environment jsdom
 import React from 'react';
@@ -559,7 +560,8 @@ const PLAN_INTENT_PAGE_EDITS = [
   ['    </HomeHero>\n  ) : (', '    </HomeHero>\n    {selectedExample === "own" ? <PlanningReadCard /> : null}\n    </>\n  ) : ('],
 ] as const;
 
-function bundlePreRuntime(path: string, value: string): string {
+function bundlePreRuntime(path: string, value: string, referenceRateReversed = false): string {
+  if (!referenceRateReversed) value = reverseReferenceRateRuntime(path, value);
   value = hierarchyPreRuntime(path, postSelectPreRuntime(path, value));
   if (path === 'app/(app)/dashboard/page.tsx') {
     for (const [old, replacement] of PLAN_INTENT_PAGE_EDITS) {
@@ -567,7 +569,7 @@ function bundlePreRuntime(path: string, value: string): string {
       value = value.replace(replacement, () => old);
     }
   }
-  value = amountSourceBefore(path, value);
+  value = amountSourceBefore(path, value, true);
   value = qolPreRuntime(path, value);
   value = releaseGatePreRuntime(path, releaseGate002PreRuntime(path, releaseGate003PreRuntime(path, value)));
   for (const [old, replacement] of BUNDLE_SOURCE_EDITS[path] ?? []) {
@@ -855,12 +857,12 @@ function fixPreRuntime(path: string, value: string): string {
 
 test('VIS-SCALE-001 fix reversal rejects changed, duplicate, moved and unrelated fixes', () => {
   for (const path of Object.keys(FIX_EDITS)) {
-    const actual = source(path);
-    expect(() => bundlePreRuntime(path, actual)).not.toThrow();
+    const actual = reverseReferenceRateRuntime(path, source(path));
+    expect(() => bundlePreRuntime(path, actual, true)).not.toThrow();
     for (const [, after] of FIX_EDITS[path]) {
       for (const changed of [actual.replace(after, ''), actual.replace(after, after + after), actual.replace(after, after + ' '), actual + '\n// unrelated change']) {
         expect(changed).not.toBe(actual);
-        expect(() => { expect(digest(bundlePreRuntime(path, changed))).toBe(digest(bundlePreRuntime(path, actual))); }).toThrow();
+        expect(() => { expect(digest(bundlePreRuntime(path, changed, true))).toBe(digest(bundlePreRuntime(path, actual, true))); }).toThrow();
       }
     }
   }

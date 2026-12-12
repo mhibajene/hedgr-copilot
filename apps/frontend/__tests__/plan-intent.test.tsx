@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import React from 'react';
-import { act, cleanup, render, screen, fireEvent, within } from '@testing-library/react';
+import snapshot from './fixtures/reference-rate-snapshot.json';
+import { act, cleanup, render, screen, fireEvent, within, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
 (globalThis as typeof globalThis & { React: typeof React }).React = React;
@@ -9,14 +10,22 @@ vi.mock('../lib/defi', () => ({ defiAdapter: { getNetApy: () => Promise.resolve(
 vi.mock('../lib/policy/usePolicy', () => ({ usePolicy: () => ({ isFeatureEnabled: () => false }) }));
 vi.mock('../lib/fx/FxRateContext', () => ({ useFxRate: () => ({ rate: 20, status: 'ready' }), isFxRateAvailable: () => true }));
 
-import DashboardPage from '../app/(app)/dashboard/page';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { useLedgerStore } from '../lib/state/ledger';
-import { PlanningReadCard } from '../app/(app)/dashboard/PlanningReadCard';
 import { PLAN_INTENT_COPY as copy } from '../lib/copy/plan-intent-copy';
-import { getSimulationIntent, setSimulationIntent, SIMULATION_INTENT_KEY } from '../lib/state/simulation-intent';
+import { SIMULATION_INTENT_KEY } from '../lib/state/simulation-intent';
 
-beforeEach(() => {
+let DashboardPage: typeof import('../app/(app)/dashboard/page').default;
+let PlanningReadCard: typeof import('../app/(app)/dashboard/PlanningReadCard').PlanningReadCard;
+let useLedgerStore: typeof import('../lib/state/ledger').useLedgerStore;
+let getSimulationIntent: typeof import('../lib/state/simulation-intent').getSimulationIntent;
+let setSimulationIntent: typeof import('../lib/state/simulation-intent').setSimulationIntent;
+
+beforeEach(async () => {
+  vi.resetModules();
+  ({ default: DashboardPage } = await import('../app/(app)/dashboard/page'));
+  ({ PlanningReadCard } = await import('../app/(app)/dashboard/PlanningReadCard'));
+  ({ useLedgerStore } = await import('../lib/state/ledger'));
+  ({ getSimulationIntent, setSimulationIntent } = await import('../lib/state/simulation-intent'));
   vi.stubEnv('NEXT_PUBLIC_AUTH_MODE', 'mock');
   vi.stubEnv('NEXT_PUBLIC_FX_MODE', 'stub');
   vi.stubEnv('NEXT_PUBLIC_APP_ENV', 'prod');
@@ -167,6 +176,12 @@ test('locked copy is exact and includes no removed confirmation variant', () => 
 });
 
 test('PLAN-INTENT-001 hierarchy keeps movement above intent, currency and disclosures without Home targets', async () => {
+  const asOf = new Date(snapshot.time_last_update_unix * 1000);
+  vi.spyOn(Date, 'now').mockReturnValue(asOf.getTime() + 60 * 60 * 1000);
+  vi.stubGlobal('fetch', vi.fn<typeof fetch>(async (resource) => {
+    if (resource !== '/api/live-rate') throw new Error('Unexpected request in the daily-rate test');
+    return Response.json({ rates: snapshot.rates, asOf: asOf.toISOString(), available: true });
+  }));
   const view = await home();
   const regions = [
     view.container.querySelector('[data-component="HomeHero"]')!,
@@ -181,8 +196,11 @@ test('PLAN-INTENT-001 hierarchy keeps movement above intent, currency and disclo
     expect(regions[i - 1].compareDocumentPosition(regions[i]) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
   }
   expect(screen.queryByTestId('research-planning-targets')).toBeNull();
-  const rate = view.container.querySelector('[data-component="RateLine"]')!;
-  expect(rate.textContent).toBe('Example rate: 1 USD = 27.00 ZMW. Not a live rate.');
+  const selector = '[data-component="RateLine"]';
+  await waitFor(() => expect(view.container.querySelector(selector)?.textContent).toBe(
+    'Daily rate: 1 USD = 21.16 ZMW, as of 4 December 2026. Not a live rate, a central-bank rate or a quote you could get. Rates By Exchange Rate API.'
+  ));
+  const rate = view.container.querySelector(selector)!;
   expect(screen.getByTestId('currency-insight').parentElement!.contains(rate)).toBe(true);
   expect(screen.getByTestId('dashboard-current-status').parentElement!.contains(rate)).toBe(false);
 });

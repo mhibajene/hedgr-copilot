@@ -12,6 +12,9 @@ const row = 'app/(app)/dashboard/LiveRateRow.tsx';
 const credit = 'app/(app)/dashboard/RateAttribution.tsx';
 const sheet = 'app/(app)/dashboard/CurrencyInsight.tsx';
 const dashboard = 'app/(app)/dashboard/page.tsx';
+const deposit = 'app/(app)/deposit/page.tsx';
+const withdraw = 'app/(app)/withdraw/page.tsx';
+const hook = 'lib/live-rate/useReferenceRate.ts';
 
 function sourceFiles(directory: string): string[] {
   return readdirSync(resolve(root, directory), { withFileTypes: true }).flatMap(entry => {
@@ -20,16 +23,23 @@ function sourceFiles(directory: string): string[] {
   });
 }
 
-test('JOURNEY-REVIEW-001 item 3 (e) provider, route and view imports stay strictly display-only', () => {
+test('JOURNEY-REVIEW-001 item 3 (e) provider, route and storage stay isolated from ordinary and live paths', () => {
   const production = ['app', 'lib', 'components', 'pages', 'src', 'config'].flatMap(directory => {
     return readdirSync(root).includes(directory) ? sourceFiles(directory) : [];
   });
   const references = (text: RegExp) => production.filter(file => text.test(source(file))).sort();
   expect(references(/open\.er-api\.com/)).toEqual([adapter]);
   expect(references(/live-rate\/exchange-rate-api/)).toEqual([route]);
-  expect(references(/['"]\/api\/live-rate['"]/)).toEqual([row]);
-  expect(references(/from ['"]\.\/LiveRateRow['"]/)).toEqual([sheet]);
-  expect(references(/from ['"]\.\/RateAttribution['"]/)).toEqual([dashboard, row].sort());
+  expect(references(/['"]\/api\/live-rate['"]/)).toEqual([hook]);
+  expect(references(/from ['"][^'"]*useReferenceRate['"]/)).toEqual([dashboard, deposit, withdraw].sort());
+  expect(references(/from ['"][^'"]*LiveRateRow['"]/)).toEqual([sheet, dashboard, deposit, withdraw].sort());
+  expect(references(/from ['"][^'"]*RateAttribution['"]/)).toEqual([dashboard, deposit, row, withdraw].sort());
+  expect(references(/hedgr:reference-rate-(?:last-known|history)|hedgr:simulation-frozen-reference-rate/)).toEqual([
+    'lib/live-rate/reference-rate-history.ts', 'lib/live-rate/reference-rate-last-known.ts',
+  ]);
+  for (const file of sourceFiles('lib/live-rate').filter(name => !/reference-rate-(?:last-known|history)\.ts$/.test(name))) {
+    expect(source(file)).not.toMatch(/localStorage|sessionStorage/);
+  }
   expect(source(route)).toContain("export const dynamic = 'force-dynamic';");
   expect(source(credit)).toContain('href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer"');
   expect(source(adapter)).toContain("from 'node:process'");
@@ -52,7 +62,7 @@ test('JOURNEY-REVIEW-001 item 3 rejects missing, duplicated and unrelated source
     [dashboard]: '0dc28d7fda3688e85744b7bf0c01421923734f1854f9e6136ea0ddf0b1d5e537',
   };
   for (const [path, hash] of Object.entries(hashes)) {
-    const current = preservation.reversePlanIntentDashboard(path, source(path));
+    const current = preservation.reversePlanIntentDashboard(path, preservation.reverseReferenceRateRuntime(path, source(path)));
     expect(createHash('sha256').update(reverse!(path, current)).digest('hex')).toBe(hash);
     for (const [before, after] of edits[path]) {
       expect(() => reverse!(path, current.replace(after, () => before))).toThrow(`Item 3 literal count mismatch: ${path}`);
@@ -72,7 +82,7 @@ test('PLAN-INTENT-001 Dashboard reversal is exact before the JOURNEY-REVIEW-001 
     'app/(app)/dashboard/synthetic-home.module.css',
   ]);
   for (const [path, pairs] of Object.entries(edits)) {
-    const raw = source(path);
+    const raw = preservation.reverseReferenceRateRuntime(path, source(path));
     const countMismatch = `PLAN-INTENT-001 literal count mismatch: ${path}`;
     const drift = `PLAN-INTENT-001 unrelated Dashboard drift: ${path}`;
     expect(reverse(path, raw)).not.toBe(raw);

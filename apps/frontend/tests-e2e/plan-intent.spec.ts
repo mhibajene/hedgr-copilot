@@ -1,8 +1,7 @@
+import { dailyRateLine, useReferenceRateFixture } from './helpers/reference-rate';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { PLAN_INTENT_COPY as copy } from '../lib/copy/plan-intent-copy';
-import { formatExampleRateLine } from '../app/(app)/dashboard/RateLine';
 import { SIMULATION_INTENT_KEY } from '../lib/state/simulation-intent';
-import { getSimulationDisplayRate } from '../lib/state/simulation-display-currency';
 
 const reasons = {
   reserve: { answer: 'Something unexpected', why: "Reserve: you'd keep this in view for something unexpected." },
@@ -12,6 +11,7 @@ const skipped = 'This portion could be for something unexpected or a planned pur
 
 test.beforeEach(async ({ context, page }) => {
   await context.route('**/*', route => ['localhost', '127.0.0.1', '::1'].includes(new URL(route.request().url()).hostname) ? route.continue() : route.abort());
+  await useReferenceRateFixture(page);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/login');
   await page.getByPlaceholder('you@example.com').fill('plan-intent@hedgr.test');
@@ -41,7 +41,7 @@ test('PLAN-INTENT-001 hierarchy places movement before intent and removes Home t
   }
   await expect(page.getByTestId('research-planning-targets')).toHaveCount(0);
   const rate = page.locator('[data-component="RateLine"]');
-  await expect(rate).toHaveText('Example rate: 1 USD = 27.00 ZMW. Not a live rate.');
+  await expect(rate).toHaveText(dailyRateLine('ZMW'));
   await expect(page.getByTestId('currency-insight').locator('..').locator('[data-component="RateLine"]')).toHaveCount(1);
   await expect(page.getByRole('button', { name: 'Currency context', exact: true })).toBeVisible();
 });
@@ -162,7 +162,7 @@ for (const currency of ['ZMW','KES','NGN','GHS','PHP'] as const) for (const [wid
     const hero=page.locator('[data-component="HomeHero"]');
     await hero.getByRole('combobox').selectOption(currency);
     await expect(hero.getByTestId('local-balance-figure')).toContainText(`≈ ${currency} `);
-    await expect(page.locator('[data-component="RateLine"]')).toHaveText(formatExampleRateLine(currency,getSimulationDisplayRate(currency)));
+    await expect(page.locator('[data-component="RateLine"]')).toHaveText(dailyRateLine(currency));
     const card=page.getByTestId('planning-read-card');const normal=await card.evaluate(n=>parseFloat(getComputedStyle(n).fontSize));
     if(textScale===2)await page.addStyleTag({content:'html { font-size: 200% !important; }'});
     expect(await card.evaluate(n=>parseFloat(getComputedStyle(n).fontSize))).toBe(normal*textScale);

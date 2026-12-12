@@ -18,10 +18,15 @@ import {
   MarketDataContinuityPanel,
   TxReviewSimulatorBanner,
 } from '../../../components';
+import { useReferenceRate } from '../../../lib/live-rate/useReferenceRate';
+import { computeOwnFigure, provenanceOf, type RateProvenance } from '../../../lib/live-rate/reference-rate';
+import { RATE_UNAVAILABLE, rateValueText, withdrawalRateAsOf } from '../../../lib/copy/reference-rate-copy';
+import { LiveRateRow } from '../dashboard/LiveRateRow';
+import { RateProviderLink } from '../dashboard/RateAttribution';
 import { useLatestFx } from '../../../lib/hooks/useLatestFx';
 import { formatLocalCurrency } from '../../../lib/utils/money';
 import { resolveMarket, resolveLocalCurrencyCode } from '../../../config/market';
-import { formatSimulationDisplayEstimate, getSimulationDisplayRate, useSimulationDisplayCurrency } from '../../../lib/state/simulation-display-currency';
+import { useSimulationDisplayCurrency } from '../../../lib/state/simulation-display-currency';
 import {
   PublicTxStatus,
   getExceptionPathClarificationLines,
@@ -110,7 +115,10 @@ function WithdrawPageContent() {
   const quote = syntheticJourneyActive ? displayCurrency : marketQuote;
   const fx = useLatestFx(`USD${marketQuote}`);
   const backendRate = fx.status === 'success' && fx.data ? fx.data.rate : null;
-  const rate = unavailableDataScenario ? null : syntheticJourneyActive ? getSimulationDisplayRate(displayCurrency) : backendRate;
+  const { rate: referenceRate } = useReferenceRate('withdraw', syntheticJourneyActive);
+  const formProvenance = provenanceOf(referenceRate, displayCurrency);
+  const rate = unavailableDataScenario ? null : syntheticJourneyActive ? formProvenance?.rate ?? null : backendRate;
+  const [capturedRate, setCapturedRate] = useState<RateProvenance | null>(null);
   const confirmTx = useLedgerStore((s) => s.confirm);
   const failTx = useLedgerStore((s) => s.fail);
 
@@ -136,8 +144,9 @@ function WithdrawPageContent() {
     setBalanceBeforeWithdrawal(marker.view.balanceBefore);
     setStatus('PENDING');
   }, [productSimulationActive, unavailableDataScenario, transactions]);
-  const receiptQuote = restoredReceipt?.view.quote ?? quote;
-  const receiptRate = restoredReceipt ? restoredReceipt.view.rate : rate;
+  const receiptProvenance = restoredReceipt ? restoredReceipt.view.provenance : capturedRate;
+  const receiptQuote = syntheticJourneyActive ? receiptProvenance?.code ?? 'USD' : restoredReceipt?.view.quote ?? quote;
+  const receiptRate = syntheticJourneyActive ? receiptProvenance?.rate ?? null : restoredReceipt ? restoredReceipt.view.rate : rate;
 
 
   const restoredTx = restoredReceipt ? transactions?.find(tx => tx.txn_ref === restoredReceipt.txnRef) : undefined;
@@ -163,16 +172,19 @@ function WithdrawPageContent() {
     rememberSimulationReceipt(tx, {
       recordedAt: recordedAt ?? tx.created_at,
       balanceBefore: balanceBeforeWithdrawal,
-      amountInput: usdInput, quote, rate,
+      amountInput: usdInput, quote: receiptQuote, rate: receiptRate,
+      ...(receiptProvenance ? { provenance: receiptProvenance } : {}),
     });
-  }, [productSimulationActive, restoredReceipt, txnRef, transactions, recordedAt, balanceBeforeWithdrawal, usdInput, quote, rate]);
+  }, [productSimulationActive, restoredReceipt, txnRef, transactions, recordedAt, balanceBeforeWithdrawal, usdInput, receiptQuote, receiptRate, receiptProvenance]);
 
   const [withdrawMethods, setWithdrawMethods] = useState<WithdrawMethod[]>([]);
   const [methodsLoading, setMethodsLoading] = useState(true);
   const [methodsError, setMethodsError] = useState<string | null>(null);
 
   const canConfirmWithoutRate = txReviewFlags.bypassFxForConfirm;
-  const rateAllowsConfirm = rate !== null || canConfirmWithoutRate;
+  const rateAllowsConfirm = syntheticJourneyActive
+    ? referenceRate.mode !== 'unavailable' || referenceRate.reason !== 'loading'
+    : rate !== null || canConfirmWithoutRate;
   const usd = usdInput === '' ? 0 : Number(usdInput);
   const hasPositiveAmount = Number.isFinite(usd) && usd > 0;
   // Validate decimal input itself: multiplication by 100 can misclassify 0.29.
@@ -183,6 +195,7 @@ function WithdrawPageContent() {
   const simulatedResultActive = productSimulationActive && status !== 'IDLE';
   const amountExceedsBalance = !simulatedResultActive && hasPositiveAmount && usd > available;
   const displayedBalanceBefore = balanceBeforeWithdrawal ?? available;
+  const localBalanceBefore = syntheticJourneyActive ? computeOwnFigure(displayedBalanceBefore, displayCurrency, referenceRate) : null;
   const remainingAfterWithdrawal =
     hasPositiveAmount && !amountIsInvalid && usd <= displayedBalanceBefore
       ? +(displayedBalanceBefore - usd).toFixed(2)
@@ -232,6 +245,7 @@ function WithdrawPageContent() {
     if (status === 'PENDING' || simulatedResultActive || !hasPositiveAmount ||
         amountIsInvalid || amountExceedsBalance || !rateAllowsConfirm) return;
 
+    setCapturedRate(formProvenance);
     acknowledged.current = false;
     setBalanceBeforeWithdrawal(available);
     setRecordedAt(Date.now());
@@ -281,7 +295,7 @@ function WithdrawPageContent() {
     : null;
 
   const acknowledgeReceipt: React.MouseEventHandler<HTMLElement> = event => {
-    if (event.target instanceof Element && event.target.closest('[data-simulation-receipt] a[href]')) {
+    if (event.target instanceof Element && event.target.closest('[data-simulation-receipt] a[href]:not([target="_blank"])')) {
       acknowledged.current = true;
       clearSimulationReceipt(txnRef ?? undefined);
     }
@@ -295,7 +309,10 @@ function WithdrawPageContent() {
             rows={[
               ...(receiptRate !== null ? [{ label: 'Amount', value: formatLocalCurrency(usd * receiptRate, receiptQuote) }] : []),
               { label: 'Shown as', value: `−$${formatLocalCurrency(usd)}` },
-              ...(syntheticJourneyActive && receiptRate !== null ? [{ label: 'Example rate', value: `1 USD = ${receiptRate.toFixed(2)} ${receiptQuote}` }] : []),
+              ...(syntheticJourneyActive && receiptProvenance ? [{
+                label: 'Daily rate',
+                value: <>{rateValueText(receiptProvenance)}<br />{withdrawalRateAsOf(receiptProvenance)}<br /><RateProviderLink /></>,
+              }] : []),
               ...(remainingAfterWithdrawal !== null ? [{ label: 'Balance now ', value: <span data-testid="withdraw-balance-reconciliation"><b>${formatLocalCurrency(remainingAfterWithdrawal)}</b></span> }] : []),
               { label: 'Real money moved', value: 'None' },
             ]}
@@ -475,7 +492,7 @@ function WithdrawPageContent() {
           className={`text-sm text-hedgr-dark ${finish.rate}`}
           data-testid="withdraw-fx-block"
         >
-          Example rate: 1 USD = {rate === null ? null : formatLocalCurrency(rate)} {quote}. Not a live rate.
+          {formProvenance ? <LiveRateRow rate={formProvenance} /> : <p>{RATE_UNAVAILABLE}</p>}
         </div>
       ) : unavailableDataScenario || fx.status === 'error' ? (
         <MarketDataContinuityPanel
@@ -509,7 +526,7 @@ function WithdrawPageContent() {
         <BalanceWithLocalEstimate
           usdAmount={displayedBalanceBefore}
           displayEstimate={unavailableDataScenario ? '' : syntheticJourneyActive
-            ? formatSimulationDisplayEstimate(displayedBalanceBefore, displayCurrency)
+            ? localBalanceBefore && formProvenance ? `≈ ${localBalanceBefore} ${withdrawalRateAsOf(formProvenance)}` : ''
             : undefined}
           inline
         />

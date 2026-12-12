@@ -2,10 +2,11 @@ import { amountSourceBefore, assertAmountSourceReversal } from './journey-amount
 // @vitest-environment jsdom
 
 import React from "react";
+import rateSnapshot from "./fixtures/reference-rate-snapshot.json";
 import { createHash } from "node:crypto";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { resolve } from "node:path";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import {
   cleanup,
   act,
@@ -124,13 +125,19 @@ vi.mock("@hedgr/ui", () => ({
   },
 }));
 
-import DashboardPage from "../app/(app)/dashboard/page";
 import { getMockEngineState } from "../lib/engine/mock";
 import { useBalance } from "../lib/hooks/useBalance";
 import { useEngineState } from "../lib/engine/useEngineState";
 import { defiAdapter } from "../lib/defi";
 import { usePolicy } from "../lib/policy/usePolicy";
 import { usePathname, useSearchParams } from "next/navigation";
+
+let DashboardPage: typeof import("../app/(app)/dashboard/page").default;
+
+beforeEach(async () => {
+  vi.resetModules();
+  ({ default: DashboardPage } = await import("../app/(app)/dashboard/page"));
+});
 
 function makeBalanceState(
   overrides: Partial<ReturnType<typeof useBalance>> = {}
@@ -617,12 +624,21 @@ describe("Currency context integration", () => {
     vi.mocked(useBalance).mockReturnValue(makeBalanceState({ total: 3, available: 3 }));
   }
 
-  test("renders after the observation with bounded context, preserving available and pending meaning", () => {
+  test("renders after the observation with bounded context, preserving available and pending meaning", async () => {
     setup();
+    window.localStorage.removeItem('hedgr:reference-rate-last-known');
+    window.localStorage.removeItem('hedgr:reference-rate-history');
+    sessionStorage.removeItem('hedgr:simulation-frozen-reference-rate');
+    const asOf = new Date(rateSnapshot.time_last_update_unix * 1000);
+    vi.spyOn(Date, 'now').mockReturnValue(asOf.getTime() + 60 * 60 * 1000);
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      if (input !== '/api/live-rate') throw new Error('Unexpected request in the currency-context test');
+      return Response.json({ rates: rateSnapshot.rates, available: true, asOf: asOf.toISOString() });
+    });
     const { rerender } = render(<DashboardPage />);
     expect(screen.getByTestId("dashboard-current-overview").contains(screen.getByTestId("currency-insight"))).toBe(true);
     expect(screen.getByTestId("dashboard-balance").contains(screen.getByTestId("currency-insight"))).toBe(false);
-    expect(screen.getByRole("button", { name: /^Currency context$/ }).textContent).toContain("Try example exchange rates");
+    expect((await screen.findByRole("button", { name: /^Currency context$/ })).textContent).toContain("What if the daily rate moved?");
     expect(screen.queryByTestId("engine-simulation-attention-answer")).toBeNull();
     expect(screen.getByTestId("engine-posture-context").textContent).toContain("A simulated withdrawal on 1 Jan.");
     // Pending entries must withhold direction even when their numeric net cancels.

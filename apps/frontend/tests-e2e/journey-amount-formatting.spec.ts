@@ -1,3 +1,4 @@
+import { useReferenceRateFixture } from './helpers/reference-rate';
 import { expect, test, type Page } from '@playwright/test';
 
 async function login(page: Page) {
@@ -28,18 +29,20 @@ for (const size of [
     });
 
     test('JOURNEY-REVIEW-001 deposit preview and receipt keep the entered ZMW value', async ({ page }) => {
+      await useReferenceRateFixture(page);
       await page.goto('/deposit?journey=class-a-val-002');
       await page.getByTestId('deposit-amount').fill('5000');
-      await expect(page.getByTestId('deposit-balance-change')).toContainText('The simulation shows ZMW 5,000.00 as +$185.19.');
+      await expect(page.getByTestId('deposit-balance-change')).toContainText('The simulation shows ZMW 5,000.00 as +$236.32.');
       await page.getByRole('button', { name: 'Confirm', exact: true }).click();
       await expect(page.getByTestId('deposit-confirmation-region')).toContainText('ZMW 5,000.00');
       const rows = await page.evaluate(() => JSON.parse(localStorage.getItem('hedgr:ledger')!).transactions);
       expect(rows).toHaveLength(1);
-      expect(rows[0]).toMatchObject({ amount_usd: 185.19, source_local_amount: 5000, source_local_currency: 'ZMW', fx_rate: 27, status: 'settled' });
+      expect(rows[0]).toMatchObject({ amount_usd: 236.32, source_local_amount: 5000, source_local_currency: 'ZMW', fx_rate: 21.15759, status: 'settled' });
       await page.getByTestId('deposit-confirmation-region').screenshot({ path: test.info().outputPath('deposit.png') });
     });
 
     test('JOURNEY-REVIEW-001 withdrawal receipt groups ZMW and USD reconciliation', async ({ page }) => {
+      await useReferenceRateFixture(page);
       await page.evaluate(() => localStorage.setItem('hedgr:ledger', JSON.stringify({ version: 2, transactions: [{
         txn_ref: 'format-seed', type: 'deposit', status: 'settled', amount_usd: 2000, amount_zmw: 54000,
         fx_rate: 27, created_at: 1, updated_at: 1,
@@ -48,7 +51,7 @@ for (const size of [
       await page.getByLabel('Amount to simulate (USD)').fill('50');
       await expect(page.getByTestId('withdraw-balance-preview')).toContainText('$1,950.00');
       await page.getByRole('button', { name: 'Confirm', exact: true }).click();
-      await expect(page.getByTestId('withdraw-status-region')).toContainText('ZMW 1,350.00');
+      await expect(page.getByTestId('withdraw-status-region')).toContainText('ZMW 1,057.88');
       await expect(page.getByTestId('withdraw-balance-reconciliation')).toHaveText('$1,950.00');
       const rows = await page.evaluate(() => JSON.parse(localStorage.getItem('hedgr:ledger')!).transactions);
       expect(rows).toHaveLength(2);
