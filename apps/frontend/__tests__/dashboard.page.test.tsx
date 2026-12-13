@@ -183,6 +183,7 @@ function makeCompletedJourneyTransactions(): typeof dashboardStateMocks.transact
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+  vi.useRealTimers();
   window.localStorage.removeItem("hedgr:last-home-visit");
   window.localStorage.removeItem("hedgr:wallet");
   dashboardStateMocks.transactions = [];
@@ -873,6 +874,7 @@ test('Journey change inclusion replaces the hero claim and precedes visible limi
 });
 
 test('Journey since states use simulation context without current-balance restatement', async () => {
+  vi.useFakeTimers({ now: B_TODAY, toFake: ['Date'] });
   for (const route of B_ROUTES) {
     for (const type of ['withdrawal', 'deposit'] as const) {
       setupTicketB(route, 'one', type);
@@ -891,6 +893,36 @@ test('Journey since states use simulation context without current-balance restat
     expect((await screen.findByTestId('engine-posture-context')).textContent).toBe('No changes since your last visit');
     expect(screen.getByText('The ZMW estimate can change with the exchange rate.')).toBeDefined();
   }
+});
+
+test.each([
+  ['2026-10-15T12:00:00Z', '12 Oct'],
+  ['2027-10-15T12:00:00Z', '12 Oct 2026'],
+])('ledger chart row year rule at %s', async (now, date) => {
+  vi.useFakeTimers({ now: new Date(now), toFake: ['Date'] });
+  vi.stubEnv('NEXT_PUBLIC_AUTH_MODE', 'mock');
+  vi.stubEnv('NEXT_PUBLIC_FX_MODE', 'stub');
+  vi.stubEnv('NEXT_PUBLIC_APP_ENV', 'prod');
+  vi.mocked(usePathname).mockReturnValue('/dashboard-synthetic-journey');
+  dashboardStateMocks.transactions = [{
+    txn_ref: 'dated-deposit',
+    type: 'deposit',
+    status: 'settled',
+    amount_zmw: 13500,
+    amount_usd: 500,
+    fx_rate: 27,
+    created_at: B_YESTERDAY,
+    updated_at: B_YESTERDAY,
+  }];
+  vi.mocked(useBalance).mockReturnValue(makeBalanceState({ total: 500, available: 500 }));
+  vi.mocked(useEngineState).mockReturnValue(getMockEngineState('normal'));
+
+  render(<DashboardPage />);
+  const position = within(await screen.findByTestId('dashboard-position-line'));
+  const toggle = position.getByRole('button', { name: /^All changes$/ });
+  if (toggle.getAttribute('aria-expanded') !== 'true') fireEvent.click(toggle);
+  const list = position.getByRole('list', { name: 'All changes' });
+  expect(within(list).getByRole('listitem').textContent).toBe(`First deposit · ${date} · +$500.00`);
 });
 
 test('S9 status-line-no-count-in-sim', async () => {
