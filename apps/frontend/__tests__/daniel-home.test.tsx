@@ -197,6 +197,10 @@ async function renderDaniel(route: JourneyRoute, state: keyof typeof ACTIVITY = 
   return view;
 }
 
+function pinDanielFixtureYear() {
+  vi.useFakeTimers({ now: new Date("2026-10-15T12:00:00Z"), toFake: ["Date"] });
+}
+
 const panel = () => screen.getByTestId("dashboard-daniel-read");
 const picker = () => screen.getByRole("combobox", { name: PICKER }) as HTMLSelectElement;
 const OWN_SIMULATION_ONLY = [
@@ -361,6 +365,7 @@ describe("falls back to your own simulation for an unknown example value", () =>
 
 describe("shows Engine localDisplay above its caption with the complete runtime fixture disclosure", () => {
   test("Daniel hero uses $800.00 USD with one local secondary and the accepted latest-row repeat", async () => {
+    pinDanielFixtureYear();
     for (const route of JOURNEY_ROUTES) { const view = await renderDaniel(route); assertTicketA(); view.unmount(); }
   });
 
@@ -503,6 +508,7 @@ describe("contains no prohibited claims in Daniel Home copy", () => {
 // §365 CLASS-A-VAL-002-HOME-EXAMPLE-DASHBOARD-001 — all nine named contracts.
 describe("Daniel's reserve shows his example as a full Home", () => {
   test("Daniel's reserve shows his example as a full Home", async () => {
+    pinDanielFixtureYear();
     for (const route of JOURNEY_ROUTES) { const view = await renderDaniel(route); assertTicketA(); view.unmount(); }
   });
 });
@@ -628,6 +634,7 @@ test("own simulation, default Home and live mode stay unchanged", async () => {
 });
 
 test("Daniel change card consumes Engine explanations verbatim without a computed difference", async () => {
+  pinDanielFixtureYear();
   homeMocks.timelineOverride = expectedTimeline.map((read,index)=>({...read, asOf: ['2026-01-01T00:00:00.000Z','2026-01-03T00:00:00.000Z','2026-01-11T00:00:00.000Z'][index],
     localAmountZmwMinor: [1500000,750000,2250000][index], localDisplay: `ENGINE FIGURE ${index}`,
     declaredHolding: {...read.declaredHolding, amount: 1234.56}, explanation: {holding:`ENGINE HOLDING ${index}`,rateAssumption:`ENGINE RATE ${index}`}}));
@@ -645,6 +652,7 @@ test("Daniel change card consumes Engine explanations verbatim without a compute
 });
 
 test("Founder-locked copy and dates are character-exact across Daniel's example Home", async () => {
+    pinDanielFixtureYear();
     for (const route of JOURNEY_ROUTES) { const view = await renderDaniel(route); assertTicketA(); view.unmount(); }
 });
 
@@ -657,18 +665,22 @@ const LEGIBILITY = {
 };
 
 test('Daniel invariant sits directly under the change card', async () => {
+    pinDanielFixtureYear();
     for (const route of JOURNEY_ROUTES) { const view = await renderDaniel(route); assertTicketA(); view.unmount(); }
 });
 
 test('Home keeps the rate disclosure exactly once with v3 strings', async () => {
+    pinDanielFixtureYear();
     for (const route of JOURNEY_ROUTES) { const view = await renderDaniel(route); assertTicketA(); view.unmount(); }
 });
 
 test('Daniel current-rate disclosure appears exactly once beside the change card', async () => {
+    pinDanielFixtureYear();
     for (const route of JOURNEY_ROUTES) { const view = await renderDaniel(route); assertTicketA(); view.unmount(); }
 });
 
 test('Daniel change card retains locked observation labels and dates', async () => {
+    pinDanielFixtureYear();
     for (const route of JOURNEY_ROUTES) { const view = await renderDaniel(route); assertTicketA(); view.unmount(); }
 });
 
@@ -709,6 +721,7 @@ test('Daniel names ZMW as his currency without another conversion', async () => 
 });
 
 test('Daniel page-owned strings match the Founder lock', async () => {
+    pinDanielFixtureYear();
     for (const route of JOURNEY_ROUTES) { const view = await renderDaniel(route); assertTicketA(); view.unmount(); }
 });
 
@@ -806,6 +819,7 @@ test('Daniel legibility retains claim, presentation and isolation fences', async
 });
 
 test('Daniel legibility leaves chart and runtime fixtures unchanged', async () => {
+  pinDanielFixtureYear();
   const adapter = readFileSync(resolve(__dirname, '../app/(app)/dashboard/PositionLine.tsx'), 'utf8');
   expect(adapter).toMatch(/ExampleLineChart/); expect(adapter).not.toMatch(/<svg/);
   const { createHash } = await import('node:crypto');
@@ -853,8 +867,32 @@ function assertTicketA() {
 }
 
 test('Example claims and amounts have one semantic home without the former Daniel repeat', async()=>{
+  pinDanielFixtureYear();
   for(const route of JOURNEY_ROUTES) { const view=await renderDaniel(route); assertTicketA(); view.unmount(); }
 });
 test('Daniel exposes every plotted point in the locked three-row list',async()=>{
+  pinDanielFixtureYear();
   for(const route of JOURNEY_ROUTES) { const view=await renderDaniel(route); assertTicketA(); view.unmount(); }
+});
+
+test.each([
+  ['2026-10-15T12:00:00Z', '12 Jun', '14 Apr'],
+  ['2027-10-15T12:00:00Z', '12 Jun 2026', '14 Apr 2026'],
+])('example chart row year rule at %s', async (now, danielDate, sarahDate) => {
+  vi.useFakeTimers({ now: new Date(now), toFake: ['Date'] });
+
+  for (const [example, expected] of [
+    ['daniel', `First deposit · ${danielDate} · +$500.00`],
+    ['sarah', `First deposit · ${sarahDate} · +ZMW 4,000.00`],
+  ] as const) {
+    activate('synthetic-path', false, example);
+    arrange('empty');
+    const view = render(<DashboardPage />);
+    const chart = within(await screen.findByTestId('example-line-chart'));
+    const toggle = chart.getByRole('button', { name: /^All changes · example dates$/ });
+    if (toggle.getAttribute('aria-expanded') !== 'true') fireEvent.click(toggle);
+    const list = chart.getByRole('list', { name: 'All changes · example dates' });
+    expect(within(list).getAllByRole('listitem')[0].textContent).toBe(expected);
+    view.unmount();
+  }
 });
