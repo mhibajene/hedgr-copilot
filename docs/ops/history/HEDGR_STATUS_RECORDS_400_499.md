@@ -923,3 +923,182 @@ Adopted brief of record SHA-256 `9102e2c671da70a721e3c885b9578f05ae17ddb59133c86
 **Measured bytes on `d41d8f20`.** Before: AGENTS.md 37,604 B, SHA-256 `0d0a4805b9abaf49b09baeb0460b835368d5412ae180ea3e271d7ea59626de34`; STATUS §7 6,452 B; common startup 100,023 B. After this PR: AGENTS.md 34,541 B (cap 34,700 B); STATUS §7 6,414 B (cap 6,500 B); common startup 96,922 B (cap 102,400 B, target ≤97,300 B). Block S19 SHA-256 `73f2531da77d3ea6880604401d24f3c631424620516408d64ac1f362a1aa60d7`; block RT SHA-256 `7c55b2c049318d8ea62100feb2132613a2d36a7a061abe7ce9c4c146c8eef5ff`; VAL SHA-256 `3b2b76f9dcd94d4dad4fee90b94340f933e5c50ad2954359b5552348eae7310f` remains in AGENTS.
 
 **Gates.** Independent exact-head PASS; Wes same-head sign-off after the Founder's yes in Wes's chat; Founder's separate merge go; full executed hosted exact-head E2E, zero retries, never SKIPPED. This PR edits `scripts/**` and is not docs-only. RED-first is not engaged (no runtime change, §346). UNARMED. NO CROSS-LANE IMPACT.
+
+
+<!-- Source: docs/ops/HEDGR_STATUS.md L4875 to L5049 @ 4837eb2cde14da4c6cb3d9fc6fe76a3e161bb250 -->
+
+## 492. Founder activation record (`HOME-DAILY-RATE-001`, 2026-12-07)
+
+**Decision.** HOME-DAILY-RATE-001 activates as a nested Lane V ticket under open `CLASS-A-VAL-002`, after the PLAN-INTENT-001 closeout (§488). It takes no §6f exception slot (Wes ruling 8). This activation record lands in its own docs-only records PR, built by Dex. The ticket is delivered by one runtime PR, built by Vera on a new branch from post-#1109, post-ARCH-GUARD main, never on the #1109 branch (FD7). Dex reviews that runtime PR and merges it on the Founder's go after an exact-head PASS. The PASS the gate counts must come from an OWNER, MEMBER or COLLABORATOR comment, not from the Dex bot. This record authorises no build, branch, runtime PR, test change or merge. The Founder's 7 Dec 2026 8:20 AM AWST statement of intent to start the runtime work under this cadence is not the runtime build go. The runtime PR needs its own Founder build go. Scope, allowlist, approved strings and gates are in §7a. §470 Tier 2, Wes sign-off required. Tier 1 OFF. NO CROSS-LANE IMPACT.
+
+**Records PR and activation gate.** Only `docs/ops/HEDGR_STATUS.md` and `docs/ops/bridge/repo-authority-projection.json` may change. Commit STATUS alone as S, demonstrate stale-RAP RED on S, generate twice byte-identically from explicit S, and commit the RAP alone afterward. Require strict local bytes and hosted A-lite validation, the applicable exact-head hosted E2E disposition under CI-EFF-001, independent exact-head PASS from a trusted account, Wes same-head sign-off and separate Founder merge go. Publish and retain DRAFT/UNARMED. This activation takes effect only on governed records merge and a fresh detached fetched-main strict A-lite receipt. Record that effectivity before the separate Founder runtime build go.
+
+**Expiry.** The Founder decided on 7 Dec 2026 that this activation expires on fetched-main effectivity of the later HOME-DAILY-RATE-001 closeout record.
+
+**Basis.** Adopted brief of record SHA-256 `a1f23b6a3f9bafe16e989f5b07e4b51178fe4658ae18901bab677ca84d86cbad` (39,776 B), with HedgrOps amendments A to D binding on adoption. Wes security ruling, posted by ops-wes on [ops ticket: HOME-DAILY-RATE-001], SHA-256 `978eb0c635d5a1cad79c4eabf62d76212decd7aca2520016512484e72efbc0aa` (9,230 B). Sue's strings S1 to S11, SHA-256 `7ce5cdd2c23a7744aef34248e86bdf0892f2105ce9446d92c0cdbb165f24da5c` (4,141 B).
+
+**Founder own words (quoted; private locators redacted, unredacted SHA-256 given per quote).**
+
+Founder approval of the adopted brief, given in the Engineering lead's chat, 1 Dec 2026 1:03 PM AWST:
+
+> I approve the adopted [ops ticket: HOME-DAILY-RATE-001] brief (HOME-DAILY-RATE-001), sha256 a1f23b6a3f9bafe16e989f5b07e4b51178fe4658ae18901bab677ca84d86cbad.
+
+Unredacted SHA-256 `48d923ddc91a66dddb851ce891ba49ebb4d691a6f22ec1dd9287f175427f0692`. This approval does not cover activation or merge.
+
+FD1 to FD6, given by the Founder in his own words, 1 Dec 2026 12:49 PM AWST, passed through Barry and recorded on the ticket by a Founder-authorised agent post:
+
+> [ops ticket: HOME-DAILY-RATE-001]: all five currencies use the daily rate
+
+Unredacted SHA-256 `dfe75e7ec8df5df092b0cd7fe5e0b0bc7ee323a4dd45e7f4ee5ee46698239022`.
+
+> [ops ticket: HOME-DAILY-RATE-001]: slider centres on the daily rate with stops at plus or minus 10%
+
+Unredacted SHA-256 `48ff25a6d2ec9921f2688531e2f73c09a123a19c14c3b8df2b8077882a6086ab`.
+
+> [ops ticket: HOME-DAILY-RATE-001]: when the rate is unavailable, deposit entry switches to USD with a short reason
+
+Unredacted SHA-256 `4a9b9c0285c92537753daf77af44d090072c1a3071a32ad43a26288a78922dd4`.
+
+> [ops ticket: HOME-DAILY-RATE-001]: after 48 hours show the last known rate, marked stale with its date
+
+Unredacted SHA-256 `77fa80bc90eea04e4668af414419f67aff026553be6873cc39c8be8af4a7f8ac`.
+
+> [ops ticket: HOME-DAILY-RATE-001]: activation after ARCH-GUARD-001
+
+Unredacted SHA-256 `c2fd9d605901b962ddc7d3816cfd4db39f4ea65c2bcbe332301fd8ee4dfc7837`.
+
+> [ops ticket: HOME-DAILY-RATE-001]: keep lib/state unchanged now and tidy it in a later ticket
+
+Unredacted SHA-256 `dc0d1406f743c2c4f4aa3afc7ec36f488192732266316d2879432a5ba70a4dcc`.
+
+FD7 and FD8, given by the Founder in his own words, 1 Dec 2026 12:54 PM AWST:
+
+> [ops ticket: HOME-DAILY-RATE-001]: build only after #1109 merges, on main, never on the #1109 branch
+
+Unredacted SHA-256 `e2d7471331d5f39b8bc80c90af2913306d683d7b15bd34b4ff1e146da57a5124`. #1109 is a public hedgr-copilot PR and is not redacted.
+
+> [ops ticket: HOME-DAILY-RATE-001]: capture all five frozen research rates from the provider when the activation record is drafted, and use the same values in the test snapshot
+
+Unredacted SHA-256 `7a687432067dea3dda4b639a2311b5129c52bbb133c16f3507fa43e4c1d69158`.
+
+Founder decisions given in HedgrOps chat, 1 Dec 2026 1:10 PM AWST, recorded on the ticket by a Founder-authorised agent post (not a GitHub own-words comment):
+
+> I approve Sue's [ops ticket: HOME-DAILY-RATE-001] strings S1 to S11 as proposed
+
+Unredacted SHA-256 `6375b436807d1c4603233fb89526a270760ead0abc08815900c3d451be4647fc`.
+
+> [ops ticket: HOME-DAILY-RATE-001]: keep 'Not a live rate.' once per screen
+
+Unredacted SHA-256 `50f712d4988bd37a01e1a021790514b7927780f4cadeba99d53a33960a5b528f`.
+
+> [ops ticket: HOME-DAILY-RATE-001]: participants see 'Daily rate'
+
+Unredacted SHA-256 `6951a94f6b02b7d3dcc7ce31ed9e75c117deb43c5f6220e754e8fad3a31a617b`.
+
+> [ops ticket: HOME-DAILY-RATE-001]: replace the locked slider limit line with Sue's S5 line
+
+Unredacted SHA-256 `53b76a064f7e5939ca0935c4af22c2b6ed8a0bc172e7fe05aa86d4f6acb7ffe0`.
+
+> [ops ticket: HOME-DAILY-RATE-001]: a stale rate shows for at most 7 days, then the rate is unavailable
+
+Unredacted SHA-256 `937ca34b12cbbd25cf7cda6843d7b4ab70ee87449a58756e12ab4c0bfa754880`.
+
+**Own-words evidence (7 Dec 2026, 8:34 AM AWST, card pick, Founder own words in Barry's chat).** This closes the own-words evidence gap in Wes's basis for FD1 to FD8 and the condition 12 reopen. It also replaces the need to recover the verbatim text of the 1 Dec 2026 3:21 PM AWST card answer. That placeholder is dropped. The 1 Dec 3:21 PM AWST card still stands as previously summarised: the Founder confirmed the decisions above, that Wes posts the ruling, and the split of work, and accepted Wes's Medium finding on ledger `fx_rate` provenance.
+
+> Yes, the Barry-chat and HedgrOps-chat records count as my own words for FD1 to FD8 and the condition 12 reopen.
+
+SHA-256 `a28e764adc201e8ba071e9fda3b8a9fda65e7640c7dcdcdf9c6dfd7cd3ca570e`.
+
+**Cadence intent (7 Dec 2026, 8:20 AM AWST, Founder own words in Barry's chat; not a card pick).** This is intent only. Activation still lands first. It is not an activation go, a records-PR go or the runtime build go.
+
+> Happy for Vera to start [ops ticket: HOME-DAILY-RATE-001] in a branch with Dex verifying and merging into main as per agreed cadence.
+
+Unredacted SHA-256 `8ff7153a33ff5b61e5c52c5260333b8e6e76679d8f51a10d5961c45da7f3d4d8`.
+
+**Vehicle (7 Dec 2026, 8:34 AM AWST, card pick, Founder own words in Barry's chat).**
+
+> Activation record goes in its own docs-only records PR as the next free number, built by Dex.
+
+SHA-256 `35d10abf2465e7cb69a69ea573df8590196d1c7f5e90e45c1e12524e94986243`. The next free number on this main is §492.
+
+**Reopened decisions.** This record reopens, for own-simulation figures only: §359 (the fixed ZMW rate of 27 as Home's kwacha source) and the slider stops 24.5 / 27 / 29.5; the "Not a live rate." fence, which stays once per screen; Sue's approved 25 Nov strings that say the daily rate is not used in any figure; the purpose-shaped glance guardrail "no live rates or market data"; the R2 example-rate-history fixture delivered on #1137; and the 17 Nov, 19 Nov and 25 Nov display-only decisions, including the item 3 work delivered on #1150. Daniel and Sarah examples, research routes and live/default Home stay unchanged.
+
+**Wes condition 12, replacement text (Wes ruling 4).**
+
+> A simulated deposit converts only at a live reference rate from one validated response in the current page load, captured once at confirm, immutable, with ZMW `fx_rate` and the display-currency rate from the same response and as-of date.
+
+Conditions: (a) no conversion at a stale, frozen or locally stored rate; (b) no rate ever reaches the live deposit path; (c) H8 and H11 prove same-response capture and restore of the captured rate.
+
+**Wes ruling, conditions recorded.**
+
+1. Class: own-simulation financial-figure input, no real-money path. (a) Tier 2 by path, Wes sign-off on every head, no carry-forward of any kind; (b) the live and non-simulated deposit and withdraw paths never read the reference rate, proven by a named test; (c) the receipt keeps "Real money moved: None".
+2. Adapter widening: five codes, all-or-nothing, every other field stripped, request controls and CI guard unchanged. (a) Bands are fixed constants in the adapter, mirrored exactly in client validation, and recorded here; (b) the FD8 captured values sit inside every band, otherwise STOP and re-propose; (c) A3 and A4 test both edges of every band and the single-code failure; (d) any later band change needs a fresh Wes sign-off.
+
+   | Code | Band (inclusive at both edges, per 1 USD) | FD8 captured value | Inside band |
+   |---|---|---|---|
+   | ZMW | [10, 60] | 21.15759 | yes |
+   | KES | [50, 400] | 130.18491 | yes |
+   | NGN | [300, 5000] | 1366.173231 | yes |
+   | GHS | [3, 60] | 11.892557 | yes |
+   | PHP | [20, 150] | 64.134547 | yes |
+
+   **Wes security confirmation (7 Dec 2026, about 8:36 AM AWST, in Barry's chat).** This is a Wes security confirmation, not an approval. Wes confirms that, per 1 USD, ZMW [10, 60], KES [50, 400], NGN [300, 5000], GHS [3, 60] and PHP [20, 150] are the fixed adapter constants, and that all FD8 values sit inside them. His conditions, now recorded here, are: (1) the bands are inclusive at both edges, and this must be stated in this record and in the adapter; (2) the client validation and the stored-value re-validation use the same constants, from one source if possible; (3) A3 and A4 test both edges of every band plus a single-code failure that rejects the whole response; (4) any later band change needs a fresh Wes sign-off.
+3. §470b: (a) the runtime PR never relies on §470b; (b) it lands only when no open PR relies on a §470b carry-forward, with notice to Wes and the Verifier at READY; (c) after it merges, any PR whose M0..M interval includes that merge goes through the full cycle; (d) `reference-rate.ts`, `useReferenceRate.ts` and `reference-rate-last-known.ts` are named validation paths for review purposes. No evaluator-set change without a Founder decision.
+4. Condition 12: replacement text above.
+5. Stale mode: a deposit at a stale rate is not allowed; stale is treated as unavailable for entry and switches to USD. Last-known provider data survives Restart; then-and-now history is cleared on Restart. Maximum stale age is 7 days (Founder, 1 Dec 1:10 PM AWST, above). Stale age is computed from the provider as-of date, never from fetch or save time. Stored last-known is re-validated on every read with the same schema and bands; a value older than 7 days, or with a future or unreadable as-of date, is unavailable on read. Boundary tests: just under and at 48 h, at 7 days, just past 7 days, and a future as-of date.
+6. Fetch on Home load: the browser calls only the same-origin route; (a) keep `credentials: 'omit'`, `referrerPolicy: 'no-referrer'`, `redirect: 'error'` and `no-store`; (b) one request per page load, no retry loop; (c) the browser never contacts the provider directly (H9 and the isolation test); (d) frozen research sessions make zero requests (H5).
+7. Slider stops at plus or minus 10%: what-if figures, not rates. (a) Labels say what-if moves, not a rate, quote or forecast; (b) slider values never reach the ledger, a receipt or then-and-now; (c) stops come from the same rate and as-of date as the centre, and are hidden when unavailable.
+8. Lane: nested Lane V under `CLASS-A-VAL-002`, no §6f slot. One STATUS PR at a time; activation record after ARCH-GUARD-001 and records PR C (FD5). Those records are now on main (§485 to §490 via #1162).
+9. Amendments C and D: unit and E2E setup clears the last-known and history keys before every test; only explicitly stale-path tests seed them, and one guard test fails if a spec without a seed renders a stale marker. The USD switch applies to unavailable and stale, only on the existing deposit form, with S10; no new Home control, no `lib/fx` or `/api/fx`, and no change to `app/api/live-rate/route.ts`, `config/**` or `lib/state/**`.
+10. Provider attribution: every page or view that shows a figure derived from the rate carries the link `Rates By Exchange Rate API` to `https://www.exchangerate-api.com`, with `rel="noopener noreferrer"`. The glance line (S2) or the provenance row (S8) carries it wherever the glance shows a rate. Deposit and withdraw receipts (S9), including restored receipts, carry it. Frozen research views carry it. The copy "for display only and is not used in any figure" is removed only together with the new credit. `/api/live-rate` serves the app's own pages only; no figure is presented as a quote or transaction data.
+
+**Wes Medium finding, ledger `fx_rate` provenance (Founder-accepted, 1 Dec 2026 3:21 PM AWST, card answer, now covered by the 7 Dec own-words confirmation).** With `lib/state/**` frozen (FD6), ledger rows keep a varying `fx_rate` with no source, as-of date or mode after the session ends. Condition: no surface displays or re-derives a rate from a stored `fx_rate`. The later `lib/state` ticket adds provenance fields.
+
+**FD8 frozen research rates and test snapshot (captured when the 4 Dec draft was written; accepted by the Founder on 7 Dec).**
+
+Captured from `https://open.er-api.com/v6/latest/USD` on 4 Dec 2026 at 5:07:18 PM AWST. Provider as-of `time_last_update_utc` Fri, 04 Dec 2026 00:02:32 +0000 (4 Dec 2026 8:02:32 AM AWST), `time_last_update_unix` 1796342552. Full response SHA-256 `1f11761b236883a99cd57c31f52953765802ddfc9560dafd9d08d6e2cc8ea8f8` (2,967 B). Trimmed snapshot SHA-256 `5b48537bdddfb60fe8c367e9d5fabf0f2036b4b15ea5191eced242f8013451ae` (297 B).
+
+The Founder, 7 Dec 2026 8:34 AM AWST, card pick, Founder own words in Barry's chat:
+
+> Keep the 4 Dec FD8 capture.
+
+SHA-256 `a1b1b850f540e6410760fd8e766aac91e30d39b8d9653d900770eb4e572a0113`. These five values are the frozen research rates and the test snapshot. No re-capture at publication.
+
+| Code | Frozen research rate (per 1 USD) |
+|---|---|
+| ZMW | 21.15759 |
+| KES | 130.18491 |
+| NGN | 1366.173231 |
+| GHS | 11.892557 |
+| PHP | 64.134547 |
+
+Stated date for S11 and the frozen constant: 4 December 2026 (provider as-of date). The Implementer copies these five values and the as-of date unchanged into `frozen-research-rate.ts` and `__tests__/fixtures/reference-rate-snapshot.json`. H5c asserts they are equal.
+
+**Test amendment `HOME-DAILY-RATE-001-TEST-AMENDMENT-001`.** The ID follows repo ticket style (`TICKET-ID-001`) and the recorded #1109 precedent `1109-part1b-test-amendment`. It is the first and only test amendment for this ticket. Adopted brief §8 lists the eight pins. The Founder approved them path by path, 7 Dec 2026 8:35 AM AWST, card pick, Founder own words in Barry's chat:
+
+> I approve the test amendment for all eight pins, path by path as listed.
+
+SHA-256 `95b45116fa10af67c6462836fdaeb5578fe219b00884e77e24a8e208a99a1d04`.
+
+The eight pins, all under `apps/frontend/` unless named. Line numbers below are as re-checked on main `26b9ef55`. Where a brief §8 line number has since moved, the current location is given inline below. The runtime PR may change only these pins, and only as described. Dex re-checks the exact paths against the then-current main before the first runtime commit. If a pin has moved beyond these paths, it comes back to the Founder.
+
+1. `__tests__/live-rate.test.ts`: the minimal-result assertion (still at :47-64) changes to the five-rate shape, and new tests A2 to A4 are added. The CI guard, single-attempt, timeout, 48 h and stripping checks stay as they are.
+2. `__tests__/live-rate-isolation.test.ts`: the import-graph rule is rewritten. Only `useReferenceRate.ts` calls `/api/live-rate`, the adapter stays the sole provider, and storage lives only in `reference-rate-last-known.ts` and `reference-rate-history.ts`. The reversal map is extended, not deleted.
+3. `__tests__/live-rate-row.test.tsx` and `__tests__/live-rate-attribution.test.tsx`: "not used in any figure" is replaced by provenance and stale-rate checks.
+4. SC14 in `__tests__/home-stability-claims.test.tsx`: exact reversal entries are added for `app/(app)/dashboard/page.tsx` and `app/(app)/dashboard/CurrencyInsight.tsx`, and all 17 `PROTECTED_BLOBS` hashes are kept. On this main the 17 hashes are at :145-163, and the approved-edit entries for those two paths are at :236 and :398.
+5. S18 in `__tests__/dashboard.page.test.tsx`: the own-route DOM hashes are re-captured on the pre-runtime base, and the withdraw edit goes in through the reversal path. The Daniel, Sarah, default and live hashes, and the excluded-root digest, are kept. On this main the excluded roots are at :1039-1042, the `synthetic-journey.ts` pin is at :1060, the DOM hash table is at :1242-1251, and the excluded-root digest assertion is at :1252.
+6. The amount reversal map in `__tests__/journey-amount-preservation.ts`: exact entries for deposit and withdraw. On this main `AMOUNT_EDITS` runs :8-116, with deposit at :50 and withdraw at :77.
+7. Own-simulation fixed-rate value pins in all five currencies (the unit and E2E files listed in adopted brief §7 and §2.4) move to the 4 Dec snapshot values. The five-currency tables move as a whole: `tests-e2e/currency-insight.spec.ts` (still :37-38), `tests-e2e/display-currency.spec.ts` (now :272-277), `__tests__/withdraw.page.test.tsx` (still :707, :757) and `__tests__/deposit.page.test.tsx` (still :567-579).
+8. These are named as staying unchanged: `__tests__/simulation-display-currency.test.tsx`, `__tests__/synthetic-journey-state.test.ts`, the Daniel engine read pin at `__tests__/engine-daniel-read.test.ts:216` (still `toBe(27)`), and the Sarah pins.
+
+**Gates.**
+
+1. This record: docs-only STATUS source S, RAP generated twice byte-identically from S and committed later in the same PR (§479 A-lite, runbook "Changed inputs"). Draft, UNARMED, built by Dex, in its own records PR.
+2. Runtime PR: Vera, on a new branch from post-#1109, post-ARCH-GUARD main; the Implementer recomputes the allowlist before the first commit. First commit is RED-first: `home-daily-rate.test.tsx` H1 and H4c plus the snapshot fixture (§346). §470b notice to Wes and the Verifier at READY. This step waits for its own Founder build go after §492 is effective.
+3. Full executed hosted exact-head E2E, plus `validate` and `hedgr/verifier`.
+4. Independent exact-head verifier PASS (OWNER, MEMBER or COLLABORATOR trigger), not authored by Barry, and not from the Dex bot.
+5. Wes same-head sign-off on the Founder's yes; any new commit voids PASS and sign-off.
+6. Founder's explicit merge go for that PR and head; no auto-merge; head-matched squash.
+7. Closeout record in a later docs PR. The operations ticket closes only after the runtime merge.
+
+**Effect and limits.** No runtime change follows from this record. `lib/engine/**`, `lib/state/**`, `lib/fx.ts`, `config/**`, research routes, Daniel, Sarah and goldens stay unchanged. No new provider, key, secret, paid plan or Bank of Zambia request. V/E parents stay open; E has no nested ticket and G stays deferred. §438 D1 holds the next research pass. Rollback is one governed revert of this record's squash with occupancy reconciled and same-PR RAP regenerated. NO CROSS-LANE IMPACT.
