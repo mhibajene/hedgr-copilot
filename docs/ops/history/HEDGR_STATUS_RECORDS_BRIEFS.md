@@ -3533,3 +3533,24 @@ Coexistence is limited to existing §6f.30–§6f.33 work and unchanged V/E pare
 **Gates and stops.** As §481. Stop if a path leaves the allowlist, a historical pin changes, E2E is not executed and clean, the head changes after PASS or sign-off, or a commit by another author appears after the re-sync. Closeout follows in a later records PR. NO CROSS-LANE IMPACT.
 
 <!-- End of relocated PLAN-INTENT-001 and VIS-SCALE-001 brief. -->
+
+
+<!-- Source: docs/ops/HEDGR_STATUS.md L2152 to L2165 @ 4837eb2cde14da4c6cb3d9fc6fe76a3e161bb250 -->
+
+<a id="home-daily-rate-001-retired-brief"></a>
+
+### Nested Lane V: `HOME-DAILY-RATE-001` (§492)
+
+**Status.** Nested Lane V under open `CLASS-A-VAL-002`, after the PLAN-INTENT-001 closeout. Activation is pending §492 effectivity. This records PR is built by Dex. The runtime PR is built by Vera on a new branch; Dex reviews and merges on the Founder's go after an exact-head PASS from an OWNER, MEMBER or COLLABORATOR comment. No §6f slot. Adopted brief SHA-256 `a1f23b6a3f9bafe16e989f5b07e4b51178fe4658ae18901bab677ca84d86cbad`. Wes ruling SHA-256 `978eb0c635d5a1cad79c4eabf62d76212decd7aca2520016512484e72efbc0aa`. Test amendment `HOME-DAILY-RATE-001-TEST-AMENDMENT-001`.
+
+**Scope.** Own-simulation figures in all five display currencies (Home hero, glance, rate slider, then-and-now, deposit and withdraw receipts) use the ExchangeRate-API daily reference rate with an as-of date and attribution, in four modes: live, stale (48 h to 7 days), frozen (research) and unavailable. No figure falls back to a fixed example rate.
+
+**Allowlist (runtime PR, adopted brief §7; recompute on post-ARCH-GUARD main).** New: `lib/live-rate/reference-rate.ts`, `useReferenceRate.ts`, `reference-rate-last-known.ts`, `reference-rate-history.ts`, `frozen-research-rate.ts`, `lib/copy/reference-rate-copy.ts`, `__tests__/home-daily-rate.test.tsx`, `__tests__/fixtures/reference-rate-snapshot.json`, `tests-e2e/home-daily-rate.spec.ts`, `tests-e2e/helpers/reference-rate.ts`. Modified runtime: `lib/live-rate/exchange-rate-api.ts`, dashboard `page.tsx`, `HomeHero.tsx`, `RateLine.tsx`, `CurrencyInsight.tsx`, `LiveRateRow.tsx`, `RateAttribution.tsx`, `example-rate-history.ts`, `deposit/page.tsx`, `withdraw/page.tsx`, `simulation-receipt.ts`, `lib/narrative/simulation-currency-insight.ts`. Modified tests only under the Founder test amendment (brief §8 and `HOME-DAILY-RATE-001-TEST-AMENDMENT-001`). Excluded: `app/api/live-rate/route.ts`, `lib/engine/**`, `lib/state/**`, `lib/fx.ts`, `config/**`, research paths, Daniel and Sarah homes, goldens, `scripts/**`, `.github/**`, manifests and lockfiles, AGENTS.md, `docs/**`. All paths under `apps/frontend/` unless named.
+
+**Approved strings (Founder, 1 Dec 2026 1:10 PM AWST; Sue S1 to S11).** Label "Daily rate". "Not a live rate." once per screen. S5 limit line replaces the locked slider limit. S1 to S11 as in Sue's strings file, SHA-256 `7ce5cdd2c23a7744aef34248e86bdf0892f2105ce9446d92c0cdbb165f24da5c`. Provider credit per Wes ruling 10.
+
+**Frozen research rates (FD8).** As recorded in §492: ZMW 21.15759, KES 130.18491, NGN 1366.173231, GHS 11.892557, PHP 64.134547; as-of 4 December 2026. Bands, inclusive at both edges, per 1 USD: ZMW [10, 60], KES [50, 400], NGN [300, 5000], GHS [3, 60], PHP [20, 150].
+
+**Gates and stops.** As §492. Stop if a path leaves the allowlist, a historical pin changes without the test amendment, a fixed example rate renders on an own surface, a stored `fx_rate` is displayed or re-derived, E2E is not executed and clean, or the head changes after PASS or sign-off. Closeout follows in a later records PR. Expiry is on fetched-main effectivity of that closeout under §492. NO CROSS-LANE IMPACT.
+
+<!-- End of relocated HOME-DAILY-RATE-001 brief. -->
