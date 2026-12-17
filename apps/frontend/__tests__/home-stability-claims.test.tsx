@@ -1,4 +1,4 @@
-import { reverseReferenceRateRuntime } from './journey-quality-preservation';
+import { reversePurposeReadRuntime, reverseReferenceRateRuntime } from './journey-quality-preservation';
 import { amountSourceBefore, assertAmountSourceReversal } from './journey-amount-preservation';
 // @vitest-environment jsdom
 import React from 'react';
@@ -561,7 +561,7 @@ const PLAN_INTENT_PAGE_EDITS = [
 ] as const;
 
 function bundlePreRuntime(path: string, value: string, referenceRateReversed = false): string {
-  if (!referenceRateReversed) value = reverseReferenceRateRuntime(path, value);
+  if (!referenceRateReversed) value = reverseReferenceRateRuntime(path, reversePurposeReadRuntime(path, value));
   value = hierarchyPreRuntime(path, postSelectPreRuntime(path, value));
   if (path === 'app/(app)/dashboard/page.tsx') {
     for (const [old, replacement] of PLAN_INTENT_PAGE_EDITS) {
@@ -857,7 +857,7 @@ function fixPreRuntime(path: string, value: string): string {
 
 test('VIS-SCALE-001 fix reversal rejects changed, duplicate, moved and unrelated fixes', () => {
   for (const path of Object.keys(FIX_EDITS)) {
-    const actual = reverseReferenceRateRuntime(path, source(path));
+    const actual = reverseReferenceRateRuntime(path, reversePurposeReadRuntime(path, source(path)));
     expect(() => bundlePreRuntime(path, actual, true)).not.toThrow();
     for (const [, after] of FIX_EDITS[path]) {
       for (const changed of [actual.replace(after, ''), actual.replace(after, after + after), actual.replace(after, after + ' '), actual + '\n// unrelated change']) {

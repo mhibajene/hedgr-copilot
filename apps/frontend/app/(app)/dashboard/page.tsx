@@ -25,6 +25,7 @@ import { RateLine } from './RateLine';
 import { CurrencyInsight } from "./CurrencyInsight";
 import { RateAttribution } from "./RateAttribution";
 import { DailyRateGlance } from "./LiveRateRow";
+import { PurposeCurrencyRead } from "./PurposeCurrencyRead";
 import { RATE_UNAVAILABLE } from "../../../lib/copy/reference-rate-copy";
 import { useReferenceRate } from "../../../lib/live-rate/useReferenceRate";
 import { provenanceOf, type RateSnapshot } from "../../../lib/live-rate/reference-rate";
@@ -785,6 +786,15 @@ export default function DashboardPage() {
           <div className="min-w-0 space-y-2">
             {currencyContext}
             {ownRateLine}
+            {ownRateLine && currencyContextVisible ? (
+              <PurposeCurrencyRead
+                currency={displayCurrency}
+                referenceRate={referenceRate}
+                previousReferenceRate={previousReferenceRate}
+                usdAmount={total}
+                pending={currencyComparisonPending}
+              />
+            ) : null}
           </div>
         </div>
       ) : productSimulationActive ? (

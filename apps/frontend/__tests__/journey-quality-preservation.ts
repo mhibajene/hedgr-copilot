@@ -3,6 +3,47 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 
+// PLAN-INTENT-READ-001-TEST-AMENDMENT-001 exact R1 changes and fetched-main bytes.
+export const PURPOSE_READ_EDITS: Record<string, readonly (readonly [string, string])[]> = {
+  "app/(app)/dashboard/page.tsx": [
+    [
+      "import { DailyRateGlance } from \"./LiveRateRow\";\n",
+      "import { DailyRateGlance } from \"./LiveRateRow\";\nimport { PurposeCurrencyRead } from \"./PurposeCurrencyRead\";\n"
+    ],
+    [
+      "            {ownRateLine}\n",
+      "            {ownRateLine}\n            {ownRateLine && currencyContextVisible ? (\n              <PurposeCurrencyRead\n                currency={displayCurrency}\n                referenceRate={referenceRate}\n                previousReferenceRate={previousReferenceRate}\n                usdAmount={total}\n                pending={currencyComparisonPending}\n              />\n            ) : null}\n"
+    ]
+  ],
+  "app/(app)/dashboard/CurrencyInsight.tsx": [
+    [
+      "import { formatLocalCurrency } from '../../../lib/utils/money';\n\nconst WHAT_IF_STEPS = [-1, 0, 1] as const;\n\ntype CurrencyInsightProps = {\n  usdAmount: number;\n  currency: SimulationDisplayCurrency;\n  latestDisplayRate?: number;\n  referenceRate?: ReferenceRate;\n  ready: boolean;\n  pending?: boolean;\n  previousReferenceRate?: RateSnapshot | null;\n  rateLineOnHome?: boolean;\n};\n\nexport function CurrencyInsight({\n  usdAmount, currency, latestDisplayRate = NaN, ready, pending = false, rateLineOnHome = false, referenceRate, previousReferenceRate,\n}: CurrencyInsightProps) {\n",
+      "import { formatLocalCurrency } from '../../../lib/utils/money';\nimport { useSimulationIntent } from '../../../lib/state/simulation-intent';\nimport { PURPOSE_RATE_DIALOG_FIRST, purposeSameRateText } from '../../../lib/copy/purpose-currency-read-copy';\n\nconst WHAT_IF_STEPS = [-1, 0, 1] as const;\n\ntype CurrencyInsightProps = {\n  usdAmount: number;\n  currency: SimulationDisplayCurrency;\n  latestDisplayRate?: number;\n  referenceRate?: ReferenceRate;\n  ready: boolean;\n  pending?: boolean;\n  previousReferenceRate?: RateSnapshot | null;\n  rateLineOnHome?: boolean;\n};\n\nexport function CurrencyInsight({\n  usdAmount, currency, latestDisplayRate = NaN, ready, pending = false, rateLineOnHome = false, referenceRate, previousReferenceRate,\n}: CurrencyInsightProps) {\n  const intent = useSimulationIntent();\n  const showPurpose = rateLineOnHome && currency === 'ZMW' && (intent === 'reserve' || intent === 'purchase');\n"
+    ],
+    [
+      "            {earlier && referenceRate ? <>\n              <p>Daily rate on {earlierDate}</p>\n              <p>Daily rate on {currentDate}</p>\n              <p>The same {usd} shows as {computeOwnFigure(usdAmount, currency, earlier)} at the {earlierDate} rate and {computeOwnFigure(usdAmount, currency, referenceRate)} at the {currentDate} rate. The US dollar amount hasn&apos;t changed; only the rate has.</p>\n",
+      "            {earlier && referenceRate ? <>\n              {showPurpose ? <p>{PURPOSE_RATE_DIALOG_FIRST}</p> : null}\n              <p>Daily rate on {earlierDate}</p>\n              <p>Daily rate on {currentDate}</p>\n              {showPurpose && referenceRate.mode === 'live' && earlier.rates.ZMW === referenceRate.rates.ZMW ? (\n                <p>{purposeSameRateText(usd, computeOwnFigure(usdAmount, currency, earlier)!, earlierDate, currentDate)}</p>\n              ) : (\n                <p>The same {usd} shows as {computeOwnFigure(usdAmount, currency, earlier)} at the {earlierDate} rate and {computeOwnFigure(usdAmount, currency, referenceRate)} at the {currentDate} rate. The US dollar amount hasn&apos;t changed; only the rate has.</p>\n              )}\n"
+    ]
+  ]
+};
+const PURPOSE_READ_BASE: Record<string, string> = {
+  "app/(app)/dashboard/page.tsx": "e498524cb7f7369cf14384931b81171b2a80d28f9287549981c36a4f3b006ed0",
+  "app/(app)/dashboard/CurrencyInsight.tsx": "a30ba2bd369353c673bcc51b4338665e738490201a28dd3106015638147b8315"
+};
+
+export function reversePurposeReadRuntime(path: string, value: string): string {
+  const edits = PURPOSE_READ_EDITS[path];
+  if (!edits) return value;
+  for (const [before, after] of [...edits].reverse()) {
+    if (value.split(after).length !== 2) throw new Error(`PLAN-INTENT-READ-001 literal count mismatch: ${path}`);
+    value = value.replace(after, () => before);
+  }
+  if (createHash('sha256').update(value).digest('hex') !== PURPOSE_READ_BASE[path]) {
+    throw new Error(`PLAN-INTENT-READ-001 unrelated source drift: ${path}`);
+  }
+  return value;
+}
+
 // HOME-DAILY-RATE-001 exact ReferenceRate changes.
 const REFERENCERATE_EDITS: Record<string, readonly (readonly [string, string])[]> = {
   "app/(app)/dashboard/page.tsx": [
@@ -500,7 +541,7 @@ function reverseStep3a(path: string, value: string): string {
 }
 
 export function journeyPreRuntime(path: string, value: string, referenceRateReversed = false): string {
-  if (!referenceRateReversed) value = reverseReferenceRateRuntime(path, value);
+  if (!referenceRateReversed) value = reverseReferenceRateRuntime(path, reversePurposeReadRuntime(path, value));
   return reverseStep2(path, reverseStep3a(path, reverseDailyRate(path, value)));
 }
 
@@ -523,7 +564,7 @@ function assertStep3aRejection(path: string, value: string, error: string): void
 
 export function assertJourneySourceReversals(): void {
   for (const [path, edits] of Object.entries(STEP_3A_EDITS)) {
-    const current = reverseDailyRate(path, reversePlanIntentDashboard(path, reverseReferenceRateRuntime(path, reverseReferenceRateAmountRuntime(path, readFileSync(resolve(__dirname, '..', path), 'utf8')))));
+    const current = reverseDailyRate(path, reversePlanIntentDashboard(path, reverseReferenceRateRuntime(path, reversePurposeReadRuntime(path, reverseReferenceRateAmountRuntime(path, readFileSync(resolve(__dirname, '..', path), 'utf8'))))));
     reverseStep3a(path, current);
     for (const [before, after] of edits) {
       assertStep3aRejection(path, current.replace(after, () => before), 'literal count mismatch');
@@ -532,7 +573,7 @@ export function assertJourneySourceReversals(): void {
     assertStep3aRejection(path, current + '\n', 'unrelated source drift');
   }
   for (const [path, edits] of Object.entries(EDITS)) {
-    const current = reverseStep3a(path, reverseDailyRate(path, reversePlanIntentDashboard(path, reverseReferenceRateRuntime(path, reverseReferenceRateAmountRuntime(path, readFileSync(resolve(__dirname, '..', path), 'utf8'))))));
+    const current = reverseStep3a(path, reverseDailyRate(path, reversePlanIntentDashboard(path, reverseReferenceRateRuntime(path, reversePurposeReadRuntime(path, reverseReferenceRateAmountRuntime(path, readFileSync(resolve(__dirname, '..', path), 'utf8')))))));
     const original = reverseStep2(path, current);
     if (createHash('sha256').update(original).digest('hex') !== BASE[path]) throw new Error(`JOURNEY-REVIEW-001 unrelated source drift: ${path}`);
     for (const [before, after, count] of edits) {

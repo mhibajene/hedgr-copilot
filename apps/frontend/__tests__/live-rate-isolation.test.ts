@@ -62,7 +62,7 @@ test('JOURNEY-REVIEW-001 item 3 rejects missing, duplicated and unrelated source
     [dashboard]: '0dc28d7fda3688e85744b7bf0c01421923734f1854f9e6136ea0ddf0b1d5e537',
   };
   for (const [path, hash] of Object.entries(hashes)) {
-    const current = preservation.reversePlanIntentDashboard(path, preservation.reverseReferenceRateRuntime(path, source(path)));
+    const current = preservation.reversePlanIntentDashboard(path, preservation.reverseReferenceRateRuntime(path, preservation.reversePurposeReadRuntime(path, source(path))));
     expect(createHash('sha256').update(reverse!(path, current)).digest('hex')).toBe(hash);
     for (const [before, after] of edits[path]) {
       expect(() => reverse!(path, current.replace(after, () => before))).toThrow(`Item 3 literal count mismatch: ${path}`);
@@ -82,7 +82,7 @@ test('PLAN-INTENT-001 Dashboard reversal is exact before the JOURNEY-REVIEW-001 
     'app/(app)/dashboard/synthetic-home.module.css',
   ]);
   for (const [path, pairs] of Object.entries(edits)) {
-    const raw = preservation.reverseReferenceRateRuntime(path, source(path));
+    const raw = preservation.reverseReferenceRateRuntime(path, preservation.reversePurposeReadRuntime(path, source(path)));
     const countMismatch = `PLAN-INTENT-001 literal count mismatch: ${path}`;
     const drift = `PLAN-INTENT-001 unrelated Dashboard drift: ${path}`;
     expect(reverse(path, raw)).not.toBe(raw);
@@ -99,5 +99,21 @@ test('PLAN-INTENT-001 Dashboard reversal is exact before the JOURNEY-REVIEW-001 
 
     expect(() => reverse(path, raw + '\n')).toThrow(drift);
     expect(() => reverse(path, '/* drift */\n' + raw)).toThrow(drift);
+  }
+});
+
+test('R1 reversal rejects missing, duplicated and unrelated source changes before the historical pins', () => {
+  const { PURPOSE_READ_EDITS: edits, reversePurposeReadRuntime: reverse } = preservation;
+  expect(Object.keys(edits).sort()).toEqual([dashboard, sheet].sort());
+  for (const [path, pairs] of Object.entries(edits)) {
+    const raw = source(path);
+    expect(pairs).toHaveLength(2);
+    expect(() => preservation.reverseReferenceRateRuntime(path, reverse(path, raw))).not.toThrow();
+    for (const [before, after] of pairs) {
+      expect(raw.split(after)).toHaveLength(2);
+      expect(() => reverse(path, raw.replace(after, () => before))).toThrow(`PLAN-INTENT-READ-001 literal count mismatch: ${path}`);
+      expect(() => reverse(path, raw + after)).toThrow(`PLAN-INTENT-READ-001 literal count mismatch: ${path}`);
+    }
+    expect(() => reverse(path, raw + '\n')).toThrow(`PLAN-INTENT-READ-001 unrelated source drift: ${path}`);
   }
 });
