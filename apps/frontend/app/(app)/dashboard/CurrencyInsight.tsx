@@ -12,8 +12,7 @@ import {
 } from '../../../lib/copy/reference-rate-copy';
 import { computeOwnFigure, provenanceOf, type RateSnapshot, type ReferenceRate } from '../../../lib/live-rate/reference-rate';
 import { formatLocalCurrency } from '../../../lib/utils/money';
-import { useSimulationIntent } from '../../../lib/state/simulation-intent';
-import { PURPOSE_RATE_DIALOG_FIRST, purposeSameRateText } from '../../../lib/copy/purpose-currency-read-copy';
+import { PurposeMeaning } from './PurposeCurrencyRead';
 
 const WHAT_IF_STEPS = [-1, 0, 1] as const;
 
@@ -31,8 +30,6 @@ type CurrencyInsightProps = {
 export function CurrencyInsight({
   usdAmount, currency, latestDisplayRate = NaN, ready, pending = false, rateLineOnHome = false, referenceRate, previousReferenceRate,
 }: CurrencyInsightProps) {
-  const intent = useSimulationIntent();
-  const showPurpose = rateLineOnHome && currency === 'ZMW' && (intent === 'reserve' || intent === 'purchase');
   const dialogRef = useRef<HTMLDialogElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const [stop, setStop] = useState(1);
@@ -105,14 +102,16 @@ export function CurrencyInsight({
           <section className={styles.meaning}>
             <h2>What this means</h2>
             {earlier && referenceRate ? <>
-              {showPurpose ? <p>{PURPOSE_RATE_DIALOG_FIRST}</p> : null}
-              <p>Daily rate on {earlierDate}</p>
-              <p>Daily rate on {currentDate}</p>
-              {showPurpose && referenceRate.mode === 'live' && earlier.rates.ZMW === referenceRate.rates.ZMW ? (
-                <p>{purposeSameRateText(usd, computeOwnFigure(usdAmount, currency, earlier)!, earlierDate, currentDate)}</p>
-              ) : (
-                <p>The same {usd} shows as {computeOwnFigure(usdAmount, currency, earlier)} at the {earlierDate} rate and {computeOwnFigure(usdAmount, currency, referenceRate)} at the {currentDate} rate. The US dollar amount hasn&apos;t changed; only the rate has.</p>
-              )}
+              <PurposeMeaning
+                currency={currency}
+                rateLineOnHome={rateLineOnHome}
+                referenceRate={referenceRate}
+                earlier={earlier}
+                usd={usd}
+                usdAmount={usdAmount}
+                earlierDate={earlierDate}
+                currentDate={currentDate}
+              />
             </> : <p>{provenance ? `The USD amount is shown at the daily rate for ${currentDate}.` : 'The dollar amount is the same at each rate. The rate sets the local figure.'}</p>}
           </section>
           {provenance ? <LiveRateRow rate={provenance} /> : null}
