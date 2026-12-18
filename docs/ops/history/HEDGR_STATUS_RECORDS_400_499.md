@@ -925,6 +925,19 @@ Adopted brief of record SHA-256 `9102e2c671da70a721e3c885b9578f05ae17ddb59133c86
 **Gates.** Independent exact-head PASS; Wes same-head sign-off after the Founder's yes in Wes's chat; Founder's separate merge go; full executed hosted exact-head E2E, zero retries, never SKIPPED. This PR edits `scripts/**` and is not docs-only. RED-first is not engaged (no runtime change, §346). UNARMED. NO CROSS-LANE IMPACT.
 
 
+<!-- Source: docs/ops/HEDGR_STATUS.md L4878 to L4884 @ ecdb12d3caebc1944d2adabce2ed8b73268965e8 -->
+
+<a id="491-founder-activation-record-sec-deps-009-2026-12-07"></a>
+
+## 491. Founder activation record (`SEC-DEPS-009`, 2026-12-07)
+
+**Decision.** The Founder authorises a source-first SEC-DEPS-009 replacement with the exact two-path fix and seven-for-seven graph in §7a. Dex builds the separate activation records PR and later fix as signed hedgr-dex[bot]. Scope SHA-256 `fefef0a5e3006f096dc9661df3d05a802378cd96a2e810b6fdb0f0a5b1bb5f5b`; Founder go receipt SHA-256 `a437dfdfbee36916431edd8a994ee85467796c80314406d21c6dd777613bbada`; allocation and closure decision receipt SHA-256 `7d31477280a6302524d43d0187b478f8dd081f5c019f6fa30255def9b6c72c9e`. Wes pre-activation ruling SHA-256 `53238578841c53ba58555012a519c46f817d3eb3228c253d38dcebe11a2ebf6f`. Candidate recheck SHA-256 `c50290194f37ffa3e8c22d35ffb17c3f22102b38326bca182a9390d9e123a5ed`. Tier 2 under §470; Tier 1 remains OFF.
+
+**Endpoints and supersession.** OPS-AGENTS-TRIM-001 and §6f.48 ended under §486. ARCH-GUARD-001 closed and §6f.49 expired under §487 at `26b9ef55`; ARCH-GUARD-001 effectivity receipt SHA-256 `e0ed8caf2bf24cab761b7c47bad80031e5bd3cc5e5c5fa08b8b87280f5a0d061`. SEC-DEPS-008 is effective and §6f.47 expired at `cc840901` under §490, reconciling §483's pending-effectivity wording. SEC-DEPS-008 receipt SHA-256 `454f276788d65eb2b5d82a43e30ffc2a864faaed0f5e878e5c66587dc42c551c`. The Founder's SEC-DEPS-009 decision supersedes §483's re-sync direction for #1117 and #1138 and §485's READY timing for #1138. #1117 was withdrawn and closed. Dependabot #1138 was closed unmerged on 7 Dec 2026 per Founder decision, without a re-sync. §483's separate #1109 disposition stands.
+
+**Records PR and activation gate.** Only `docs/ops/HEDGR_STATUS.md` and `docs/ops/bridge/repo-authority-projection.json` may change. Commit STATUS alone as S, demonstrate stale-RAP RED on S, generate twice byte-identically from explicit S, and commit the RAP alone afterward. Require strict local bytes and hosted A-lite validation, the applicable exact-head hosted E2E disposition, independent current-head PASS, Wes same-head sign-off and separate Founder merge go. Publish and retain DRAFT/UNARMED. §6f.50 takes effect on governed records merge and fresh detached fetched-main strict A-lite proof. Under §363, record activation effectivity before the separate fix handoff. Close only through the §7a fix gates and subsequent closeout record. NO CROSS-LANE IMPACT.
+
+
 <!-- Source: docs/ops/HEDGR_STATUS.md L4875 to L5049 @ 4837eb2cde14da4c6cb3d9fc6fe76a3e161bb250 -->
 
 ## 492. Founder activation record (`HOME-DAILY-RATE-001`, 2026-12-07)
@@ -1102,19 +1115,6 @@ The eight pins, all under `apps/frontend/` unless named. Line numbers below are 
 7. Closeout record in a later docs PR. The operations ticket closes only after the runtime merge.
 
 **Effect and limits.** No runtime change follows from this record. `lib/engine/**`, `lib/state/**`, `lib/fx.ts`, `config/**`, research routes, Daniel, Sarah and goldens stay unchanged. No new provider, key, secret, paid plan or Bank of Zambia request. V/E parents stay open; E has no nested ticket and G stays deferred. §438 D1 holds the next research pass. Rollback is one governed revert of this record's squash with occupancy reconciled and same-PR RAP regenerated. NO CROSS-LANE IMPACT.
-
-
-<!-- Source: docs/ops/HEDGR_STATUS.md L4878 to L4884 @ ecdb12d3caebc1944d2adabce2ed8b73268965e8 -->
-
-<a id="491-founder-activation-record-sec-deps-009-2026-12-07"></a>
-
-## 491. Founder activation record (`SEC-DEPS-009`, 2026-12-07)
-
-**Decision.** The Founder authorises a source-first SEC-DEPS-009 replacement with the exact two-path fix and seven-for-seven graph in §7a. Dex builds the separate activation records PR and later fix as signed hedgr-dex[bot]. Scope SHA-256 `fefef0a5e3006f096dc9661df3d05a802378cd96a2e810b6fdb0f0a5b1bb5f5b`; Founder go receipt SHA-256 `a437dfdfbee36916431edd8a994ee85467796c80314406d21c6dd777613bbada`; allocation and closure decision receipt SHA-256 `7d31477280a6302524d43d0187b478f8dd081f5c019f6fa30255def9b6c72c9e`. Wes pre-activation ruling SHA-256 `53238578841c53ba58555012a519c46f817d3eb3228c253d38dcebe11a2ebf6f`. Candidate recheck SHA-256 `c50290194f37ffa3e8c22d35ffb17c3f22102b38326bca182a9390d9e123a5ed`. Tier 2 under §470; Tier 1 remains OFF.
-
-**Endpoints and supersession.** OPS-AGENTS-TRIM-001 and §6f.48 ended under §486. ARCH-GUARD-001 closed and §6f.49 expired under §487 at `26b9ef55`; ARCH-GUARD-001 effectivity receipt SHA-256 `e0ed8caf2bf24cab761b7c47bad80031e5bd3cc5e5c5fa08b8b87280f5a0d061`. SEC-DEPS-008 is effective and §6f.47 expired at `cc840901` under §490, reconciling §483's pending-effectivity wording. SEC-DEPS-008 receipt SHA-256 `454f276788d65eb2b5d82a43e30ffc2a864faaed0f5e878e5c66587dc42c551c`. The Founder's SEC-DEPS-009 decision supersedes §483's re-sync direction for #1117 and #1138 and §485's READY timing for #1138. #1117 was withdrawn and closed. Dependabot #1138 was closed unmerged on 7 Dec 2026 per Founder decision, without a re-sync. §483's separate #1109 disposition stands.
-
-**Records PR and activation gate.** Only `docs/ops/HEDGR_STATUS.md` and `docs/ops/bridge/repo-authority-projection.json` may change. Commit STATUS alone as S, demonstrate stale-RAP RED on S, generate twice byte-identically from explicit S, and commit the RAP alone afterward. Require strict local bytes and hosted A-lite validation, the applicable exact-head hosted E2E disposition, independent current-head PASS, Wes same-head sign-off and separate Founder merge go. Publish and retain DRAFT/UNARMED. §6f.50 takes effect on governed records merge and fresh detached fetched-main strict A-lite proof. Under §363, record activation effectivity before the separate fix handoff. Close only through the §7a fix gates and subsequent closeout record. NO CROSS-LANE IMPACT.
 
 
 <!-- Source: docs/ops/HEDGR_STATUS.md L5265 to L5348 @ ecdb12d3caebc1944d2adabce2ed8b73268965e8 -->
