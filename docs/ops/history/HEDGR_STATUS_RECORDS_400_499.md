@@ -1102,3 +1102,106 @@ The eight pins, all under `apps/frontend/` unless named. Line numbers below are 
 7. Closeout record in a later docs PR. The operations ticket closes only after the runtime merge.
 
 **Effect and limits.** No runtime change follows from this record. `lib/engine/**`, `lib/state/**`, `lib/fx.ts`, `config/**`, research routes, Daniel, Sarah and goldens stay unchanged. No new provider, key, secret, paid plan or Bank of Zambia request. V/E parents stay open; E has no nested ticket and G stays deferred. §438 D1 holds the next research pass. Rollback is one governed revert of this record's squash with occupancy reconciled and same-PR RAP regenerated. NO CROSS-LANE IMPACT.
+
+
+<!-- Source: docs/ops/HEDGR_STATUS.md L4878 to L4884 @ ecdb12d3caebc1944d2adabce2ed8b73268965e8 -->
+
+<a id="491-founder-activation-record-sec-deps-009-2026-12-07"></a>
+
+## 491. Founder activation record (`SEC-DEPS-009`, 2026-12-07)
+
+**Decision.** The Founder authorises a source-first SEC-DEPS-009 replacement with the exact two-path fix and seven-for-seven graph in §7a. Dex builds the separate activation records PR and later fix as signed hedgr-dex[bot]. Scope SHA-256 `fefef0a5e3006f096dc9661df3d05a802378cd96a2e810b6fdb0f0a5b1bb5f5b`; Founder go receipt SHA-256 `a437dfdfbee36916431edd8a994ee85467796c80314406d21c6dd777613bbada`; allocation and closure decision receipt SHA-256 `7d31477280a6302524d43d0187b478f8dd081f5c019f6fa30255def9b6c72c9e`. Wes pre-activation ruling SHA-256 `53238578841c53ba58555012a519c46f817d3eb3228c253d38dcebe11a2ebf6f`. Candidate recheck SHA-256 `c50290194f37ffa3e8c22d35ffb17c3f22102b38326bca182a9390d9e123a5ed`. Tier 2 under §470; Tier 1 remains OFF.
+
+**Endpoints and supersession.** OPS-AGENTS-TRIM-001 and §6f.48 ended under §486. ARCH-GUARD-001 closed and §6f.49 expired under §487 at `26b9ef55`; ARCH-GUARD-001 effectivity receipt SHA-256 `e0ed8caf2bf24cab761b7c47bad80031e5bd3cc5e5c5fa08b8b87280f5a0d061`. SEC-DEPS-008 is effective and §6f.47 expired at `cc840901` under §490, reconciling §483's pending-effectivity wording. SEC-DEPS-008 receipt SHA-256 `454f276788d65eb2b5d82a43e30ffc2a864faaed0f5e878e5c66587dc42c551c`. The Founder's SEC-DEPS-009 decision supersedes §483's re-sync direction for #1117 and #1138 and §485's READY timing for #1138. #1117 was withdrawn and closed. Dependabot #1138 was closed unmerged on 7 Dec 2026 per Founder decision, without a re-sync. §483's separate #1109 disposition stands.
+
+**Records PR and activation gate.** Only `docs/ops/HEDGR_STATUS.md` and `docs/ops/bridge/repo-authority-projection.json` may change. Commit STATUS alone as S, demonstrate stale-RAP RED on S, generate twice byte-identically from explicit S, and commit the RAP alone afterward. Require strict local bytes and hosted A-lite validation, the applicable exact-head hosted E2E disposition, independent current-head PASS, Wes same-head sign-off and separate Founder merge go. Publish and retain DRAFT/UNARMED. §6f.50 takes effect on governed records merge and fresh detached fetched-main strict A-lite proof. Under §363, record activation effectivity before the separate fix handoff. Close only through the §7a fix gates and subsequent closeout record. NO CROSS-LANE IMPACT.
+
+
+<!-- Source: docs/ops/HEDGR_STATUS.md L5265 to L5348 @ ecdb12d3caebc1944d2adabce2ed8b73268965e8 -->
+
+<a id="495-founder-activation-record-plan-intent-read-001-r1-2026-12-15"></a>
+
+## 495. Founder activation record (`PLAN-INTENT-READ-001` R1, 2026-12-15)
+
+**Decision.** PLAN-INTENT-READ-001 item R1 activates as the sole nested Lane V ticket under open `CLASS-A-VAL-002`, after the HOME-DAILY-RATE-001 closeout (§493). It takes no §6f exception slot, following §492. This activation record lands in its own docs-only records PR, built by Dex. The ticket is delivered by one runtime PR, built by Vera on a new branch from current main, never on the old `vera/plan-intent-001` branch. Dex reviews that runtime PR and merges it on the Founder's go after an exact-head PASS. The PASS the gate counts must come from an OWNER, MEMBER or COLLABORATOR comment, not from the Dex bot. This record authorises no build, branch, runtime PR, test change outside the amendment below, or merge. The runtime PR needs its own Founder build go and a separate approval of the implementation resource. Scope, allowlist, approved strings and gates are in §7a. Wes sign-off required. NO CROSS-LANE IMPACT.
+
+**Records PR and activation gate.** Only `docs/ops/HEDGR_STATUS.md` and `docs/ops/bridge/repo-authority-projection.json` may change. Commit STATUS alone as S, demonstrate stale-RAP RED on S, generate twice byte-identically from explicit S, and commit the RAP alone afterward. Require strict local bytes and hosted A-lite validation, the applicable exact-head hosted E2E disposition under CI-EFF-001, independent exact-head PASS from a trusted account, Wes same-head sign-off and separate Founder merge go. Publish and retain DRAFT/UNARMED. This activation takes effect only on governed records merge and a fresh detached fetched-main strict A-lite receipt. Record that effectivity before the separate Founder runtime build go.
+
+**Expiry.** This activation expires on fetched-main effectivity of the later PLAN-INTENT-READ-001 R1 closeout record. The Founder chose this expiry on 15 Dec 2026 at 9:40 PM AWST.
+
+**Basis.** Founder-approved brief of record (by digest, 15 Dec 2026 9:40 PM AWST) SHA-256 `adb15e96c6919e269694e51607d329ffe9ac1ed62650f94ebfba88e7468a1030` (24635 B), with Kip's experience input and Sue's strings folded in. The Founder decisions were recorded on [ops ticket: PLAN-INTENT-READ-001] by an ops-barry post on 15 Dec 2026 at 9:35 PM AWST, on the Founder's go.
+
+**Founder own words (card answers in Barry's chat, 15 Dec 2026).**
+
+8:41 PM AWST:
+
+> Approve R1 for Vera, built fresh from main. Barry drafts the brief with Kip and Sue inputs.
+
+9:32 PM AWST:
+
+> One shared read for both reasons
+
+> No new figure in the glance sentence
+
+> Add the purpose first sentence to the dialog
+
+> Yes, add a same-rate string from Sue
+
+9:34 PM AWST:
+
+> I approve Sue's four R1 strings as written
+
+> Post the [ops ticket: PLAN-INTENT-READ-001] record as ops-barry exactly as shown
+
+> Approve the Dex docs-only activation records PR route; show me the wording before it goes in
+
+9:40 PM AWST:
+
+> Approve both paths with this wording
+
+> Approve brief v4 by digest
+
+> Expires when the R1 closeout record takes effect on main
+
+> Keep "PLAN-INTENT-READ-001 item R1"
+
+**Purpose scope line.** R1 covers both current reasons, "Something unexpected" and "A planned purchase", with one shared read and no purchase currency. R4, the planned-purchase currency read, stays out of scope and needs its own §343 decision. ZMW only; R3 stands as approved on 8 Nov and reaffirmed on 9 Nov. The slider's `aria-valuetext` stays unchanged: the 7 Nov proposal that it carry the purpose read was not locked by the 8 Nov or 9 Nov decisions. "Then" is the previous visit's daily rate, so the §493 term on stored ledger `fx_rate` is not touched.
+
+**Continuing terms.** All HOME-DAILY-RATE-001 continuing product and security terms in §493 stay in force, including rate isolation and importer lists, one same-origin rate request per Home document, the once-per-surface "Not a live rate" fence, provider credit, and what-if stops never reaching then-and-now. `LiveRateRow.tsx` stays unchanged.
+
+**Test amendment `PLAN-INTENT-READ-001-TEST-AMENDMENT-001`.** The ID follows repo ticket style and the HOME-DAILY-RATE-001 precedent. It is the first and only test amendment for this ticket. The Founder approved both paths with this wording on 15 Dec 2026 at 9:40 PM AWST.
+
+Pinned runtime paths and bases on main `ace5743f`, all under `apps/frontend/`:
+
+| Pinned path | Base SHA-256 at `ace5743f` | Existing first reversal | Existing base after that reversal |
+|---|---|---|---|
+| `app/(app)/dashboard/page.tsx` | `e498524cb7f7369cf14384931b81171b2a80d28f9287549981c36a4f3b006ed0` | `reverseReferenceRateRuntime` (REFERENCERATE_EDITS) | `6cbbc22e8f62c9dec56659c536d8f262f5e68e4cc25cace697bfd1124292bf8c` |
+| `app/(app)/dashboard/CurrencyInsight.tsx` | `a30ba2bd369353c673bcc51b4338665e738490201a28dd3106015638147b8315` | `reverseReferenceRateRuntime` (REFERENCERATE_EDITS) | `b4e11d6da78ba0e8a2fc01ef0e0cedab2b04d0004c7a1a46dfb8bca0f1ac65dc` |
+
+Reversal-step rule. Add an R1 reversal, `reversePurposeReadRuntime`, that runs before `reverseReferenceRateRuntime` in every chain that reaches these two paths: `reverseReferenceRateRuntime` itself is not changed; the new step is called first by `journeyPreRuntime` in `__tests__/journey-quality-preservation.ts`, by `bundlePreRuntime` in `__tests__/home-stability-claims.test.tsx`, by `amountSourceBefore` in `__tests__/journey-amount-preservation.ts` where it reaches `page.tsx`, and by the item 3 checks in `__tests__/live-rate-isolation.test.ts`. For each pinned path, the step reverses each R1 pair from its "after" literal to its "before" literal, requires each "after" literal exactly once, and requires the reversed file's SHA-256 to equal the base in the table above. Every later reversal, literal-count guard, unrelated-drift guard and historical base then runs unchanged.
+
+R1 pairs, fixed exactly when the runtime change is written and listed old to new in the runtime PR for the verifier:
+1. `page.tsx`, import: add `import { PurposeCurrencyRead } from "./PurposeCurrencyRead";` beside the `DailyRateGlance` import.
+2. `page.tsx`, render: add the `PurposeCurrencyRead` element directly after `{ownRateLine}` inside `<div className="min-w-0 space-y-2">`.
+3. `CurrencyInsight.tsx`, import: add the `useSimulationIntent` and purpose-read copy imports.
+4. `CurrencyInsight.tsx`, "What this means": in the paired branch, add the shared first sentence as its first child and switch the paired sentence to the approved same-rate text when the stored ZMW rates are exactly equal, both only for either Reserve reason in ZMW.
+
+Test files the amendment permits to change, only as this rule describes, with current SHA-256 on `ace5743f`:
+- `__tests__/journey-quality-preservation.ts`: `5f8a0e413af6c61938cdff4aaddea4f8686664b6c151421c2a340a7c47b24b74`
+- `__tests__/home-stability-claims.test.tsx`: `a0a0fb74b74dfe1429f346562b7db4dee919faa544720a96637fa30de17fc41e`
+- `__tests__/journey-amount-preservation.ts`: `9a3231f0ae4c50748c364f0e1a3910c1ae3ff0007a5dede6efc03b2ab53610cc`
+- `__tests__/live-rate-isolation.test.ts`: `154e1241f19a16b6916ad9c39faae5a9f412bc0c1ee056b41df41ea5ae8c61fb`
+
+Controls. Each R1 pair rejects a missing "after" literal, a duplicated "after" literal, and an unrelated byte added to the file ("unrelated source drift"). Existing negative controls stay. All historical hashes, the 17 `PROTECTED_BLOBS` hashes, earlier SC14 baselines, the PLAN_INTENT_ADDITIONS hashes and the S18 Daniel, Sarah, default and live DOM hashes stay byte-identical. No skips, deletions, whole-directory exemptions or blanket re-baselining. The S18 own-Home DOM hash is not expected to move, because the read renders only after a purpose is chosen; if it moves, it returns to the Founder rather than being re-baselined. The Implementer re-checks these paths and hashes against the then-current main before the first runtime commit; if a pin has moved beyond these paths, it comes back to the Founder.
+
+**Gates.**
+
+1. This record: docs-only STATUS source S, RAP generated twice byte-identically from S and committed later in the same PR (§479 A-lite). Draft, UNARMED, built by Dex, in its own records PR.
+2. Runtime PR: Vera, on a new branch from current main; the Implementer recomputes the allowlist before the first commit. First commit is RED-first (§346). This step waits for §495 effectivity, its own Founder build go, and a separate approval of the implementation resource.
+3. Full executed hosted exact-head E2E, plus `validate` and `hedgr/verifier`.
+4. Independent exact-head verifier PASS (OWNER, MEMBER or COLLABORATOR trigger), not authored by Barry, and not from the Dex bot.
+5. Wes same-head sign-off; any new commit voids PASS and sign-off.
+6. Founder's explicit merge go for that PR and head; head-matched squash.
+7. Closeout record in a later docs PR.
+
+**Effect and limits.** No runtime change follows from this record. `lib/engine/**`, `lib/state/**`, `lib/fx.ts`, `config/**`, research routes, Daniel, Sarah and goldens stay unchanged. R4 and the research measures stay out of scope. Frozen research cannot show the read, because history records only live rates; that is a separate question for HOME-DAILY-RATE-001 and research. V/E parents stay open. Rollback is one governed revert of this record's squash with occupancy reconciled and same-PR RAP regenerated. NO CROSS-LANE IMPACT.
