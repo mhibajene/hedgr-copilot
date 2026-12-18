@@ -5209,7 +5209,9 @@ HOME-DAILY-RATE-001 Founder direction receipts SHA-256 `fd63c654dd4e0ab9ad9c0893
 
 **R1 delivery and effectivity.** Records PR [#1170](https://github.com/mhibajene/hedgr-copilot/pull/1170) established §495 at squash `6efc2f48aba48382a8587743724764af1ed23fc1`. Runtime [#1171](https://github.com/mhibajene/hedgr-copilot/pull/1171) squashed at `ecdb12d3caebc1944d2adabce2ed8b73268965e8` from reviewed head `7269710194faef7b025bc99eb34090e580a81411` with the same tree. Counted verifier round 1 recorded FAIL at `6f05148444d9bed7e4be9df0b46401c2f8e4f397` because the CurrencyInsight hook was outside the four allowed pairs. Counted round 2 recorded PASS at `72697101` with [executed E2E run 50069384978](https://github.com/mhibajene/hedgr-copilot/actions/runs/50069384978), 63 backend tests and 489 Playwright tests. Fresh detached fetched-main effectivity was checked on Node 20.19.5 and returned `STANDALONE_BYTES_VERIFIED` for source `79e982e6`.
 
-**R1 review record.** Wes same-head sign-off on the PLAN-INTENT-READ-001 ticket, body SHA-256 `b50e981bd3059334f50b22cf7e109663b792adcd9692d05c9e376ada637e7bd5`. Low 2: the Founder chose Option 1 in chat and the ticket carries a chat relay. Low 3: Iris gave a readiness STOP only, with no shadow verdict. Low 4: Wes relied on verifier and implementer evidence for the 16 unchanged-state DOM hashes, the RED-first failure and the S18 hash. #1171 lacked the `tier:2` label.
+**R1 review record.** Wes same-head sign-off on the PLAN-INTENT-READ-001 ticket, body SHA-256 `b50e981bd3059334f50b22cf7e109663b792adcd9692d05c9e376ada637e7bd5`. Low 2: Wes found no Founder own-words comment choosing Option 1 on the ticket or the PR and treated "the Founder's Option 1 fix" in Dex's request as an unconfirmed relay. The fix stays inside the §495 allowlist and keeps the approved strings, so it needs no separate scope authority. Low 3: no Iris shadow result for #1171 was on the ticket, and `hedgr/verifier-policy` failed for missing Iris metadata. Low 4: Wes relied on verifier and implementer evidence for the 16 unchanged-state DOM hashes, the RED-first failure and the S18 hash. #1171 lacked the `tier:2` label.
+
+**Separate R1 receipts.** The Founder chose Option 1 in chat on 17 Dec 2026 at 21:31 AWST. PLAN-INTENT-READ-001 Founder chat receipt SHA-256 `ff0a12080c3943b51c8b0ed33ddbc4bd7fe8e0a3413371869d750cba443ff73c`. Iris issued a readiness STOP with no shadow verdict.
 
 ### PLAN-INTENT-READ-001 item R1 continuing terms
 
@@ -5229,6 +5231,8 @@ HOME-DAILY-RATE-001 Founder direction receipts SHA-256 `fd63c654dd4e0ab9ad9c0893
 - Dialog, paired text, rates differ: today's text, unchanged.
 No "protected savings", "preserved purchasing power" or "cheaper than banks". No purchase currency, coverage, fit, access or availability. "Not a live rate" exactly once per surface, counted without the trailing full stop.
 
+**Test amendment `PLAN-INTENT-READ-001-TEST-AMENDMENT-001`.** The ID follows repo ticket style and the HOME-DAILY-RATE-001 precedent. It is the first and only test amendment for this ticket. The Founder approved both paths with this wording on 15 Dec 2026 at 9:40 PM AWST.
+
 Pinned runtime paths and bases on main `ace5743f`, all under `apps/frontend/`:
 
 | Pinned path | Base SHA-256 at `ace5743f` | Existing first reversal | Existing base after that reversal |
@@ -5246,7 +5250,15 @@ Test files the amendment permits to change, only as this rule describes, with cu
 
 Controls. Each R1 pair rejects a missing "after" literal, a duplicated "after" literal, and an unrelated byte added to the file ("unrelated source drift"). Existing negative controls stay. All historical hashes, the 17 `PROTECTED_BLOBS` hashes, earlier SC14 baselines, the PLAN_INTENT_ADDITIONS hashes and the S18 Daniel, Sarah, default and live DOM hashes stay byte-identical. No skips, deletions, whole-directory exemptions or blanket re-baselining. The S18 own-Home DOM hash is not expected to move, because the read renders only after a purpose is chosen; if it moves, it returns to the Founder rather than being re-baselined. The Implementer re-checks these paths and hashes against the then-current main before the first runtime commit; if a pin has moved beyond these paths, it comes back to the Founder.
 
-The four deployed pairs are recorded in `apps/frontend/__tests__/journey-quality-preservation.ts:7–28`. Under Option 1, `apps/frontend/app/(app)/dashboard/CurrencyInsight.tsx:15` imports `PurposeMeaning` and `apps/frontend/app/(app)/dashboard/PurposeCurrencyRead.tsx:44` reads the intent.
+The two retained Dashboard reversal pairs are:
+1. `page.tsx`, import: add `import { PurposeCurrencyRead } from "./PurposeCurrencyRead";` beside the `DailyRateGlance` import.
+2. `page.tsx`, render: add the `PurposeCurrencyRead` element directly after `{ownRateLine}` inside `<div className="min-w-0 space-y-2">`.
+
+The four deployed pairs are recorded in `apps/frontend/__tests__/journey-quality-preservation.ts:7–28`. Under Option 1, `apps/frontend/app/(app)/dashboard/CurrencyInsight.tsx:15` imports `PurposeMeaning` and `apps/frontend/app/(app)/dashboard/PurposeCurrencyRead.tsx:44` reads the intent. The approved R1 behavior remains "in the paired branch, add the shared first sentence as its first child and switch the paired sentence to the approved same-rate text when the stored ZMW rates are exactly equal, both only for either Reserve reason in ZMW."
+
+**R1 acceptance retained.** The tests in `__tests__/purpose-currency-read.test.tsx` and `tests-e2e/purpose-currency-read.spec.ts` cover the shared glance read under the daily rate line for both reasons; the dialog first sentence; the same-rate branch on exact equality; the rounding negative case where different stored rates display alike; the fences; slider isolation; and immediacy. A byte-identical guard covers every unchanged state.
+
+**Delivered R1 byte boundary.** Must stay byte-identical: `PlanningReadCard.tsx`, `lib/state/**`, `lib/copy/plan-intent-copy.ts`, `lib/copy/reference-rate-copy.ts`, `lib/live-rate/**`, `app/api/live-rate/**`, `LiveRateRow.tsx`, `RateAttribution.tsx`, `RateLine.tsx`, `currency-insight.module.css`, `lib/engine/**`, deposit and withdraw, Daniel and Sarah homes, goldens.
 
 **Effect and limits.** No runtime change follows from this record. `lib/engine/**`, `lib/state/**`, `lib/fx.ts`, `config/**`, research routes, Daniel, Sarah and goldens stay unchanged. R4 and the research measures stay out of scope. Frozen research cannot show the read, because history records only live rates; that is a separate question for HOME-DAILY-RATE-001 and research. V/E parents stay open. Rollback is one governed revert of this record's squash with occupancy reconciled and same-PR RAP regenerated. NO CROSS-LANE IMPACT.
 
@@ -5256,7 +5268,7 @@ The four deployed pairs are recorded in `apps/frontend/__tests__/journey-quality
 
 **Alert inventory (18 December 2026).** Owner-authenticated Dependabot reads showed #91 (low) and #92 (medium) in `fixed` state, with `fixed_at` 2026-12-07T10:52:06Z for each and null `dismissed_at` and `auto_dismissed_at`. Open inventory: 0 critical, 0 high, 9 medium and 0 low (#179, #172, #171, #170, #169, #168, #125, #124 and #72). None of the open alerts are for Turbo.
 
-**Exact Turbo pin and delivered graph.** Dependabot alerts #91/#92: change root `devDependencies.turbo` from `^2.5.8` (resolved `2.5.8`) to the exact pin `"2.9.14"`. The following replacements are present in both `packages` and `snapshots` in `pnpm-lock.yaml`. Keep the optional platform edges and their OS/CPU selectors; every retained record and other edge stays identical.
+**Exact Turbo pin and delivered graph.** Dependabot alerts #91/#92: change root `devDependencies.turbo` from `^2.5.8` (resolved `2.5.8`) to the exact pin `"2.9.14"`. Only `package.json` and `pnpm-lock.yaml` may change. Expected `pnpm-lock.yaml` SHA-256 is `f6eaea050585466c5a38f7a53e34402c57d72590b8cede890bcf9816d1e6bd6f` at base and `847e8b175374b338f4cb3dae18337814abb419fb95aaeb73e636c8805ea2fec3` at the fix head. Require exactly the same seven removals and seven additions in both `packages` and `snapshots`. The root importer changes only the Turbo specifier and version. Keep the optional platform edges and their OS/CPU selectors; every retained record and other edge stays identical.
 
 | Remove | Add |
 |---|---|
@@ -5272,4 +5284,6 @@ The four deployed pairs are recorded in `apps/frontend/__tests__/journey-quality
 
 **Endpoints and supersession.** OPS-AGENTS-TRIM-001 and §6f.48 ended under §486. ARCH-GUARD-001 closed and §6f.49 expired under §487 at `26b9ef55`; ARCH-GUARD-001 effectivity receipt SHA-256 `e0ed8caf2bf24cab761b7c47bad80031e5bd3cc5e5c5fa08b8b87280f5a0d061`. SEC-DEPS-008 is effective and §6f.47 expired at `cc840901` under §490, reconciling §483's pending-effectivity wording. SEC-DEPS-008 receipt SHA-256 `454f276788d65eb2b5d82a43e30ffc2a864faaed0f5e878e5c66587dc42c551c`. The Founder's SEC-DEPS-009 decision supersedes §483's re-sync direction for #1117 and #1138 and §485's READY timing for #1138. #1117 was withdrawn and closed. Dependabot #1138 was closed unmerged on 7 Dec 2026 per Founder decision, without a re-sync. §483's separate #1109 disposition stands.
 
-**Maintenance and effectivity.** The completed briefs, §495, §491, spent §6f.50 and replaced summaries are preserved verbatim in the [relocation index](history/RELOCATION_INDEX.md). This Tier 2 closeout remains DRAFT/UNARMED at publication. Required hosted gates, independent current-head PASS, Wes same-head sign-off and separate Founder merge go precede the governed squash. The fresh detached fetched-main strict A-lite receipt under §479 closes only PLAN-INTENT-READ-001 item R1 and SEC-DEPS-009 and expires §495 activation. Both parents remain open. No nested successor or new research, participant or release authority follows. NO CROSS-LANE IMPACT.
+**Maintenance and effectivity.** The completed briefs, §495, §491, spent §6f.50 and replaced summaries are preserved verbatim in the [relocation index](history/RELOCATION_INDEX.md). This Tier 2 closeout remains DRAFT/UNARMED at publication. Required hosted gates, independent current-head PASS, Wes same-head sign-off and separate Founder merge go precede the governed squash. The fresh detached fetched-main strict A-lite receipt under §479 closes only PLAN-INTENT-READ-001 item R1 and SEC-DEPS-009. Both parents remain open. No nested successor or new research, participant or release authority follows. NO CROSS-LANE IMPACT.
+
+**§495 expiry.** This activation expires on fetched-main effectivity of the later PLAN-INTENT-READ-001 R1 closeout record.
