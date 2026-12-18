@@ -3554,3 +3554,57 @@ Coexistence is limited to existing §6f.30–§6f.33 work and unchanged V/E pare
 **Gates and stops.** As §492. Stop if a path leaves the allowlist, a historical pin changes without the test amendment, a fixed example rate renders on an own surface, a stored `fx_rate` is displayed or re-derived, E2E is not executed and clean, or the head changes after PASS or sign-off. Closeout follows in a later records PR. Expiry is on fetched-main effectivity of that closeout under §492. NO CROSS-LANE IMPACT.
 
 <!-- End of relocated HOME-DAILY-RATE-001 brief. -->
+
+
+<!-- Source: docs/ops/HEDGR_STATUS.md L1338 to L1358 @ ecdb12d3caebc1944d2adabce2ed8b73268965e8 -->
+
+<a id="sec-deps-009-retired-brief"></a>
+
+### SEC-DEPS-009: finite non-lane security fix (§491; §6f.50)
+
+**Activation and handoff.** The signed hedgr-dex[bot] records PR remains DRAFT/UNARMED. Require Tier 2, independent exact-head PASS from a trusted account, Wes same-head sign-off, required hosted checks and separate Founder merge go. The fix may start after the records PR's governed merge, fresh detached fetched-main strict A-lite effectivity receipt and separate §363 Implementer handoff. One lockfile PR at a time; no concurrent non-draft STATUS/RAP or manifest/lockfile PR and no same-file overlap. Stop for scope, occupancy, digest, graph, gate or provenance drift.
+
+**Scope and fix allowlist.** Dependabot alerts #91/#92: change root `devDependencies.turbo` from `^2.5.8` (resolved `2.5.8`) to the exact pin `"2.9.14"`. Only `package.json` and `pnpm-lock.yaml` may change.
+
+**Lock and finite graph.** Regenerate with Node 24.22.1 and pnpm 9.12.0 using `pnpm install --lockfile-only --no-frozen-lockfile` with scripts disabled. Record a fresh build recheck. Expected `pnpm-lock.yaml` SHA-256 is `f6eaea050585466c5a38f7a53e34402c57d72590b8cede890bcf9816d1e6bd6f` at base and `847e8b175374b338f4cb3dae18337814abb419fb95aaeb73e636c8805ea2fec3` at the fix head. Require exactly the same seven removals and seven additions in both `packages` and `snapshots`. The root importer changes only the Turbo specifier and version. Keep the optional platform edges and their OS/CPU selectors; every retained record and other edge stays identical.
+
+| Remove | Add |
+|---|---|
+| `turbo@2.5.8` | `turbo@2.9.14` |
+| `turbo-darwin-64@2.5.8` | `@turbo/darwin-64@2.9.14` |
+| `turbo-darwin-arm64@2.5.8` | `@turbo/darwin-arm64@2.9.14` |
+| `turbo-linux-64@2.5.8` | `@turbo/linux-64@2.9.14` |
+| `turbo-linux-arm64@2.5.8` | `@turbo/linux-arm64@2.9.14` |
+| `turbo-windows-64@2.5.8` | `@turbo/windows-64@2.9.14` |
+| `turbo-windows-arm64@2.5.8` | `@turbo/windows-arm64@2.9.14` |
+
+**Fix acceptance.** Use the pinned toolchain, frozen install, uncached full validate, build, production audit exit 0 and full audit with no critical or high findings and a baseline comparison. Include `npm audit signatures` output for an install of the exact lock. The seven new records must have no `preinstall`, `install` or `postinstall` scripts. Recheck advisories, deprecations, maintainers, attestations and install hooks for all seven at exact-head review and after merge. CI logs must show the platform binary resolved from the lock and no wrapper `Installation has succeeded` fallback. Require full executed exact-head hosted E2E including backend pytest, with no §443 skip. No audit suppression, threshold, workflow or test changes.
+
+**Fix publication and effectivity.** Use signed hedgr-dex[bot] Git Data API commits and publish READY/UNARMED. Keep the A-lite vector identical so hosted validation takes `UNCHANGED_FROM_BASE`; independently test evaluator acceptance and rejection under §7a condition 5. Require counted independent exact-head verifier PASS, Iris, Wes same-head sign-off, all required checks, separate Founder merge go and a head-matched squash. Repeat review on head movement. Fresh detached fetched-main strict proof with evaluator continuity establishes fix effectivity and expires §6f.50. Then record the fixed-not-dismissed main alert inventory and fold closeout into the next records PR. Roll back by governed revert of the two fix paths. NO CROSS-LANE IMPACT.
+
+
+<!-- Source: docs/ops/HEDGR_STATUS.md L2155 to L2175 @ ecdb12d3caebc1944d2adabce2ed8b73268965e8 -->
+
+<a id="plan-intent-read-001-r1-retired-brief"></a>
+
+### Nested Lane V: `PLAN-INTENT-READ-001` item R1 (§495)
+
+**Status.** Nested Lane V under open `CLASS-A-VAL-002`, after the HOME-DAILY-RATE-001 closeout (§493). Activation is pending §495 effectivity. This records PR is built by Dex. The runtime PR is built by Vera on a new branch from current main `ace5743f` or a later main whose `apps/frontend` bytes match, never on the old `vera/plan-intent-001` branch. Dex reviews and merges on the Founder's go after an exact-head PASS from an OWNER, MEMBER or COLLABORATOR comment. No §6f slot. Brief of record SHA-256 `adb15e96c6919e269694e51607d329ffe9ac1ed62650f94ebfba88e7468a1030` (24635 B). Test amendment `PLAN-INTENT-READ-001-TEST-AMENDMENT-001`.
+
+**Scope.** Own-simulation currency context only, ZMW only (R3 stands). When the reason is `reserve` ("Something unexpected") or `purchase` ("A planned purchase"), own simulation is shown, the display currency is ZMW, the rate is live, and a valid previous-visit daily rate is dated strictly earlier than today's, a shared purpose read appears as a separate line of ordinary text directly under the daily rate line. It is one sentence with no figure; "then" is the previous visit's daily rate, said in words. In the dialog, "What this means" gains a shared purpose first sentence, and when the two stored ZMW rates are exactly equal (no rounding), the paired sentence uses the approved same-rate text, keeping both dated labels. Both reasons get the same read. The read is derived from `useSimulationIntent()` at render, is not `aria-live`, and updates in place without moving focus if the choice changes from another tab while the dialog is open. Other surfaces stay unchanged (8 Nov R1 approval).
+
+**States unchanged.** Nothing chosen, Skip, no earlier visit, an earlier visit on the same rate date, stale, frozen research, unavailable, empty, pending, non-ZMW, Daniel and Sarah render byte-identical to main. The launcher's accessible name "Currency context" and description "What if the daily rate moved?" stay unchanged, and the read is not added to `aria-describedby`. The slider and its `aria-valuetext` stay unchanged, and moving the slider never changes the read.
+
+**Allowlist (runtime PR; recompute on current main before the first commit).** New: `lib/copy/purpose-currency-read-copy.ts`, `app/(app)/dashboard/PurposeCurrencyRead.tsx`, `__tests__/purpose-currency-read.test.tsx`, `tests-e2e/purpose-currency-read.spec.ts`. Modified runtime: `app/(app)/dashboard/page.tsx`, `app/(app)/dashboard/CurrencyInsight.tsx`. Modified tests only under `PLAN-INTENT-READ-001-TEST-AMENDMENT-001`: `__tests__/journey-quality-preservation.ts`, `__tests__/home-stability-claims.test.tsx`, `__tests__/journey-amount-preservation.ts`, `__tests__/live-rate-isolation.test.ts`. Must stay byte-identical: `PlanningReadCard.tsx`, `lib/state/**`, `lib/copy/plan-intent-copy.ts`, `lib/copy/reference-rate-copy.ts`, `lib/live-rate/**`, `app/api/live-rate/**`, `LiveRateRow.tsx`, `RateAttribution.tsx`, `RateLine.tsx`, `currency-insight.module.css`, `lib/engine/**`, deposit and withdraw, Daniel and Sarah homes, goldens. Excluded: `docs/**`, `scripts/**`, `.github/**`, manifests, lockfiles, config. All paths under `apps/frontend/` unless named. Any other path stops the work.
+
+**Approved strings (Founder, 15 Dec 2026 9:34 PM AWST; Sue).**
+- Glance, shared, rates differ: "This portion is shown at today's daily rate, compared with the daily rate at your last visit."
+- Glance, shared, same rate: "This portion is shown at today's daily rate, the same daily rate as at your last visit."
+- Dialog, first sentence, shared: "You chose a reason for this portion."
+- Dialog, paired text, same rate: "The same {USD} shows as {CODE now} at the {earlierDate} rate and at the {date} rate, because the two daily rates are the same." Both labels stay.
+- Dialog, paired text, rates differ: today's text, unchanged.
+No "protected savings", "preserved purchasing power" or "cheaper than banks". No purchase currency, coverage, fit, access or availability. "Not a live rate" exactly once per surface, counted without the trailing full stop.
+
+**TDD (§346).** The first runtime commit is the failing tests in `__tests__/purpose-currency-read.test.tsx` and `tests-e2e/purpose-currency-read.spec.ts`: the shared glance read under the daily rate line for both reasons; the dialog first sentence; the same-rate branch on exact equality; the rounding negative case where different stored rates display alike; the fences; slider isolation; and immediacy. A byte-identical guard covers every unchanged state. The verifier confirms the named tests exist, assert this brief, failed first and pass in hosted CI on the exact head.
+
+**Gates and stops.** As §495. The PR opens as a draft and its draft state is not changed by the Implementer. No merge without an exact-head trusted verifier PASS, Wes's same-head sign-off and the Founder's go; any new commit voids them. Stop if a path leaves the allowlist, a historical pin changes outside the test amendment, an unchanged state differs from main, a stored `fx_rate` is displayed or re-derived, E2E is not executed and clean, or the head changes after PASS or sign-off. Closeout follows in a later records PR. NO CROSS-LANE IMPACT.

@@ -1,6 +1,6 @@
 Status: Canonical hand-off file
 Purpose: Strategic continuity, merged implementation truth, and next-ticket authority for Cursor execution
-Last updated: 2026-12-14
+Last updated: 2026-12-18
 
 **Current authority:** Start at [§7 / §7a](#7-current-sequence-and-active-status). Historical records preserve decisions and evidence; they do not supply current sequencing or occupancy. Repo precedence, accepted ADRs, active doctrine and AGENTS remain controlling. Fork 1 delivery/effect is recorded in §292; bounded, inactive Fork 2 implementation authority is recorded in §293.
 
@@ -1290,17 +1290,12 @@ CLASS-A-VAL-002 and SE-REASON-001 remain open with no exit verdict or active nes
 
 **Scope and endpoint (§485).** Following the verified TRIM endpoint in §486, this finite non-lane exception takes effect only on independently verified PR A merge and fresh detached fetched-main strict RAP proof. The separate §363 Implementer handoff covers only the four-path PR B in §7a. Implementation permission is consumed by the PR B merge. §6f.49 expires at the governed PR C closeout fresh detached fetched-main strict RAP receipt under §487. Serialise source records with research priority. Preserve all existing lane and release controls. No continuing support or successor follows. NO CROSS-LANE IMPACT.
 
-### 6f.50 Finite non-lane security exception (`SEC-DEPS-009`)
-
-**Scope and endpoint (§491).** After the verified §486 and §487 endpoints, this finite exception takes effect only on independently verified activation-record merge and fresh detached fetched-main strict RAP proof. It covers one separate, two-path fix under §7a. Serialise records on main with research priority and allow one lockfile PR at a time. §6f.50 expires on the fix PR's fetched-main effectivity. Governed revert of the two fix paths is the rollback. Fold closeout into the next records PR. No continuing support, successor or permission transfer follows. NO CROSS-LANE IMPACT.
-
 ## 7. Current sequence and active status
 
 | Item | State | Controlling source (this file unless named) | Live brief |
 |---|---|---|---|
 | OPS-AGENTS-TRIM-001 | Closed; §6f.48 expired on strict receipt and PASS | §486; §6f.48 | History, §484 |
-| ARCH-GUARD-001 | Closed at 26b9ef55; §6f.49 expired | §487; §491 | History, ARCH-GUARD-001 |
-| SEC-DEPS-009 | Finite fix pending §491 activation effectivity | §491; §6f.50 | §7a, SEC-DEPS-009 |
+| ARCH-GUARD-001 | Closed at 26b9ef55; §6f.49 expired | §487 | History, ARCH-GUARD-001 |
 | OPS-RAP-BIND-001 | Closed at b51a4bd3; §6f.46 EXPIRED | §479 effectivity receipt; §483 | §7a, A-lite controls |
 | SEC-DEPS-007; SEC-DEPS-006; SEC-DEPS-003 Vitest / parent | Closed at 33400136/b95bd339/facdcaa0; §6f.45/§6f.44/§6f.43 expired | §477; §475; §473; §6f.46 | §7a, endpoint |
 | SEC-DEPS-003 sharp slice | Delivered; §468 source/separate rebind/RAP closeout gates only | §468; §6f.42 | §7a, endpoint |
@@ -1313,7 +1308,7 @@ CLASS-A-VAL-002 and SE-REASON-001 remain open with no exit verdict or active nes
 | CI-EFF-001 | Finite CI support; runtime merge awaits §443 source/rebind/RAP gates | §6f.31; §442; §443 | §7a, CI support |
 | OPS-GOV-STATUS-RESTRUCTURE-001 | §441 closeout gates; no successor | §6f.30; §441 | History; current §438/§439 |
 | SEC-DEPS-002; SEC-DEPS-004 | Closed under effective §447/§448; §6f.27/§6f.34 expired | Source/rebind/fetched-main RAP at d8e2ac37 | History; §447/§448 |
-| CLASS-A-VAL-002; SE-REASON-001 | Open parents; nested V: PLAN-INTENT-READ-001 R1, pending §495 effectivity | §6f.21-§6f.22; §288; §290; §481; §495 | §7a, V/E |
+| CLASS-A-VAL-002; SE-REASON-001 | Open parents; no nested successor | §6f.21-§6f.22; §288; §290; §481; §496 | §7a, V/E |
 | Research route / authorised pool | §437 release only for named route/pool; exclusive Founder custody; SME held | §410; §437; §438 D1; §7a continuing statement | §7a |
 | Lane G; other lanes; Green | Deferred / no activation; no active delegation | §285; §217; §7a | §7a, G |
 | Frozen/public surfaces; retained direction | No activation | §7a; §212; §278; §286; §290 | §7a |
@@ -1324,8 +1319,8 @@ Current active ticket status:
 
 - **Lane V:** `CLASS-A-VAL-002` — controlling scope and holds: §7a Lane V; §437.
 - **Lane E:** `SE-REASON-001` — controlling scope and holds: §7a Lane E; §288 / §290.
-- EXAMPLE-DATE-YEAR-001 closed (§494).
-- **Sequencing posture:** RESEARCH-RELEASE-001 closes only through §437 source/rebind/fetched-main RAP gates. §410 D3/D4/D7 lifts research-unreleased/participant-paused holds only for the named route and authorised pool; invitation/pause/withdrawal custody stays exclusively Founder-owned, SME held. CLASS-A-VAL-002 and SE-REASON-001 stay open, no exit verdict; E has no nested ticket, G deferred. §431 bounded VoiceOver PASS remains; actual TalkBack/fractional-ZMW speech INCOMPLETE, never PASS. §438 D1 requires both closed before the next research pass, superseding the research-only non-blocking treatment for that pass only and activating no testing. §409/navigation limits remain. Post-invite fixes stay checksum-only, unactivated and not pre-staged; other QoL/§387 items queued only. Closed/expired security endpoints are in the table. OPS-RAP-BIND-001 closed at b51a4bd3; §6f.46 EXPIRED (§479 receipt, §483). Order: SEC-DEPS-008 effective; #1109 merged; TRIM expired before ARCH-GUARD-001; SEC-DEPS-009 follows §6f.49 expiry, gated by §491 effectivity. REPLIT spec-v0 hygiene stays queued. MERGE-TIERS-ACT-001 PR B build: §471, Tier 1 OFF. Queue, unactivated: ZOD-CVE-001 follow-ups (ZOD-CVE-FLASK-001 deferred, hash-lock pins, split backend-test job without statuses: write; pre-existing condition, no new privilege); env-name drift; Q2 hosted RAP-check step. OPS-RAP-BATCH-001 is closed under effective §467; §6f.41 expired. No permission transfers. CI-EFF-001 keeps §6f.31/§442 activation and §443 runtime prerequisites; docs-only requires classifier on main; otherwise full exact-head hosted E2E. IDENTITY-001 Step 0 keeps §6f.32/§444 gates and separate A/B/C/deferred-D PRs; Step 2 keeps §6f.33/§445 gates. D waits for the CI-EFF scanner switch; Step 0 stays open through D and closeout. Code-owner review stays OFF; only Founder enables after D3/scanner switch/PR-D and both cutover dry-runs pass. No concurrent open validate.yml PRs or same-file/lockfile work; source records serialise with research priority. OPS-GOV-STATUS-RESTRUCTURE-001 retains only §441 closeout gates and §6f.30 expiry; no continuing support/successor. §479 is effective at b51a4bd3: A-lite replaces §364(A)/§467 standalone rebinds prospectively; §464 carry remains unclaimed. KPI <10% window: 25 Nov 22:54 AWST to ~9 Dec, still running; result pending. Fork 2 stays inactive. §438 D1/D2 and §439 provenance correction stay current; completed material: history/RELOCATION_INDEX.md. BRIDGE-MCP-001 is closed/retired under §438 D2. observability.md:30 dev:docker remains an unauthorised follow-up. No permission inheritance, parent closure, Lane E/G activation, broader participant exposure or financial capability. NO CROSS-LANE IMPACT.
+- EXAMPLE-DATE-YEAR-001 closed (§494). PLAN-INTENT-READ-001 R1 and SEC-DEPS-009 closeout under §496.
+- **Sequencing posture:** RESEARCH-RELEASE-001 closes only through §437 source/rebind/fetched-main RAP gates. §410 D3/D4/D7 lifts research-unreleased/participant-paused holds only for the named route and authorised pool; invitation/pause/withdrawal custody stays exclusively Founder-owned, SME held. CLASS-A-VAL-002 and SE-REASON-001 stay open, no exit verdict; E has no nested ticket, G deferred. §431 bounded VoiceOver PASS remains; actual TalkBack/fractional-ZMW speech INCOMPLETE, never PASS. §438 D1 requires both closed before the next research pass, superseding the research-only non-blocking treatment for that pass only and activating no testing. §409/navigation limits remain. Post-invite fixes stay checksum-only, unactivated and not pre-staged; other QoL/§387 items queued only. Closed/expired security endpoints are in the table. OPS-RAP-BIND-001 closed at b51a4bd3; §6f.46 EXPIRED (§479 receipt, §483). Order: SEC-DEPS-008 effective; #1109 merged; TRIM expired before ARCH-GUARD-001; REPLIT spec-v0 hygiene stays queued. MERGE-TIERS-ACT-001 PR B build: §471, Tier 1 OFF. Queue, unactivated: ZOD-CVE-001 follow-ups (ZOD-CVE-FLASK-001 deferred, hash-lock pins, split backend-test job without statuses: write; pre-existing condition, no new privilege); env-name drift; Q2 hosted RAP-check step. OPS-RAP-BATCH-001 is closed under effective §467; §6f.41 expired. No permission transfers. CI-EFF-001 keeps §6f.31/§442 activation and §443 runtime prerequisites; docs-only requires classifier on main; otherwise full exact-head hosted E2E. IDENTITY-001 Step 0 keeps §6f.32/§444 gates and separate A/B/C/deferred-D PRs; Step 2 keeps §6f.33/§445 gates. D waits for the CI-EFF scanner switch; Step 0 stays open through D and closeout. Code-owner review stays OFF; only Founder enables after D3/scanner switch/PR-D and both cutover dry-runs pass. No concurrent open validate.yml PRs or same-file/lockfile work; source records serialise with research priority. OPS-GOV-STATUS-RESTRUCTURE-001 retains only §441 closeout gates and §6f.30 expiry; no continuing support/successor. §479 is effective at b51a4bd3: A-lite replaces §364(A)/§467 standalone rebinds prospectively; §464 carry remains unclaimed. KPI <10% window: 25 Nov 22:54 AWST to ~9 Dec, still running; result pending. Fork 2 stays inactive. §438 D1/D2 and §439 provenance correction stay current; completed material: history/RELOCATION_INDEX.md. BRIDGE-MCP-001 is closed/retired under §438 D2. observability.md:30 dev:docker remains an unauthorised follow-up. No permission inheritance, parent closure, Lane E/G activation, broader participant exposure or financial capability. NO CROSS-LANE IMPACT.
 
 **Fork 2 implementation boundary:** §293 and the live §7a brief separately authorise one finite mechanical-provenance implementation exercise after source-first permanent-main merge and the current separate verified RAP rebind. This is governance/tooling work, not product/research occupancy. Fork 2 operating behaviour remains **INACTIVE**; the existing RAP procedure controls until implementation, verification and an explicit later repo-native activation. Fork 3 remains inactive.
 
@@ -1333,29 +1328,7 @@ Gating `evidence-pack` on `source:agent` under CI-EFF-001 is a stop condition fo
 
 ---
 
-## 7a. Execution tickets: SEC-DEPS-009 finite fix pending §491 effectivity; ARCH-GUARD-001 closed under §487; §6f.49 expired; OPS-AGENTS-TRIM-001 closed under §486; SEC-DEPS-008 closed under §490/§6f.47; OPS-RAP-BIND-001 closed at b51a4bd3, §6f.46 expired; SEC-DEPS-007 closed at 33400136 under §477; SEC-DEPS-006 closed under effective §475 at b95bd339; SEC-DEPS-003 Vitest/parent closed under §473; SEC-DEPS-003 sharp closeout under §468/§6f.42; OPS-RAP-BATCH-001 closed under §467; ZOD-CVE-CI-001 closed under §460; DOCS-DRIFT-001 closed under §458; SEC-TEST-001 closed under §456; SEC-DEPS-003 slice 1 closed under §454; SEC-DEPS-003 parent closed at facdcaa0; ZOD-CVE-001 closed under §452; SEC-DEPS-005 closed under §450; SEC-DEPS-004 closed under §448; IDENTITY-001 Steps 0 and 2 finite repository support; CI-EFF-001 finite CI support; V/E parents open; PLAN-INTENT-001 and VIS-SCALE-001 closed under §488/§489; JOURNEY-REVIEW-001 closed under §481; RESEARCH-RELEASE-001 closeout under §437; SEC-DEPS-002 closed under §447; OPS-GOV-STATUS-RESTRUCTURE-001 closeout under §441; SEC-NODE-001 closed under §436; Lane G deferred (Controlled Parallelism v22)
-
-### SEC-DEPS-009: finite non-lane security fix (§491; §6f.50)
-
-**Activation and handoff.** The signed hedgr-dex[bot] records PR remains DRAFT/UNARMED. Require Tier 2, independent exact-head PASS from a trusted account, Wes same-head sign-off, required hosted checks and separate Founder merge go. The fix may start after the records PR's governed merge, fresh detached fetched-main strict A-lite effectivity receipt and separate §363 Implementer handoff. One lockfile PR at a time; no concurrent non-draft STATUS/RAP or manifest/lockfile PR and no same-file overlap. Stop for scope, occupancy, digest, graph, gate or provenance drift.
-
-**Scope and fix allowlist.** Dependabot alerts #91/#92: change root `devDependencies.turbo` from `^2.5.8` (resolved `2.5.8`) to the exact pin `"2.9.14"`. Only `package.json` and `pnpm-lock.yaml` may change.
-
-**Lock and finite graph.** Regenerate with Node 24.22.1 and pnpm 9.12.0 using `pnpm install --lockfile-only --no-frozen-lockfile` with scripts disabled. Record a fresh build recheck. Expected `pnpm-lock.yaml` SHA-256 is `f6eaea050585466c5a38f7a53e34402c57d72590b8cede890bcf9816d1e6bd6f` at base and `847e8b175374b338f4cb3dae18337814abb419fb95aaeb73e636c8805ea2fec3` at the fix head. Require exactly the same seven removals and seven additions in both `packages` and `snapshots`. The root importer changes only the Turbo specifier and version. Keep the optional platform edges and their OS/CPU selectors; every retained record and other edge stays identical.
-
-| Remove | Add |
-|---|---|
-| `turbo@2.5.8` | `turbo@2.9.14` |
-| `turbo-darwin-64@2.5.8` | `@turbo/darwin-64@2.9.14` |
-| `turbo-darwin-arm64@2.5.8` | `@turbo/darwin-arm64@2.9.14` |
-| `turbo-linux-64@2.5.8` | `@turbo/linux-64@2.9.14` |
-| `turbo-linux-arm64@2.5.8` | `@turbo/linux-arm64@2.9.14` |
-| `turbo-windows-64@2.5.8` | `@turbo/windows-64@2.9.14` |
-| `turbo-windows-arm64@2.5.8` | `@turbo/windows-arm64@2.9.14` |
-
-**Fix acceptance.** Use the pinned toolchain, frozen install, uncached full validate, build, production audit exit 0 and full audit with no critical or high findings and a baseline comparison. Include `npm audit signatures` output for an install of the exact lock. The seven new records must have no `preinstall`, `install` or `postinstall` scripts. Recheck advisories, deprecations, maintainers, attestations and install hooks for all seven at exact-head review and after merge. CI logs must show the platform binary resolved from the lock and no wrapper `Installation has succeeded` fallback. Require full executed exact-head hosted E2E including backend pytest, with no §443 skip. No audit suppression, threshold, workflow or test changes.
-
-**Fix publication and effectivity.** Use signed hedgr-dex[bot] Git Data API commits and publish READY/UNARMED. Keep the A-lite vector identical so hosted validation takes `UNCHANGED_FROM_BASE`; independently test evaluator acceptance and rejection under §7a condition 5. Require counted independent exact-head verifier PASS, Iris, Wes same-head sign-off, all required checks, separate Founder merge go and a head-matched squash. Repeat review on head movement. Fresh detached fetched-main strict proof with evaluator continuity establishes fix effectivity and expires §6f.50. Then record the fixed-not-dismissed main alert inventory and fold closeout into the next records PR. Roll back by governed revert of the two fix paths. NO CROSS-LANE IMPACT.
+## 7a. Execution tickets: ARCH-GUARD-001 closed under §487; §6f.49 expired; OPS-AGENTS-TRIM-001 closed under §486; SEC-DEPS-008 closed under §490/§6f.47; OPS-RAP-BIND-001 closed at b51a4bd3, §6f.46 expired; SEC-DEPS-007 closed at 33400136 under §477; SEC-DEPS-006 closed under effective §475 at b95bd339; SEC-DEPS-003 Vitest/parent closed under §473; SEC-DEPS-003 sharp closeout under §468/§6f.42; OPS-RAP-BATCH-001 closed under §467; ZOD-CVE-CI-001 closed under §460; DOCS-DRIFT-001 closed under §458; SEC-TEST-001 closed under §456; SEC-DEPS-003 slice 1 closed under §454; SEC-DEPS-003 parent closed at facdcaa0; ZOD-CVE-001 closed under §452; SEC-DEPS-005 closed under §450; SEC-DEPS-004 closed under §448; IDENTITY-001 Steps 0 and 2 finite repository support; CI-EFF-001 finite CI support; V/E parents open; PLAN-INTENT-001 and VIS-SCALE-001 closed under §488/§489; JOURNEY-REVIEW-001 closed under §481; RESEARCH-RELEASE-001 closeout under §437; SEC-DEPS-002 closed under §447; OPS-GOV-STATUS-RESTRUCTURE-001 closeout under §441; SEC-NODE-001 closed under §436; Lane G deferred (Controlled Parallelism v22)
 
 ### OPS-RAP-BIND-001 — closeout gates and continuing A-lite controls (§479; §478; §6f.46)
 
@@ -2152,31 +2125,9 @@ This verified delivery consumes only the finite balance-copy amendment. Source-f
 
 **EXAMPLE-DATE-YEAR-001.** Closed under §494.
 
-### Nested Lane V: `PLAN-INTENT-READ-001` item R1 (§495)
-
-**Status.** Nested Lane V under open `CLASS-A-VAL-002`, after the HOME-DAILY-RATE-001 closeout (§493). Activation is pending §495 effectivity. This records PR is built by Dex. The runtime PR is built by Vera on a new branch from current main `ace5743f` or a later main whose `apps/frontend` bytes match, never on the old `vera/plan-intent-001` branch. Dex reviews and merges on the Founder's go after an exact-head PASS from an OWNER, MEMBER or COLLABORATOR comment. No §6f slot. Brief of record SHA-256 `adb15e96c6919e269694e51607d329ffe9ac1ed62650f94ebfba88e7468a1030` (24635 B). Test amendment `PLAN-INTENT-READ-001-TEST-AMENDMENT-001`.
-
-**Scope.** Own-simulation currency context only, ZMW only (R3 stands). When the reason is `reserve` ("Something unexpected") or `purchase` ("A planned purchase"), own simulation is shown, the display currency is ZMW, the rate is live, and a valid previous-visit daily rate is dated strictly earlier than today's, a shared purpose read appears as a separate line of ordinary text directly under the daily rate line. It is one sentence with no figure; "then" is the previous visit's daily rate, said in words. In the dialog, "What this means" gains a shared purpose first sentence, and when the two stored ZMW rates are exactly equal (no rounding), the paired sentence uses the approved same-rate text, keeping both dated labels. Both reasons get the same read. The read is derived from `useSimulationIntent()` at render, is not `aria-live`, and updates in place without moving focus if the choice changes from another tab while the dialog is open. Other surfaces stay unchanged (8 Nov R1 approval).
-
-**States unchanged.** Nothing chosen, Skip, no earlier visit, an earlier visit on the same rate date, stale, frozen research, unavailable, empty, pending, non-ZMW, Daniel and Sarah render byte-identical to main. The launcher's accessible name "Currency context" and description "What if the daily rate moved?" stay unchanged, and the read is not added to `aria-describedby`. The slider and its `aria-valuetext` stay unchanged, and moving the slider never changes the read.
-
-**Allowlist (runtime PR; recompute on current main before the first commit).** New: `lib/copy/purpose-currency-read-copy.ts`, `app/(app)/dashboard/PurposeCurrencyRead.tsx`, `__tests__/purpose-currency-read.test.tsx`, `tests-e2e/purpose-currency-read.spec.ts`. Modified runtime: `app/(app)/dashboard/page.tsx`, `app/(app)/dashboard/CurrencyInsight.tsx`. Modified tests only under `PLAN-INTENT-READ-001-TEST-AMENDMENT-001`: `__tests__/journey-quality-preservation.ts`, `__tests__/home-stability-claims.test.tsx`, `__tests__/journey-amount-preservation.ts`, `__tests__/live-rate-isolation.test.ts`. Must stay byte-identical: `PlanningReadCard.tsx`, `lib/state/**`, `lib/copy/plan-intent-copy.ts`, `lib/copy/reference-rate-copy.ts`, `lib/live-rate/**`, `app/api/live-rate/**`, `LiveRateRow.tsx`, `RateAttribution.tsx`, `RateLine.tsx`, `currency-insight.module.css`, `lib/engine/**`, deposit and withdraw, Daniel and Sarah homes, goldens. Excluded: `docs/**`, `scripts/**`, `.github/**`, manifests, lockfiles, config. All paths under `apps/frontend/` unless named. Any other path stops the work.
-
-**Approved strings (Founder, 15 Dec 2026 9:34 PM AWST; Sue).**
-- Glance, shared, rates differ: "This portion is shown at today's daily rate, compared with the daily rate at your last visit."
-- Glance, shared, same rate: "This portion is shown at today's daily rate, the same daily rate as at your last visit."
-- Dialog, first sentence, shared: "You chose a reason for this portion."
-- Dialog, paired text, same rate: "The same {USD} shows as {CODE now} at the {earlierDate} rate and at the {date} rate, because the two daily rates are the same." Both labels stay.
-- Dialog, paired text, rates differ: today's text, unchanged.
-No "protected savings", "preserved purchasing power" or "cheaper than banks". No purchase currency, coverage, fit, access or availability. "Not a live rate" exactly once per surface, counted without the trailing full stop.
-
-**TDD (§346).** The first runtime commit is the failing tests in `__tests__/purpose-currency-read.test.tsx` and `tests-e2e/purpose-currency-read.spec.ts`: the shared glance read under the daily rate line for both reasons; the dialog first sentence; the same-rate branch on exact equality; the rounding negative case where different stored rates display alike; the fences; slider isolation; and immediacy. A byte-identical guard covers every unchanged state. The verifier confirms the named tests exist, assert this brief, failed first and pass in hosted CI on the exact head.
-
-**Gates and stops.** As §495. The PR opens as a draft and its draft state is not changed by the Implementer. No merge without an exact-head trusted verifier PASS, Wes's same-head sign-off and the Founder's go; any new commit voids them. Stop if a path leaves the allowlist, a historical pin changes outside the test amendment, an unchanged state differs from main, a stored `fx_rate` is displayed or re-derived, E2E is not executed and clean, or the head changes after PASS or sign-off. Closeout follows in a later records PR. NO CROSS-LANE IMPACT.
-
 ### Lane V — `CLASS-A-VAL-002`
 
-**Current status:** Open parent; the §365 nested `CLASS-A-VAL-002-HOME-EXAMPLE-DASHBOARD-001` is technically closed under §366 on source closeout merge and final separate verified permanent-main RAP rebind. PLAN-INTENT-001 and VIS-SCALE-001 are delivered and close under §488/§489; JOURNEY-REVIEW-001 is closed under §481. HOME-DAILY-RATE-001 is closed under §493. PLAN-INTENT-READ-001 R1 is the nested Lane V ticket pending §495 effectivity. The §298 corrected-preflight RETAIN and closeout remain completed history. The weekend ticket is deferred with its outstanding duties intact. The original objective/question and parent controls below are retained; §285 supplies the current reversible working audience hypothesis without new scope, intake, exposure or release authority. Old cohort wording does not restart deferred research or displace the §285 disposition.
+**Current status:** Open parent; the §365 nested `CLASS-A-VAL-002-HOME-EXAMPLE-DASHBOARD-001` is technically closed under §366 on source closeout merge and final separate verified permanent-main RAP rebind. PLAN-INTENT-001 and VIS-SCALE-001 are delivered and close under §488/§489; JOURNEY-REVIEW-001 is closed under §481. HOME-DAILY-RATE-001 is closed under §493. PLAN-INTENT-READ-001 R1 is delivered and closes under §496. The §298 corrected-preflight RETAIN and closeout remain completed history. The weekend ticket is deferred with its outstanding duties intact. The original objective/question and parent controls below are retained; §285 supplies the current reversible working audience hypothesis without new scope, intake, exposure or release authority. Old cohort wording does not restart deferred research or displace the §285 disposition.
 
 **Objective:** Create a coherent, visibly synthetic, end-to-end customer journey through Dashboard → Deposit → Withdraw → Activity plus the shared trust and navigation shell so target cross-border freelancers can understand Hedgr’s core stability proposition without inferring that real funds moved, and so the protocol-complete retest can also observe whether participants form the intended product mental model (financial-position interpretation / stability before action).
 
@@ -4875,14 +4826,6 @@ Hedgr-copilot #1117 was withdrawn and remains closed unmerged. Hedgr-copilot #11
 
 **Delivery and endpoint.** #1156 squashed at `cc84090170c22cc23b1893b3dd60caaab1c07249` from independently verified head `4e728ae721ff6a21e40a737a235630e2c341737b`, after three FAIL verdicts on `dfea977791288a87ad6cb5a0705eb168c0d5629e`. Its [hosted E2E](https://github.com/mhibajene/hedgr-copilot/actions/runs/46834489921) executed 63 backend and 441 Playwright tests. The fresh detached fetched-main strict receipt and completed fixed-not-dismissed alert inventory made §483 effective and expired §6f.47 at 17:03:02 AWST on 2 Dec 2026. SEC-DEPS-008 effectivity receipt SHA-256 `454f276788d65eb2b5d82a43e30ffc2a864faaed0f5e878e5c66587dc42c551c`. Record closure in this governed records PR, with effectivity on its own fresh detached fetched-main strict RAP receipt. The §485 prospective direction for SEC-DEPS-009 continues. No lockfile authority, continuing support or successor follows from this closeout. NO CROSS-LANE IMPACT.
 
-## 491. Founder activation record (`SEC-DEPS-009`, 2026-12-07)
-
-**Decision.** The Founder authorises a source-first SEC-DEPS-009 replacement with the exact two-path fix and seven-for-seven graph in §7a. Dex builds the separate activation records PR and later fix as signed hedgr-dex[bot]. Scope SHA-256 `fefef0a5e3006f096dc9661df3d05a802378cd96a2e810b6fdb0f0a5b1bb5f5b`; Founder go receipt SHA-256 `a437dfdfbee36916431edd8a994ee85467796c80314406d21c6dd777613bbada`; allocation and closure decision receipt SHA-256 `7d31477280a6302524d43d0187b478f8dd081f5c019f6fa30255def9b6c72c9e`. Wes pre-activation ruling SHA-256 `53238578841c53ba58555012a519c46f817d3eb3228c253d38dcebe11a2ebf6f`. Candidate recheck SHA-256 `c50290194f37ffa3e8c22d35ffb17c3f22102b38326bca182a9390d9e123a5ed`. Tier 2 under §470; Tier 1 remains OFF.
-
-**Endpoints and supersession.** OPS-AGENTS-TRIM-001 and §6f.48 ended under §486. ARCH-GUARD-001 closed and §6f.49 expired under §487 at `26b9ef55`; ARCH-GUARD-001 effectivity receipt SHA-256 `e0ed8caf2bf24cab761b7c47bad80031e5bd3cc5e5c5fa08b8b87280f5a0d061`. SEC-DEPS-008 is effective and §6f.47 expired at `cc840901` under §490, reconciling §483's pending-effectivity wording. SEC-DEPS-008 receipt SHA-256 `454f276788d65eb2b5d82a43e30ffc2a864faaed0f5e878e5c66587dc42c551c`. The Founder's SEC-DEPS-009 decision supersedes §483's re-sync direction for #1117 and #1138 and §485's READY timing for #1138. #1117 was withdrawn and closed. Dependabot #1138 was closed unmerged on 7 Dec 2026 per Founder decision, without a re-sync. §483's separate #1109 disposition stands.
-
-**Records PR and activation gate.** Only `docs/ops/HEDGR_STATUS.md` and `docs/ops/bridge/repo-authority-projection.json` may change. Commit STATUS alone as S, demonstrate stale-RAP RED on S, generate twice byte-identically from explicit S, and commit the RAP alone afterward. Require strict local bytes and hosted A-lite validation, the applicable exact-head hosted E2E disposition, independent current-head PASS, Wes same-head sign-off and separate Founder merge go. Publish and retain DRAFT/UNARMED. §6f.50 takes effect on governed records merge and fresh detached fetched-main strict A-lite proof. Under §363, record activation effectivity before the separate fix handoff. Close only through the §7a fix gates and subsequent closeout record. NO CROSS-LANE IMPACT.
-
 ## 493. Technical closeout (`HOME-DAILY-RATE-001`, 2026-12-14)
 
 **Delivery.** Records PR [#1165](https://github.com/mhibajene/hedgr-copilot/pull/1165) supplied §492 at `3a3a9167af981a9496f190ff3dfe6140857b9823`. Runtime [#1166](https://github.com/mhibajene/hedgr-copilot/pull/1166) squashed at `5d03f1bb7df105f53e597ce1fbb82b782d964262` from reviewed head `fd26a244ebf50f9b96ac5f9cebeaa300002ea253`, with the [counted PASS](https://github.com/mhibajene/hedgr-copilot/pull/1166#issuecomment-7643773400) and [executed hosted E2E](https://github.com/mhibajene/hedgr-copilot/actions/runs/48916704179) (63 backend and 484 Playwright tests). Rounds 1 to 4, 6 and 8 returned FAIL, rounds 5 and 7 returned PASS superseded by later heads, and round 9 returned the final PASS. Wes same-head sign-off recorded. The Founder disposed all four Iris shadow STOPs. The structured exact-head admission limitation left `hedgr/verifier-iris` unset.
@@ -5262,53 +5205,36 @@ HOME-DAILY-RATE-001 Founder direction receipts SHA-256 `fd63c654dd4e0ab9ad9c0893
 
 **Delivery and endpoint.** [#1168](https://github.com/mhibajene/hedgr-copilot/pull/1168) squashed at `4837eb2cde14da4c6cb3d9fc6fe76a3e161bb250` from reviewed head `8f0b52166366c222472d3bb4438cc7cd0067c7b8`, with the [counted PASS](https://github.com/mhibajene/hedgr-copilot/pull/1168#issuecomment-7670349442) and [executed hosted E2E](https://github.com/mhibajene/hedgr-copilot/actions/runs/49092518738). The fix pinned the clocks of 13 Home unit tests to the fixture year and added 2027 guard tests. The §391 year rule and V16 remain unchanged. Close the ticket on this governed records merge and its fresh detached fetched-main strict RAP receipt. NO CROSS-LANE IMPACT.
 
-## 495. Founder activation record (`PLAN-INTENT-READ-001` R1, 2026-12-15)
+## 496. Combined closeout (PLAN-INTENT-READ-001 item R1 and SEC-DEPS-009, 2026-12-18)
 
-**Decision.** PLAN-INTENT-READ-001 item R1 activates as the sole nested Lane V ticket under open `CLASS-A-VAL-002`, after the HOME-DAILY-RATE-001 closeout (§493). It takes no §6f exception slot, following §492. This activation record lands in its own docs-only records PR, built by Dex. The ticket is delivered by one runtime PR, built by Vera on a new branch from current main, never on the old `vera/plan-intent-001` branch. Dex reviews that runtime PR and merges it on the Founder's go after an exact-head PASS. The PASS the gate counts must come from an OWNER, MEMBER or COLLABORATOR comment, not from the Dex bot. This record authorises no build, branch, runtime PR, test change outside the amendment below, or merge. The runtime PR needs its own Founder build go and a separate approval of the implementation resource. Scope, allowlist, approved strings and gates are in §7a. Wes sign-off required. NO CROSS-LANE IMPACT.
+**R1 delivery and effectivity.** Records PR [#1170](https://github.com/mhibajene/hedgr-copilot/pull/1170) established §495 at squash `6efc2f48aba48382a8587743724764af1ed23fc1`. Runtime [#1171](https://github.com/mhibajene/hedgr-copilot/pull/1171) squashed at `ecdb12d3caebc1944d2adabce2ed8b73268965e8` from reviewed head `7269710194faef7b025bc99eb34090e580a81411` with the same tree. Counted verifier round 1 recorded FAIL at `6f05148444d9bed7e4be9df0b46401c2f8e4f397` because the CurrencyInsight hook was outside the four allowed pairs. Counted round 2 recorded PASS at `72697101` with [executed E2E run 50069384978](https://github.com/mhibajene/hedgr-copilot/actions/runs/50069384978), 63 backend tests and 489 Playwright tests. Fresh detached fetched-main effectivity was checked on Node 20.19.5 and returned `STANDALONE_BYTES_VERIFIED` for source `79e982e6`.
 
-**Records PR and activation gate.** Only `docs/ops/HEDGR_STATUS.md` and `docs/ops/bridge/repo-authority-projection.json` may change. Commit STATUS alone as S, demonstrate stale-RAP RED on S, generate twice byte-identically from explicit S, and commit the RAP alone afterward. Require strict local bytes and hosted A-lite validation, the applicable exact-head hosted E2E disposition under CI-EFF-001, independent exact-head PASS from a trusted account, Wes same-head sign-off and separate Founder merge go. Publish and retain DRAFT/UNARMED. This activation takes effect only on governed records merge and a fresh detached fetched-main strict A-lite receipt. Record that effectivity before the separate Founder runtime build go.
+**R1 review record.** Wes same-head sign-off on the PLAN-INTENT-READ-001 ticket, body SHA-256 `b50e981bd3059334f50b22cf7e109663b792adcd9692d05c9e376ada637e7bd5`. Verbatim findings follow.
 
-**Expiry.** This activation expires on fetched-main effectivity of the later PLAN-INTENT-READ-001 R1 closeout record. The Founder chose this expiry on 15 Dec 2026 at 9:40 PM AWST.
+- Low 2: Dex's request says "the Founder's Option 1 fix", but I found no Founder own-words comment choosing Option 1 on the ticket or the PR. I treat that wording as an unconfirmed relay. The fix itself stays inside the §495 allowlist and keeps the approved strings, so it does not need separate scope authority.
+- Low 3: no Iris shadow result for #1171 is on the ticket yet. Dex says the Founder is posting an Iris request for this head. `hedgr/verifier-policy` fails for missing Iris metadata.
+- Low 4: the 16 unchanged-state DOM hashes, RED-first failure and the S18 hash are verifier and implementer claims that I did not re-run.
+- Info: the PR has no `tier:2` label.
 
-**Basis.** Founder-approved brief of record (by digest, 15 Dec 2026 9:40 PM AWST) SHA-256 `adb15e96c6919e269694e51607d329ffe9ac1ed62650f94ebfba88e7468a1030` (24635 B), with Kip's experience input and Sue's strings folded in. The Founder decisions were recorded on [ops ticket: PLAN-INTENT-READ-001] by an ops-barry post on 15 Dec 2026 at 9:35 PM AWST, on the Founder's go.
+**Separate R1 receipts.** The Founder chose Option 1 in chat on 17 Dec 2026 at 21:31 AWST. PLAN-INTENT-READ-001 Founder chat receipt SHA-256 `ff0a12080c3943b51c8b0ed33ddbc4bd7fe8e0a3413371869d750cba443ff73c`. Iris issued a readiness STOP with no shadow verdict.
 
-**Founder own words (card answers in Barry's chat, 15 Dec 2026).**
-
-8:41 PM AWST:
-
-> Approve R1 for Vera, built fresh from main. Barry drafts the brief with Kip and Sue inputs.
-
-9:32 PM AWST:
-
-> One shared read for both reasons
-
-> No new figure in the glance sentence
-
-> Add the purpose first sentence to the dialog
-
-> Yes, add a same-rate string from Sue
-
-9:34 PM AWST:
-
-> I approve Sue's four R1 strings as written
-
-> Post the [ops ticket: PLAN-INTENT-READ-001] record as ops-barry exactly as shown
-
-> Approve the Dex docs-only activation records PR route; show me the wording before it goes in
-
-9:40 PM AWST:
-
-> Approve both paths with this wording
-
-> Approve brief v4 by digest
-
-> Expires when the R1 closeout record takes effect on main
-
-> Keep "PLAN-INTENT-READ-001 item R1"
+### PLAN-INTENT-READ-001 item R1 continuing terms
 
 **Purpose scope line.** R1 covers both current reasons, "Something unexpected" and "A planned purchase", with one shared read and no purchase currency. R4, the planned-purchase currency read, stays out of scope and needs its own §343 decision. ZMW only; R3 stands as approved on 8 Nov and reaffirmed on 9 Nov. The slider's `aria-valuetext` stays unchanged: the 7 Nov proposal that it carry the purpose read was not locked by the 8 Nov or 9 Nov decisions. "Then" is the previous visit's daily rate, so the §493 term on stored ledger `fx_rate` is not touched.
 
 **Continuing terms.** All HOME-DAILY-RATE-001 continuing product and security terms in §493 stay in force, including rate isolation and importer lists, one same-origin rate request per Home document, the once-per-surface "Not a live rate" fence, provider credit, and what-if stops never reaching then-and-now. `LiveRateRow.tsx` stays unchanged.
+
+**Scope.** Own-simulation currency context only, ZMW only (R3 stands). When the reason is `reserve` ("Something unexpected") or `purchase` ("A planned purchase"), own simulation is shown, the display currency is ZMW, the rate is live, and a valid previous-visit daily rate is dated strictly earlier than today's, a shared purpose read appears as a separate line of ordinary text directly under the daily rate line. It is one sentence with no figure; "then" is the previous visit's daily rate, said in words. In the dialog, "What this means" gains a shared purpose first sentence, and when the two stored ZMW rates are exactly equal (no rounding), the paired sentence uses the approved same-rate text, keeping both dated labels. Both reasons get the same read. The read is derived from `useSimulationIntent()` at render, is not `aria-live`, and updates in place without moving focus if the choice changes from another tab while the dialog is open. Other surfaces stay unchanged (8 Nov R1 approval).
+
+**States unchanged.** Nothing chosen, Skip, no earlier visit, an earlier visit on the same rate date, stale, frozen research, unavailable, empty, pending, non-ZMW, Daniel and Sarah render byte-identical to main. The launcher's accessible name "Currency context" and description "What if the daily rate moved?" stay unchanged, and the read is not added to `aria-describedby`. The slider and its `aria-valuetext` stay unchanged, and moving the slider never changes the read.
+
+**Approved strings (Founder, 15 Dec 2026 9:34 PM AWST; Sue).**
+- Glance, shared, rates differ: "This portion is shown at today's daily rate, compared with the daily rate at your last visit."
+- Glance, shared, same rate: "This portion is shown at today's daily rate, the same daily rate as at your last visit."
+- Dialog, first sentence, shared: "You chose a reason for this portion."
+- Dialog, paired text, same rate: "The same {USD} shows as {CODE now} at the {earlierDate} rate and at the {date} rate, because the two daily rates are the same." Both labels stay.
+- Dialog, paired text, rates differ: today's text, unchanged.
+No "protected savings", "preserved purchasing power" or "cheaper than banks". No purchase currency, coverage, fit, access or availability. "Not a live rate" exactly once per surface, counted without the trailing full stop.
 
 **Test amendment `PLAN-INTENT-READ-001-TEST-AMENDMENT-001`.** The ID follows repo ticket style and the HOME-DAILY-RATE-001 precedent. It is the first and only test amendment for this ticket. The Founder approved both paths with this wording on 15 Dec 2026 at 9:40 PM AWST.
 
@@ -5321,12 +5247,6 @@ Pinned runtime paths and bases on main `ace5743f`, all under `apps/frontend/`:
 
 Reversal-step rule. Add an R1 reversal, `reversePurposeReadRuntime`, that runs before `reverseReferenceRateRuntime` in every chain that reaches these two paths: `reverseReferenceRateRuntime` itself is not changed; the new step is called first by `journeyPreRuntime` in `__tests__/journey-quality-preservation.ts`, by `bundlePreRuntime` in `__tests__/home-stability-claims.test.tsx`, by `amountSourceBefore` in `__tests__/journey-amount-preservation.ts` where it reaches `page.tsx`, and by the item 3 checks in `__tests__/live-rate-isolation.test.ts`. For each pinned path, the step reverses each R1 pair from its "after" literal to its "before" literal, requires each "after" literal exactly once, and requires the reversed file's SHA-256 to equal the base in the table above. Every later reversal, literal-count guard, unrelated-drift guard and historical base then runs unchanged.
 
-R1 pairs, fixed exactly when the runtime change is written and listed old to new in the runtime PR for the verifier:
-1. `page.tsx`, import: add `import { PurposeCurrencyRead } from "./PurposeCurrencyRead";` beside the `DailyRateGlance` import.
-2. `page.tsx`, render: add the `PurposeCurrencyRead` element directly after `{ownRateLine}` inside `<div className="min-w-0 space-y-2">`.
-3. `CurrencyInsight.tsx`, import: add the `useSimulationIntent` and purpose-read copy imports.
-4. `CurrencyInsight.tsx`, "What this means": in the paired branch, add the shared first sentence as its first child and switch the paired sentence to the approved same-rate text when the stored ZMW rates are exactly equal, both only for either Reserve reason in ZMW.
-
 Test files the amendment permits to change, only as this rule describes, with current SHA-256 on `ace5743f`:
 - `__tests__/journey-quality-preservation.ts`: `5f8a0e413af6c61938cdff4aaddea4f8686664b6c151421c2a340a7c47b24b74`
 - `__tests__/home-stability-claims.test.tsx`: `a0a0fb74b74dfe1429f346562b7db4dee919faa544720a96637fa30de17fc41e`
@@ -5335,14 +5255,40 @@ Test files the amendment permits to change, only as this rule describes, with cu
 
 Controls. Each R1 pair rejects a missing "after" literal, a duplicated "after" literal, and an unrelated byte added to the file ("unrelated source drift"). Existing negative controls stay. All historical hashes, the 17 `PROTECTED_BLOBS` hashes, earlier SC14 baselines, the PLAN_INTENT_ADDITIONS hashes and the S18 Daniel, Sarah, default and live DOM hashes stay byte-identical. No skips, deletions, whole-directory exemptions or blanket re-baselining. The S18 own-Home DOM hash is not expected to move, because the read renders only after a purpose is chosen; if it moves, it returns to the Founder rather than being re-baselined. The Implementer re-checks these paths and hashes against the then-current main before the first runtime commit; if a pin has moved beyond these paths, it comes back to the Founder.
 
-**Gates.**
+The two retained Dashboard reversal pairs are:
+1. `page.tsx`, import: add `import { PurposeCurrencyRead } from "./PurposeCurrencyRead";` beside the `DailyRateGlance` import.
+2. `page.tsx`, render: add the `PurposeCurrencyRead` element directly after `{ownRateLine}` inside `<div className="min-w-0 space-y-2">`.
 
-1. This record: docs-only STATUS source S, RAP generated twice byte-identically from S and committed later in the same PR (§479 A-lite). Draft, UNARMED, built by Dex, in its own records PR.
-2. Runtime PR: Vera, on a new branch from current main; the Implementer recomputes the allowlist before the first commit. First commit is RED-first (§346). This step waits for §495 effectivity, its own Founder build go, and a separate approval of the implementation resource.
-3. Full executed hosted exact-head E2E, plus `validate` and `hedgr/verifier`.
-4. Independent exact-head verifier PASS (OWNER, MEMBER or COLLABORATOR trigger), not authored by Barry, and not from the Dex bot.
-5. Wes same-head sign-off; any new commit voids PASS and sign-off.
-6. Founder's explicit merge go for that PR and head; head-matched squash.
-7. Closeout record in a later docs PR.
+The four deployed pairs are recorded in `apps/frontend/__tests__/journey-quality-preservation.ts:7–28`. Under Option 1, `apps/frontend/app/(app)/dashboard/CurrencyInsight.tsx:15` imports `PurposeMeaning` and `apps/frontend/app/(app)/dashboard/PurposeCurrencyRead.tsx:44` reads the intent. The approved R1 behavior remains "in the paired branch, add the shared first sentence as its first child and switch the paired sentence to the approved same-rate text when the stored ZMW rates are exactly equal, both only for either Reserve reason in ZMW."
+
+**R1 acceptance retained.** The tests in `__tests__/purpose-currency-read.test.tsx` and `tests-e2e/purpose-currency-read.spec.ts` cover the shared glance read under the daily rate line for both reasons; the dialog first sentence; the same-rate branch on exact equality; the rounding negative case where different stored rates display alike; the fences; slider isolation; and immediacy. A byte-identical guard covers every unchanged state.
+
+**Delivered R1 byte boundary.** Must stay byte-identical: `PlanningReadCard.tsx`, `lib/state/**`, `lib/copy/plan-intent-copy.ts`, `lib/copy/reference-rate-copy.ts`, `lib/live-rate/**`, `app/api/live-rate/**`, `LiveRateRow.tsx`, `RateAttribution.tsx`, `RateLine.tsx`, `currency-insight.module.css`, `lib/engine/**`, deposit and withdraw, Daniel and Sarah homes, goldens.
 
 **Effect and limits.** No runtime change follows from this record. `lib/engine/**`, `lib/state/**`, `lib/fx.ts`, `config/**`, research routes, Daniel, Sarah and goldens stay unchanged. R4 and the research measures stay out of scope. Frozen research cannot show the read, because history records only live rates; that is a separate question for HOME-DAILY-RATE-001 and research. V/E parents stay open. Rollback is one governed revert of this record's squash with occupancy reconciled and same-PR RAP regenerated. NO CROSS-LANE IMPACT.
+
+### SEC-DEPS-009 closeout and continuing terms
+
+**Delivery and endpoint.** Activation [#1163](https://github.com/mhibajene/hedgr-copilot/pull/1163) was effective at `9126eb8d94081012fc1a9994f5fa476300b2f63c`. Fix [#1164](https://github.com/mhibajene/hedgr-copilot/pull/1164) squashed at `d0892c76fdb3be682bbb52eb44e6da7bc13fb07f` from reviewed head `339cc5860938fd5b8f1b2640a2bc3742b899c896`. Its [hosted E2E run 47771157870](https://github.com/mhibajene/hedgr-copilot/actions/runs/47771157870) executed 63 backend tests and 472 Playwright tests. Main `pnpm-lock.yaml` SHA-256 is `847e8b175374b338f4cb3dae18337814abb419fb95aaeb73e636c8805ea2fec3`. §6f.50 is SPENT on fix effectivity. Serialise records on main with research priority and allow one lockfile PR at a time. Governed revert of the two fix paths is the rollback. No continuing support, successor or permission transfer follows. NO CROSS-LANE IMPACT.
+
+**Alert inventory (18 December 2026).** Owner-authenticated Dependabot reads showed #91 (low) and #92 (medium) in `fixed` state, with `fixed_at` 2026-12-07T10:52:06Z for each and null `dismissed_at` and `auto_dismissed_at`. Open inventory: 0 critical, 0 high, 9 medium and 0 low (#179, #172, #171, #170, #169, #168, #125, #124 and #72). None of the open alerts are for Turbo.
+
+**Exact Turbo pin and delivered graph.** Dependabot alerts #91/#92: change root `devDependencies.turbo` from `^2.5.8` (resolved `2.5.8`) to the exact pin `"2.9.14"`. Only `package.json` and `pnpm-lock.yaml` may change. Expected `pnpm-lock.yaml` SHA-256 is `f6eaea050585466c5a38f7a53e34402c57d72590b8cede890bcf9816d1e6bd6f` at base and `847e8b175374b338f4cb3dae18337814abb419fb95aaeb73e636c8805ea2fec3` at the fix head. Require exactly the same seven removals and seven additions in both `packages` and `snapshots`. The root importer changes only the Turbo specifier and version. Keep the optional platform edges and their OS/CPU selectors; every retained record and other edge stays identical.
+
+| Remove | Add |
+|---|---|
+| `turbo@2.5.8` | `turbo@2.9.14` |
+| `turbo-darwin-64@2.5.8` | `@turbo/darwin-64@2.9.14` |
+| `turbo-darwin-arm64@2.5.8` | `@turbo/darwin-arm64@2.9.14` |
+| `turbo-linux-64@2.5.8` | `@turbo/linux-64@2.9.14` |
+| `turbo-linux-arm64@2.5.8` | `@turbo/linux-arm64@2.9.14` |
+| `turbo-windows-64@2.5.8` | `@turbo/windows-64@2.9.14` |
+| `turbo-windows-arm64@2.5.8` | `@turbo/windows-arm64@2.9.14` |
+
+**Open Wes follow-up.** The seven new records must have no `preinstall`, `install` or `postinstall` scripts. Recheck advisories, deprecations, maintainers, attestations and install hooks for all seven at exact-head review and after merge. Wes's post-merge recheck remains open for his same-head review of this closeout PR.
+
+**Endpoints and supersession.** OPS-AGENTS-TRIM-001 and §6f.48 ended under §486. ARCH-GUARD-001 closed and §6f.49 expired under §487 at `26b9ef55`; ARCH-GUARD-001 effectivity receipt SHA-256 `e0ed8caf2bf24cab761b7c47bad80031e5bd3cc5e5c5fa08b8b87280f5a0d061`. SEC-DEPS-008 is effective and §6f.47 expired at `cc840901` under §490, reconciling §483's pending-effectivity wording. SEC-DEPS-008 receipt SHA-256 `454f276788d65eb2b5d82a43e30ffc2a864faaed0f5e878e5c66587dc42c551c`. The Founder's SEC-DEPS-009 decision supersedes §483's re-sync direction for #1117 and #1138 and §485's READY timing for #1138. #1117 was withdrawn and closed. Dependabot #1138 was closed unmerged on 7 Dec 2026 per Founder decision, without a re-sync. §483's separate #1109 disposition stands.
+
+**Maintenance and effectivity.** The completed briefs, §495, §491, spent §6f.50 and replaced summaries are preserved verbatim in the [relocation index](history/RELOCATION_INDEX.md). This Tier 2 closeout remains DRAFT/UNARMED at publication. Required hosted gates, independent current-head PASS, Wes same-head sign-off and separate Founder merge go precede the governed squash. The fresh detached fetched-main strict A-lite receipt under §479 closes only PLAN-INTENT-READ-001 item R1 and SEC-DEPS-009. Both parents remain open. No nested successor or new research, participant or release authority follows. NO CROSS-LANE IMPACT.
+
+**§495 expiry.** This activation expires on fetched-main effectivity of the later PLAN-INTENT-READ-001 R1 closeout record.
